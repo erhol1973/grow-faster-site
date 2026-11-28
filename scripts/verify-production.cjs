@@ -39,16 +39,20 @@ async function verifyRadarPublicSurface(page,origin='https://grow-faster.be'){
 async function verifySeiHomepage(page) {
   const site = 'https://grow-faster.be';
   const locales = [
-    { path: '/', lang: 'nl-BE', heading: 'Waarom loopt uw strategische doel achter?', sources: 'Bronnen' },
-    { path: '/fr/', lang: 'fr-BE', heading: 'Pourquoi votre objectif prend-il du retard', sources: 'Sources' },
-    { path: '/en/', lang: 'en-GB', heading: 'Why is your strategic objective behind schedule?', sources: 'Evidence' },
+    { path: '/', lang: 'nl-BE', heading: 'Welke beslissingen brengen uw strategische doelen binnen bereik?', sources: 'Bronnen' },
+    { path: '/fr/', lang: 'fr-BE', heading: 'Quelles décisions vous rapprochent de vos objectifs stratégiques', sources: 'Sources' },
+    { path: '/en/', lang: 'en-GB', heading: 'Which decisions will move your strategic goals within reach?', sources: 'Evidence' },
   ];
   const response = await page.goto(site + '/');
   if (response?.status() !== 200) throw Error('SEI homepage unavailable');
   const results = [];
   for (const { path, lang, heading, sources } of locales) {
     const switcher = page.locator('.locales a[hreflang="' + lang + '"]');
-    if (new URL(page.url()).pathname !== path) await switcher.click();
+    if (new URL(page.url()).pathname !== path) {
+      const toggle = page.locator('.menu-toggle');
+      if (await toggle.isVisible()) await toggle.click();
+      await switcher.click();
+    }
     await page.waitForURL(site + path);
     await page.locator('#hero-title').waitFor({state:'visible'});
     if (await page.locator('html').getAttribute('lang') !== lang ||
@@ -65,8 +69,17 @@ async function verifySeiHomepage(page) {
     await reveal.click();
     await layer.waitFor({state:'hidden'});
     const action = await page.locator('main .action').first().getAttribute('href');
-    if (!action?.startsWith('mailto:info@grow-faster.be?subject=')) throw Error('Missing SEI contact action in ' + lang);
-    results.push({route:path, language:lang, reveal:'passed', contact:'mailto'});
+    if (lang === 'nl-BE') {
+      if (action !== '/contact/') throw Error('Missing contact page link');
+      await page.locator('main .action').first().click();
+      await page.waitForURL(site + '/contact/');
+      const email = await page.locator('a[href^="mailto:"]').first().getAttribute('href');
+      if (!email?.startsWith('mailto:info@grow-faster.be?subject=')) throw Error('Missing email action on contact page');
+      await page.goto(site + path);
+    } else if (!action?.startsWith('mailto:info@grow-faster.be?subject=')) {
+      throw Error('Missing SEI contact action in ' + lang);
+    }
+    results.push({route:path, language:lang, reveal:'passed', contact:lang === 'nl-BE' ? 'contact page and email' : 'mailto'});
   }
   return results;
 }

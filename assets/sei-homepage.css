@@ -149,10 +149,8 @@ html:lang(en) {--sei-hero:url('/img/sei-en-boardroom.webp')}
 #site-menu {display:flex;gap:clamp(.8rem,1.8vw,2rem);align-items:center}
 .top .locales {order:2;gap:0}
 .locales a {border-radius:.5rem}
-.menu-toggle {display:inline-flex;align-items:center;gap:.6rem;min-height:44px;padding:.4rem 1rem;border:1px solid var(--line);border-radius:2rem;background:white;color:var(--ink);font:inherit;font-weight:650;cursor:pointer}
-.menu-symbol {position:relative;display:block;width:20px;height:14px;border-block:2px solid currentColor}
-.menu-symbol::after {content:"";position:absolute;inset-inline:0;top:50%;border-top:2px solid currentColor;transform:translateY(-50%)}
-.menu-toggle[aria-expanded="true"] {background:var(--paper)}
+.menu-toggle {display:inline-grid;place-items:center;width:48px;height:48px;padding:0;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.menu-toggle[aria-expanded="true"] {background:var(--paper);border-radius:.5rem}
 .sections a:last-child {border-radius:2rem;background:var(--ink);color:white;padding-inline:1rem}
 .hero .action,.audience .action {letter-spacing:-.015em}
 .contact-address {margin:1rem 0 0;font-size:.98rem}

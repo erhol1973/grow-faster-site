@@ -19,9 +19,9 @@
   <meta property="og:description" content="Grow Faster aide votre direction à identifier les initiatives qui portent leurs fruits, les priorités qui se concurrencent et la décision à prendre. Ensemble, nous en évaluons les effets.">
   <meta name="theme-color" content="#0b2545">
   <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/sei-shell.css?v=vertical">
+  <link rel="stylesheet" href="/assets/sei-shell.css?v=language-select">
   <link rel="stylesheet" href="/assets/sei-homepage.css?v=sections1">
-  <script defer src="/assets/sei-navigation.js"></script>
+  <script defer src="/assets/sei-navigation.js?v=language-select"></script>
   <script defer src="/assets/sei-home-language.js?v=locale1"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://grow-faster.be/fr/#webpage","url":"https://grow-faster.be/fr/","name":"Exécution de la stratégie pour les comités de direction | Grow Faster","description":"Grow Faster aide votre direction à identifier les initiatives qui portent leurs fruits, les priorités qui se concurrencent et la décision à prendre. Ensemble, nous en évaluons les effets.","inLanguage":"fr-BE","isPartOf":{"@id":"https://grow-faster.be/#website"},"publisher":{"@id":"https://grow-faster.be/#organization"}},{"@type":"Organization","@id":"https://grow-faster.be/#organization","name":"Grow Faster","url":"https://grow-faster.be/","logo":"https://grow-faster.be/img/grow-faster-logo-light.svg"},{"@type":"WebSite","@id":"https://grow-faster.be/#website","url":"https://grow-faster.be/","name":"Grow Faster","publisher":{"@id":"https://grow-faster.be/#organization"}}]}</script>
 </head>
@@ -30,11 +30,16 @@
   <header class="top">
     <div class="shell">
       <a class="brand" href="/fr/" aria-label="Accueil de Grow Faster"><img src="/img/grow-faster-logo-light.svg" alt="Grow Faster" width="1920" height="320"></a>
-      <nav class="locales" aria-label="Langues">
+      <select class="locales" aria-label="Langues">
+        <option value="/" lang="nl-BE">NL</option>
+        <option value="/fr/" lang="fr-BE" selected>FR</option>
+        <option value="/en/" lang="en-GB">EN</option>
+      </select>
+      <noscript><style>select.locales{display:none}</style><nav class="locales" aria-label="Langues">
         <a href="/" hreflang="nl-BE" lang="nl-BE" aria-label="NL Nederlands">NL</a>
         <a href="/fr/" hreflang="fr-BE" lang="fr-BE" aria-label="FR Français" aria-current="page">FR</a>
         <a href="/en/" hreflang="en-GB" lang="en-GB" aria-label="EN English">EN</a>
-      </nav>
+      </nav></noscript>
       <button type="button" class="menu-toggle" aria-label="Menu" aria-controls="site-menu" aria-expanded="false" hidden><svg width="28" height="24" viewBox="0 0 28 24" aria-hidden="true" focusable="false"><path d="M2 4h24 M2 12h24 M2 20h24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg><span hidden aria-hidden="true">×</span></button>
       <div id="site-menu"><nav class="sections" aria-label="Navigation principale"><a href="#questions">Enjeux stratégiques</a><a href="#approach">Diagnostic SEI</a><a href="/fr/framework/">Cadre SEI</a><a href="#contact">Parlons de votre objectif</a></nav>
 </div>    </div>

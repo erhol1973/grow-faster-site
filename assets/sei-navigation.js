@@ -1,4 +1,9 @@
 (function () {
+  const languages = document.querySelector('select.locales');
+  languages?.addEventListener('change', () => location.assign(languages.value));
+  window.addEventListener('pageshow', () => {
+    if (languages) languages.value = languages.querySelector('[selected]').value;
+  });
   const toggle = document.querySelector('.menu-toggle');
   const menu = document.getElementById('site-menu');
   if (!toggle || !menu) return;

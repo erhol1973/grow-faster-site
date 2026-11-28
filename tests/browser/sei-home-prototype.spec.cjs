@@ -23,9 +23,7 @@ test('SEI homepage reveals evidence by keyboard in all three languages', async (
   await page.goto(new URL(locales[0][2], baseURL).href);
   for (const [language, docLang, url, label, evidence] of locales) {
     if (language !== 'NL Nederlands') {
-      const toggle = page.locator('.menu-toggle');
-      if (await toggle.isVisible()) await toggle.click();
-      await page.getByRole('link', {name: language, exact: true}).click();
+      await page.getByRole('combobox').selectOption(url);
     }
     await expect(page).toHaveURL(new URL(url, baseURL).href);
     await expect(page.locator('html')).toHaveAttribute('lang', docLang);
@@ -104,18 +102,19 @@ test('Dutch leadership journey reaches the diagnosis, questions and email contac
   await expect(page.locator('main a[href^="mailto:"]')).toHaveAttribute('href', /^mailto:info@grow-faster\.be\?subject=/);
 });
 
-test('language links sit to the left of the closed mobile menu', async ({page}) => {
+test('the compact language selector sits to the left of the closed mobile menu', async ({page}) => {
   for (const width of [320,390]) {
     await page.setViewportSize({width,height:844});
     await page.goto(new URL('/framework/', baseURL).href);
     const toggle = page.locator('.menu-toggle');
-    const choices = page.locator('.locales');
+    const choices = page.getByRole('combobox');
     await expect(toggle).toHaveAttribute('aria-expanded','false');
     const languages = await choices.boundingBox();
     const hamburger = await toggle.boundingBox();
     expect(languages.x + languages.width).toBeLessThanOrEqual(hamburger.x + 1);
     expect(Math.abs(languages.y + languages.height/2 - hamburger.y - hamburger.height/2)).toBeLessThan(2);
-    await choices.locator('[hreflang="fr-BE"]').click();
+    expect(languages.width).toBeLessThan(64);
+    await choices.selectOption('/fr/framework/');
     await expect(page).toHaveURL(new URL('/fr/framework/',baseURL).href);
   }
 });

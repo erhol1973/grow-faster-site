@@ -8,7 +8,7 @@ const root=path.resolve(__dirname,'..','dist');
 const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 const dict=()=>{const ctx={window:{}};for(const f of ['i18n.js','content.js'])vm.runInNewContext(read('assets/'+f),ctx);return ctx.window.I18N;};
 const decode=s=>s.replaceAll('&amp;','&');
-const main=['index.html','orion.html','coherence.html','value.html','process.html','operating-model.html','approach.html','insights.html','about.html','books.html'];
+const main=['home-archief.html','orion.html','coherence.html','value.html','process.html','operating-model.html','approach.html','insights.html','about.html','books.html'];
 
 test('main pages carry a search title that matches <title>, og:title and is translated',()=>{const I=dict();
  for(const f of main){const h=read(f);const seo=decode((h.match(/<meta name="seo-title" content="([^"]+)"/)||[])[1]||'');assert.ok(seo,`${f}: seo-title missing`);
@@ -16,12 +16,12 @@ test('main pages carry a search title that matches <title>, og:title and is tran
   assert.equal(decode(h.match(/<meta property="og:title" content="([^"]+)"/)[1]),f==='orion.html'?seo.replace(' | Grow Faster',''):seo,`${f}: og:title differs`);
   assert.ok(f==='orion.html'?seo==='Orion: klantvragenlijsten invullen vanuit uw eigen documenten | Grow Faster':seo.length<=70,`${f}: title too long for search results (${seo.length})`);
   // Customer pages (sprint 1) carry the Grow Faster brand; the existing author pages keep the author name.
-  assert.match(seo,['index.html','orion.html','coherence.html','insights.html'].includes(f)?/\| Grow Faster$/:/Erlend Hollebosch/,f);
+  assert.match(seo,['home-archief.html','orion.html','coherence.html','insights.html'].includes(f)?/\| Grow Faster$/:/Erlend Hollebosch/,f);
   const tr=(f==='orion.html'?require('./support/i18n.cjs').i18nFor(f).I18N:I)[seo];assert.ok(Array.isArray(tr)&&tr.slice(0,2).every(Boolean),`${f}: missing nl/fr translation for title`);}
 });
 test('structured data describes the author, the book and the site',()=>{
  const graph=f=>{const m=read(f).match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);assert.ok(m,`${f}: no JSON-LD`);const j=JSON.parse(m[1]);assert.equal(j['@context'],'https://schema.org');return j['@graph'];};
- const about=graph('about.html'),home=graph('index.html');
+ const about=graph('about.html'),home=graph('home-archief.html');
  const person=about.find(x=>x['@type']==='Person');assert.equal(person.name,'Erlend Hollebosch');assert.match(person.sameAs[0],/^https:\/\/www\.linkedin\.com\/in\//);
  // Release 1.1: About describes the founder of Grow Faster; the book's structured data lives on Books.
  assert.equal(person.jobTitle,'Oprichter van Grow Faster');assert.equal(person.worksFor.name,'Grow Faster');assert.ok(about.some(x=>x['@type']==='AboutPage'));

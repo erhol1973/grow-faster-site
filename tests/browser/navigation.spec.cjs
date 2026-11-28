@@ -9,7 +9,7 @@ async function seed(page,lang='nl'){await page.addInitScript(l=>{localStorage.se
 async function activate(locator,info){if(info.project.use.isMobile)await locator.tap();else await locator.click()}
 async function openMenu(page,info){if(await page.locator('#burger').isVisible()&&!await page.locator('#navlist').isVisible())await activate(page.locator('#burger'),info)}
 for(const [lang,text]of Object.entries(copy))test('the seven menu items and the pilot action route correctly in '+lang,async({page},info)=>{
- await seed(page,lang);await page.goto('/index.html');await openMenu(page,info);
+ await seed(page,lang);await page.goto('/home-archief.html');await openMenu(page,info);
  await expect(page.locator('#navlist a.l:not(.nav-work)')).toHaveText(text.primary);
  await expect(page.locator('#navlist .nav-work')).toHaveAccessibleName(text.work);await expect(page.locator('#navlist .nav-work')).toHaveAttribute('href',PILOT);
  await expect(page.locator('#navlist .nav-toggle, #navlist .nav-sub')).toHaveCount(0);
@@ -23,10 +23,10 @@ for(const [lang,text]of Object.entries(copy))test('the seven menu items and the 
  await expect(page).toHaveURL(/\/training\.html$/);await expect(page.locator('h1')).toHaveText(text.training);await expect(page.locator('#navlist a.l[href="training.html"]')).toHaveAttribute('aria-current','page');
  for(const route of ['automatisering.html','coherence.html','journal.html','insights.html']){await openMenu(page,info);await activate(page.locator(`#navlist a.l[href="${route}"]`),info);await expect(page).toHaveURL(new RegExp('/'+route.replace('.','\\.')+'$'));await expect(page.locator(`#navlist a.l[href="${route}"]`)).toHaveAttribute('aria-current','page');await expect(page.locator('#navlist [aria-current]')).toHaveCount(1);}
  await expect(page.locator('a[href="veiligheid.html"]')).toHaveCount(0);
- await activate(page.locator('.nav .brand'),info);await expect(page).toHaveURL(/\/index\.html$/);await expect(page.locator('html')).toHaveAttribute('lang',lang);
+ await activate(page.locator('.nav .brand'),info);await expect(page).toHaveURL(lang==='fr'?/\/fr\/$/:/\/index\.html$/);await expect(page.locator('html')).toHaveAttribute('lang',lang==='fr'?'fr-BE':'nl-BE');
 });
 test('keyboard reaches every menu item in order and the mobile menu closes with Escape',async({page},info)=>{
- await seed(page);await page.goto('/index.html');await openMenu(page,info);
+ await seed(page);await page.goto('/home-archief.html');await openMenu(page,info);
  const links=page.locator('#navlist a.l');await expect(links).toHaveCount(8);
  await links.first().focus();for(let i=1;i<8;i++){await page.keyboard.press('Tab');await expect(links.nth(i)).toBeFocused();}
  await page.locator('#lang-btn-top').click();await page.locator('.lang-top [data-lang="fr"]').click();await expect(page.locator('html')).toHaveAttribute('lang','fr');
@@ -34,7 +34,7 @@ test('keyboard reaches every menu item in order and the mobile menu closes with 
  if(await page.locator('#burger').isVisible()){await page.keyboard.press('Escape');await expect(page.locator('#navlist')).toBeHidden();await expect(page.locator('#burger')).toBeFocused()}
 });
 test('resizing keeps the same ordered menu with a single final pilot action on mobile and desktop',async({page})=>{
- await seed(page,'fr');await page.setViewportSize({width:1440,height:900});await page.goto('/index.html');
+ await seed(page,'fr');await page.setViewportSize({width:1440,height:900});await page.goto('/home-archief.html');
  await expect(page.locator('#navlist >li').last()).toHaveClass('nav-action');await expect(page.locator('#navlist >li')).toHaveCount(8);
  if(await page.locator('#burger').isHidden())for(const link of await page.locator('#navlist a.l').all())await expect(link).toBeInViewport();
  await page.setViewportSize({width:320,height:568});await expect(page.locator('#burger')).toBeVisible();await page.locator('#burger').click();
@@ -46,7 +46,7 @@ test('resizing keeps the same ordered menu with a single final pilot action on m
 });
 for(const reducedMotion of ['no-preference','reduce'])test('menu and overview routes work without JavaScript and '+reducedMotion+' motion',async({browser,baseURL})=>{
  const context=await browser.newContext({javaScriptEnabled:false,reducedMotion,viewport:{width:390,height:844}});const page=await context.newPage();try{
- await page.goto(baseURL+'/index.html');await expect(page.locator('main')).toHaveCSS('visibility','visible');await expect(page.locator('#navlist a[href="training.html"]')).toBeVisible();await page.locator('#navlist a[href="training.html"]').click();await expect(page).toHaveURL(/\/training\.html$/);
+ await page.goto(baseURL+'/home-archief.html');await expect(page.locator('main')).toHaveCSS('visibility','visible');await expect(page.locator('#navlist a[href="training.html"]')).toBeVisible();await page.locator('#navlist a[href="training.html"]').click();await expect(page).toHaveURL(/\/training\.html$/);
  // Release 2: Oplossingen left the menu; its overview with topic links stays a published route.
  await page.goto(baseURL+'/oplossingen.html');await expect(page.locator('main')).toHaveCSS('visibility','visible');await expect(page.locator('.topic-links a')).toHaveCount(3);await page.locator('.topic-links a[href="orion.html"]').click();await expect(page).toHaveURL(/\/orion\.html$/);
  // Coherence for kmo's (23 Nov 2026): Coherentie has no topic links; value.html stays a published route.
@@ -57,6 +57,6 @@ for(const reducedMotion of ['no-preference','reduce'])test('menu and overview ro
 
 // Executive Radar left the menu; its URL keeps working and its logo return preserves the language.
 for(const lang of ['nl','fr'])test('Executive Radar stays reachable outside the menu and logo return preserves '+lang,async({page},info)=>{
- await seed(page,lang);await page.goto('/index.html');await openMenu(page,info);await expect(page.locator('#navlist a.l')).toHaveText([...copy[lang].primary,copy[lang].work+' →']);await expect(page.locator('#navlist a[href^="executive-radar"]')).toHaveCount(0);
- await page.goto('/executive-radar/?lang='+lang);await expect(page.locator('html')).toHaveAttribute('lang',lang+'-BE');await expect(page.locator('.product-identity > strong')).toContainText('Executive Radar');await page.locator('.site-header .identity').click();await expect(page).toHaveURL(new RegExp('/index.html[?]lang='+lang));await expect(page.locator('html')).toHaveAttribute('lang',lang);
+ await seed(page,lang);await page.goto('/home-archief.html');await openMenu(page,info);await expect(page.locator('#navlist a.l')).toHaveText([...copy[lang].primary,copy[lang].work+' →']);await expect(page.locator('#navlist a[href^="executive-radar"]')).toHaveCount(0);
+ await page.goto('/executive-radar/?lang='+lang);await expect(page.locator('html')).toHaveAttribute('lang',lang+'-BE');await expect(page.locator('.product-identity > strong')).toContainText('Executive Radar');await page.locator('.site-header .identity').click();await expect(page).toHaveURL(lang==='fr'?/\/fr\/$/:/\/index\.html[?]lang=nl$/);await expect(page.locator('html')).toHaveAttribute('lang',lang==='fr'?'fr-BE':'nl-BE');
 });

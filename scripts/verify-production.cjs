@@ -36,19 +36,55 @@ async function verifyRadarPublicSurface(page,origin='https://grow-faster.be'){
   }finally{page.off('request',requestListener);}
 }
 
+async function verifySeiHomepage(page) {
+  const site = 'https://grow-faster.be';
+  const locales = [
+    { path: '/', lang: 'nl-BE', heading: 'Waarom loopt uw strategische doel achter?', sources: 'Bronnen' },
+    { path: '/fr/', lang: 'fr-BE', heading: 'Pourquoi votre objectif prend-il du retard', sources: 'Sources' },
+    { path: '/en/', lang: 'en-GB', heading: 'Why is your strategic objective behind schedule?', sources: 'Evidence' },
+  ];
+  const response = await page.goto(site + '/');
+  if (response?.status() !== 200) throw Error('SEI homepage unavailable');
+  const results = [];
+  for (const { path, lang, heading, sources } of locales) {
+    const switcher = page.locator('.locales a[hreflang="' + lang + '"]');
+    if (new URL(page.url()).pathname !== path) await switcher.click();
+    await page.waitForURL(site + path);
+    await page.locator('#hero-title').waitFor({state:'visible'});
+    if (await page.locator('html').getAttribute('lang') !== lang ||
+        !(await page.locator('#hero-title').innerText()).includes(heading) ||
+        await page.locator('link[rel=canonical]').getAttribute('href') !== site + path) {
+      throw Error('Unexpected SEI content or language at ' + path);
+    }
+    const reveal = page.locator('.scan summary');
+    const layer = page.locator('.layers strong').filter({hasText:sources});
+    if (await layer.isVisible()) throw Error('SEI sources revealed before activation in ' + lang);
+    await reveal.focus();
+    await page.keyboard.press('Enter');
+    await layer.waitFor({state:'visible'});
+    await reveal.click();
+    await layer.waitFor({state:'hidden'});
+    const action = await page.locator('main .action').first().getAttribute('href');
+    if (!action?.startsWith('mailto:info@grow-faster.be?subject=')) throw Error('Missing SEI contact action in ' + lang);
+    results.push({route:path, language:lang, reveal:'passed', contact:'mailto'});
+  }
+  return results;
+}
+
 async function main(){
   const browser=await chromium.launch({headless:true,...(process.env.TEST_BROWSER_EXECUTABLE?{executablePath:process.env.TEST_BROWSER_EXECUTABLE}:{})});
   try{
     const page=await browser.newPage();await page.addInitScript(()=>{localStorage.setItem('avs-lang','nl');localStorage.setItem('avs-consent',JSON.stringify({v:4,ext:false,ana:false,ts:Date.now()}))});
     const errors=[];page.on('pageerror',e=>errors.push(e.message));const results=[];
-    for(const route of ['index.html','coherence.html','insights.html']){
+    results.push(...await verifySeiHomepage(page));
+    for(const route of ['home-archief.html','coherence.html','insights.html']){
       const response=await page.goto('https://grow-faster.be/'+route);if(response.status()!==200)throw Error(route+': HTTP '+response.status());
       // Release 2: About (Contact) moved from the menu to the footer.
       await page.locator('footer a[href="about.html"]').last().click();await page.waitForURL('https://grow-faster.be/about.html');
       if(await page.evaluate(()=>scrollY)>8)throw Error('Contact scrolled from '+route);results.push({route,contactTop:true});
     }
     // Release 2 menu: seven flat items without dropdowns and one pilot mailto action; no Veiligheid page.
-    await page.goto('https://grow-faster.be/index.html');
+    await page.goto('https://grow-faster.be/home-archief.html');
     const menu=await page.locator('#navlist a.l:not(.nav-work)').evaluateAll(a=>a.map(x=>x.getAttribute('href')));
     if(JSON.stringify(menu)!==JSON.stringify(['index.html','orion.html','automatisering.html','coherence.html','training.html','journal.html','insights.html']))throw Error('Unexpected menu: '+menu.join(', '));
     if(await page.locator('#navlist .nav-toggle, #navlist .nav-sub').count())throw Error('The menu must not have dropdowns');
@@ -58,11 +94,11 @@ async function main(){
     await page.locator('#navlist a.l[href="orion.html"]').click();await page.waitForURL('https://grow-faster.be/orion.html');
     if(!await page.locator('#hero h1').isVisible())throw Error('Orion page unavailable from navigation');
     results.push({route:'orion.html',fromMenu:true});
-    // Orion film (24 Nov 2026): on orion.html under "Zo werkt Orion", both editions declared, text alternative complete; the homepage keeps four application cards and its hero video variants.
+    // The archived homepage retains the earlier application cards and both Orion film routes stay available.
     const film=await page.locator('#orion-film video').evaluate(v=>({poster:v.getAttribute('poster'),src:v.querySelector('source').getAttribute('src'),fr:v.dataset.srcFr}));
     if(film.src!=='media/orion-werking-nl.mp4'||film.fr!=='media/orion-werking-fr.mp4'||film.poster!=='img/orion-werking-nl.webp')throw Error('Orion film markup unexpected: '+JSON.stringify(film));
     if(await page.locator('#orion-film-text li').count()!==7)throw Error('Orion film text alternative incomplete');
-    await page.goto('https://grow-faster.be/index.html');
+    await page.goto('https://grow-faster.be/home-archief.html');
     if(await page.locator('#orion-film').count()!==0)throw Error('Orion film still on the homepage');
     if(await page.locator('#toepassingen .toep-kaart').count()!==4)throw Error('Expected four application cards');
     for(const file of ['media/orion-werking-nl.mp4','media/orion-werking-fr.mp4','media/hero-toepassingen-1920.mp4','media/hero-toepassingen-4k.mp4']){
@@ -89,7 +125,7 @@ async function main(){
     if(!entry||entry.y<0||entry.y+entry.height>await page.evaluate(()=>innerHeight))throw Error('Approach workshop entry is not fully visible without scrolling');
     await workshopEntry.click();await page.waitForURL('https://grow-faster.be/workshop.html');
     results.push({route:'approach.html',workshopAboveFold:true});
-    await page.goto('https://grow-faster.be/index.html');
+    await page.goto('https://grow-faster.be/home-archief.html');
     if(await page.locator('#burger').isVisible())await page.locator('#burger').click();
     await page.locator('#navlist a.l[href="coherence.html"]').click();await page.waitForURL('https://grow-faster.be/coherence.html');
     // Release 2: Bedrijfsontwikkeling (coherence.html) ends in its own conversation mail; Books stays a direct route.
@@ -102,7 +138,7 @@ async function main(){
       results.push({route:'books.html',language:lang,freeDownloadAvailable:true});
     }
     // Release 2: the Maandelijks Magazine (journal.html) replaces the Executive Journal; the old French address forwards to it.
-    await page.goto('https://grow-faster.be/index.html');
+    await page.goto('https://grow-faster.be/home-archief.html');
     if(await page.locator('#burger').isVisible())await page.locator('#burger').click();
     await page.locator('#navlist a.l[href="journal.html"]').click();await page.waitForURL('https://grow-faster.be/journal.html');
     if(await page.locator('html').getAttribute('lang')!=='nl'||(await page.locator('h1').innerText())!=='Grow Faster Magazine')throw Error('Dutch Magazine unavailable');
@@ -119,5 +155,5 @@ async function main(){
     if(errors.length)throw Error(errors.join('\n')); fs.mkdirSync('reports',{recursive:true});fs.writeFileSync('reports/production-smoke.json',JSON.stringify({results,errors,at:new Date().toISOString()},null,2));
   }finally{await browser.close()}
 }
-module.exports={verifyRadarPublicSurface,getRadarPublicPayload};
+module.exports={verifyRadarPublicSurface,getRadarPublicPayload,verifySeiHomepage};
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});

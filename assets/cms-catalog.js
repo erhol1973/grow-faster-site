@@ -1,9 +1,9 @@
 window.GF_CMS_CATALOG=[
   {
     "page": "home",
-    "route": "index.html",
+    "route": "home-archief.html",
     "section": "hero",
-    "label": "Homepage",
+    "label": "Homepage (archief)",
     "fields": [
       {
         "key": "f7a4946dfd792-0",

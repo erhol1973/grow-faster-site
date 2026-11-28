@@ -3,7 +3,7 @@ const {test}=require('node:test');const assert=require('node:assert/strict');con
 const root=path.resolve(__dirname,'..','dist');const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 const I18N=()=>{const c={window:{}};vm.runInNewContext(read('assets/i18n.js'),c);return c.window.I18N};
 // Sprint 1 (22 Nov 2026): the customer hero has one primary pilot action (mailto, no form) and one route to Orion.
-test('minimal home hero keeps one primary pilot action and one Orion action',()=>{const h=read('index.html');
+test('minimal home hero keeps one primary pilot action and one Orion action',()=>{const h=read('home-archief.html');
  // v2: approved new hero title.
  assert.match(h,/<h1\b[^>]*\bdata-ih="home-orion-value"[^>]*>Sneller werken met AI en automatisering\.<\/h1>/);
  assert.doesNotMatch(h,/<p class="hero-avail">/);

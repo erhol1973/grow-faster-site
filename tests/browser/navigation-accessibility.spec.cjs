@@ -2,7 +2,7 @@ const {test,expect}=require('playwright/test');const AxeBuilder=require('@axe-co
 // Release 2 (23 Nov 2026): the flat menu (no dropdowns) is scanned on Home and on a page with a current item.
 for(const lang of ['nl','fr'])test('expanded navigation has accessible labels, contrast and targets in '+lang,async({page},info)=>{
  await page.addInitScript(l=>{localStorage.setItem('avs-lang',l);localStorage.setItem('avs-consent',JSON.stringify({v:4,ext:false,ana:false,ts:Date.now()}))},lang);
- for(const route of ['index.html','orion.html']){
+ for(const route of ['home-archief.html','orion.html']){
   await page.goto('/'+route);if(await page.locator('#burger').isVisible())await page.locator('#burger').click();await expect(page.locator('#navlist .nav-work')).toBeVisible();
   const targets=await page.locator('#navlist a').evaluateAll(links=>links.map(a=>{const r=a.getBoundingClientRect();return Math.min(r.width,r.height)}));for(const size of targets)expect(size).toBeGreaterThanOrEqual(24);
   const result=await new AxeBuilder({page}).include('.nav').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();await info.attach(route+'-'+lang,{body:JSON.stringify(result,null,2),contentType:'application/json'});expect(result.violations.map(v=>({id:v.id,nodes:v.nodes.map(n=>n.target)}))).toEqual([]);
@@ -29,7 +29,7 @@ test('opening the mobile menu changes text colours without low-contrast intermed
 test('header logo variants load at low priority and reuse native loaded images across background changes',async({page})=>{
  const requests=[];page.on('request',request=>{const file=new URL(request.url()).pathname;if(file==='/img/grow-faster-logo-light.svg'||file==='/img/grow-faster-logo-dark.svg')requests.push(file)});
  await page.addInitScript(()=>{localStorage.setItem('avs-lang','nl');localStorage.setItem('avs-consent',JSON.stringify({v:4,ext:false,ana:false,ts:Date.now()}))});
- await page.goto('/index.html');await expect(page.locator('html')).toHaveClass(/nav-over/);
+ await page.goto('/home-archief.html');await expect(page.locator('html')).toHaveClass(/nav-over/);
  const onDark=page.locator('.nav .gf-wordmark-dark'),onLight=page.locator('.nav .gf-wordmark-light');
  for(const logo of [onDark,onLight]){await expect(logo).toHaveAttribute('loading','lazy');await expect(logo).toHaveAttribute('decoding','async');await expect(logo).toHaveAttribute('fetchpriority','low');await expect(logo).toHaveAttribute('width','1920');await expect(logo).toHaveAttribute('height','320')}
  await expect(onDark).toBeVisible();await expect.poll(()=>onDark.evaluate(e=>e.complete&&e.naturalWidth===1920&&e.naturalHeight===320)).toBe(true);
@@ -45,7 +45,7 @@ test('header logo variants load at low priority and reuse native loaded images a
 test('home responsive hero preload fetches the selected WebP once from the document head',async({page},info)=>{
  await page.setViewportSize({width:info.project.use.isMobile?390:1440,height:900});
  const requests=[];page.on('request',request=>{if(/\/img\/hero-toepassingen-\d+\.webp$/.test(new URL(request.url()).pathname))requests.push(request.url())});
- await page.addInitScript(()=>{localStorage.setItem('avs-lang','nl');localStorage.setItem('avs-consent',JSON.stringify({v:4,ext:false,ana:false,ts:Date.now()}))});await page.goto('/index.html');
+ await page.addInitScript(()=>{localStorage.setItem('avs-lang','nl');localStorage.setItem('avs-consent',JSON.stringify({v:4,ext:false,ana:false,ts:Date.now()}))});await page.goto('/home-archief.html');
  const image=page.locator('#hero .hero-bg picture img'),source=page.locator('#hero .hero-bg picture source'),preload=page.locator('head link[rel=preload][as=image]');
  await expect(preload).toHaveCount(1);await expect(preload).toHaveAttribute('type','image/webp');await expect(preload).toHaveAttribute('fetchpriority','high');await expect(preload).toHaveAttribute('imagesrcset',await source.getAttribute('srcset'));await expect(preload).toHaveAttribute('imagesizes',await source.getAttribute('sizes'));
  await expect.poll(()=>image.evaluate(e=>e.complete&&e.naturalWidth>0)).toBe(true);

@@ -9,7 +9,7 @@ before(async()=>{server=createServer();await new Promise(resolve=>server.listen(
 after(async()=>{server.closeIdleConnections();await new Promise(resolve=>server.close(resolve))});
 // Release 2 (23 Nov 2026, owner decision): one flat menu without dropdowns: Home · Orion · Workflow-automatisering ·
 // Bedrijfsontwikkeling · Training · Maandelijks Magazine · Insights, plus the pilot mailto action. Over moved to the footer.
-const customerFooter=['index.html','oplossingen.html','orion.html','automatisering.html','about.html','coherence.html','training.html','journal.html','insights.html','afspraak.html'];
+const customerFooter=[navigation.homeArchive,'oplossingen.html','orion.html','automatisering.html','about.html','coherence.html','training.html','journal.html','insights.html','afspraak.html'];
 test('served ordinary pages have complete menus and Contact opens without a fragment',async()=>{
   let pages=0;
   for(const file of fs.readdirSync(root).filter(f=>f.endsWith('.html'))){
@@ -23,7 +23,7 @@ test('served ordinary pages have complete menus and Contact opens without a frag
     assert.doesNotMatch(nav[0],/class="nav-toggle"|class="nav-sub"|nav-group/,`${file}: no dropdowns`);
     assert.doesNotMatch(nav[0],/about\.html#/,file);
     const current=[...nav[0].matchAll(/aria-current="page"/g)].length;assert.ok(current<=1,file);
-    if(navigation.primary.includes(file)){assert.equal(current,1,`${file}: current page marked`);assert.match(nav[0],new RegExp(`class="l cur on" href="${file.replace('.','\\.')}" aria-current="page"`),`${file}: only the current page is marked`)}
+    if(navigation.primary.includes(file)||file===navigation.homeArchive){assert.equal(current,1,`${file}: current page marked`);assert.match(nav[0],new RegExp(`class="l cur on" href="${(file===navigation.homeArchive?navigation.home:file).replace('.','\\.')}" aria-current="page"`),`${file}: only the current page is marked`)}
     else assert.equal(current,0,`${file}: pages outside the menu mark nothing`);
     const footer=html.match(/<footer\b[\s\S]*?<\/footer>/i);assert.ok(footer,`${file}: footer missing`);
     if(customerFooter.includes(file)){

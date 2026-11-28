@@ -19,13 +19,13 @@ test('actual language switching persists between pages and selected article',asy
   const contact=page.locator('footer a[href="about.html"]').last();await contact.scrollIntoViewIfNeeded();await contact.click();await expect(page.locator('html')).toHaveAttribute('lang','nl');
 });
 test('partial consent loads fonts only and rejection stops optional resources',async({page})=>{
-  await seed(page,null);await stubs(page);await page.goto('/index.html');await page.locator('#c-cust').click();
+  await seed(page,null);await stubs(page);await page.goto('/home-archief.html');await page.locator('#c-cust').click();
   await page.locator('label[for="c-ext"]').click();await expect(page.locator('#c-ext')).toBeChecked();await page.locator('#c-save').click();await expect(page.locator('#gf')).toHaveCount(1);await expect(page.locator('#gc')).toHaveCount(0);
   await page.locator('.open-consent').first().click();await page.locator('#c-none').click();await expect(page.locator('#gf')).toHaveCount(0);
   expect(await page.evaluate(()=>window.__analyticsLoaded||0)).toBe(0);await expect(page.locator('body')).not.toHaveClass(/locked/);
 });
 test('accept, withdraw and accept analytics again without leaving active trackers',async({page})=>{
-  await seed(page,null);const gc=await stubs(page);await page.goto('/index.html');await page.evaluate(()=>{window.__samePage=true});await page.locator('#c-all').click();
+  await seed(page,null);const gc=await stubs(page);await page.goto('/home-archief.html');await page.evaluate(()=>{window.__samePage=true});await page.locator('#c-all').click();
   await expect.poll(()=>page.evaluate(()=>window.__counts||0)).toBe(1);expect(await page.evaluate(()=>window.__analyticsLoaded)).toBe(1);
   await page.locator('.open-consent').first().click();await page.locator('#c-none').click();
   await page.evaluate(()=>{window.goatcounter.count();document.dispatchEvent(new MouseEvent('click',{bubbles:true}));window.dispatchEvent(new Event('hashchange'))});
@@ -40,7 +40,7 @@ test('a download finishing after withdrawal stays inert and re-acceptance counts
   await page.route('https://fonts.googleapis.com/**',r=>r.fulfill({status:200,contentType:'text/css',body:''}));
   await page.route('https://js-eu1.hs-scripts.com/**',r=>r.fulfill({status:200,contentType:'text/javascript',body:''}));
   await page.route('https://gc.zgo.at/count.js',async r=>{if(++requests===1)await wait;await r.fulfill({status:200,contentType:'text/javascript',body:`window.__analyticsLoaded=(window.__analyticsLoaded||0)+1;window.goatcounter.count=function(){window.__counts=(window.__counts||0)+1};if(!window.goatcounter.no_onload)window.goatcounter.count()`}).catch(()=>{})});
-  await page.goto('/index.html');await page.locator('#c-all').click();await expect.poll(()=>requests).toBe(1);
+  await page.goto('/home-archief.html');await page.locator('#c-all').click();await expect.poll(()=>requests).toBe(1);
   await page.locator('.open-consent').first().click();await page.locator('#c-none').click();
   const isGc=r=>r.url()==='https://gc.zgo.at/count.js',finished=Promise.race([page.waitForEvent('requestfinished',isGc),page.waitForEvent('requestfailed',isGc)]);release();await finished;
   // Whether or not the browser still executes the detached script, its count function must stay unusable without consent.
@@ -53,7 +53,7 @@ test('a download finishing after withdrawal stays inert and re-acceptance counts
 test('document-level synthetic clicks do not throw or change analytics consent',async({page})=>{
   await seed(page,{v:4,ext:false,ana:false,ts:Date.now()});
   const errors=[];page.on('pageerror',error=>errors.push(error.message));
-  await page.goto('/index.html');
+  await page.goto('/home-archief.html');
   await page.evaluate(()=>{document.dispatchEvent(new MouseEvent('click',{bubbles:true}));document.dispatchEvent(new Event('click',{bubbles:true}))});
   expect(errors).toEqual([]);
   await expect(page.locator('#gc')).toHaveCount(0);
@@ -63,12 +63,12 @@ test('withdrawal during a delayed analytics download never records a pageview',a
   await seed(page,null);let release;const wait=new Promise(r=>release=r);let requested=false;
   await page.route('https://fonts.googleapis.com/**',r=>r.fulfill({status:200,contentType:'text/css',body:''}));
   await page.route('https://gc.zgo.at/count.js',async r=>{requested=true;await wait;await r.fulfill({status:200,contentType:'text/javascript',body:`window.goatcounter.count=function(){window.__counts=(window.__counts||0)+1};if(!window.goatcounter.no_onload)window.goatcounter.count()`}).catch(()=>{})});
-  await page.goto('/index.html');await page.locator('#c-all').click();await expect.poll(()=>requested).toBe(true);
+  await page.goto('/home-archief.html');await page.locator('#c-all').click();await expect.poll(()=>requested).toBe(true);
   await page.locator('.open-consent').first().click();await page.locator('#c-none').click();release();
   await expect(page.locator('#gc')).toHaveCount(0);expect(await page.evaluate(()=>window.__counts||0)).toBe(0);
 });
 for(const [name,change]of Object.entries({future:{ts:Date.now()+864e5},wrongBoolean:{ana:'false'}}))test(`invalid ${name} consent is not silently accepted`,async({page})=>{
-  await seed(page,{v:4,ext:false,ana:false,ts:Date.now(),...change});const optional=[];page.on('request',r=>{if(/gc\.zgo|googleapis/.test(r.url()))optional.push(r.url())});await page.goto('/index.html');await expect(page.locator('#consent')).toBeVisible();expect(optional).toEqual([]);
+  await seed(page,{v:4,ext:false,ana:false,ts:Date.now(),...change});const optional=[];page.on('request',r=>{if(/gc\.zgo|googleapis/.test(r.url()))optional.push(r.url())});await page.goto('/home-archief.html');await expect(page.locator('#consent')).toBeVisible();expect(optional).toEqual([]);
 });
 test('tablet viewport and 200 percent text retain readable navigation and content',async({page},info)=>{
   test.skip(info.project.name!=='chromium','Tablet/text review is a dedicated Chromium viewport scenario');
@@ -87,7 +87,7 @@ test('calculator displays the independently specified full-coherence capacity fi
   await page.locator('#i-vol').fill('0');await expect(page.locator('#scen')).not.toContainText(/NaN|Infinity/);
 });
 test('keyboard reaches the footer through deferred Home chapters',async({page})=>{
-  await seed(page);await page.goto('/index.html');let reached=false;
+  await seed(page);await page.goto('/home-archief.html');let reached=false;
   for(let i=0;i<130;i++){await page.keyboard.press('Tab');reached=await page.evaluate(()=>!!document.activeElement?.closest('footer'));if(reached)break}
   expect(reached).toBe(true);
 });

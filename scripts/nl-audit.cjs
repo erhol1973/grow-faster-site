@@ -166,7 +166,11 @@ async function inventory(){
     blocks.push(...catalog);
     browser=await chromium.launch({executablePath:process.env.TEST_BROWSER_EXECUTABLE||undefined});
     for(const file of builtPages){
-      const exclusions={'admin.html':'Authenticated Contentstudio; public scan does not open auth or editorial controls','journal-fr.html':'Dedicated French publication','boek/index.html':'English book reader and book text','boek/the-coherent-enterprise/index.html':'English book reader and book text'};
+      const exclusions={'admin.html':'Authenticated Contentstudio; public scan does not open auth or editorial controls','journal-fr.html':'Dedicated French publication','boek/index.html':'English book reader and book text','boek/the-coherent-enterprise/index.html':'English book reader and book text',
+        'fr/index.html':'French homepage edition', 'en/index.html':'English homepage edition',
+        'sei-preview/index.html':'Prototype redirect to the Dutch homepage',
+        'fr/sei-preview/index.html':'Prototype redirect to the French homepage',
+        'en/sei-preview/index.html':'Prototype redirect to the English homepage'};
       if(exclusions[file]){coverage.push({file,status:'excluded',reason:exclusions[file]});continue;}
       const context=await browser.newContext({locale:'nl-BE'});
       await context.addInitScript(()=>localStorage.setItem('avs-lang','nl'));
@@ -252,5 +256,5 @@ async function run(){
   fs.writeFileSync(path.join(out,'summary.md'),summary);
   console.log(summary);for(const line of findingLines(report.newFindings||[]))console.log(line);for(const line of findingRecords(report.newFindings||[]))console.log(line);if(report.candidateSha256){console.log('NL-CANDIDATE-SHA256\t'+report.candidateSha256);console.log('NL-CANDIDATE-PARTS\t'+JSON.stringify(report.candidateParts));console.log('NL-COVERAGE\t'+JSON.stringify(report.coverage));}if(report.status!=='PASSED')process.exitCode=1;return report;
 }
-module.exports={findingLines,findingRecords,hash,baselineDigest,inlineScripts,allowLocalRequest,catalogBlocks,validateContract,validateCoverage,validateBaseline,delta,findingId,endpoint,check,batches,distribute,domBlocks,inventory,run,sources,files};
+module.exports={findingLines,findingRecords,hash,baselineDigest,inlineScripts,inlineSources,allowLocalRequest,catalogBlocks,validateContract,validateCoverage,validateBaseline,delta,findingId,endpoint,check,batches,distribute,domBlocks,inventory,run,sources,files};
 if(require.main===module)run().catch(e=>{console.error(e);process.exitCode=1});

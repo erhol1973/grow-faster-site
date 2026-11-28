@@ -20,7 +20,7 @@ const pages={
   // Homepage redesign 25 Nov 2026 (BRIEF.md, final COPY.md): the card-3 sentence "Haal gegevens uit binnenkomende documenten ..." is
   // replaced by the today/prep/keep structure; "Welk terugkerend werk ..." moves to #terugkerend; the new blocks add their phrases.
   // Homepage preview (26 Nov): use the shorter candidate wording for the application examples.
-  'index.html':['Grow Faster helpt u terugkerend werk te vereenvoudigen met de systemen die u al gebruikt. Met Orion vult uw kwaliteitsteam klantvragenlijsten sneller in op basis van eigen documenten.','Welk terugkerend werk kost uw team tijd?','Kwaliteit in de voedingsproductie','Technisch onderhoud','Logistiek','Verbeter één werkproces met de systemen die u al gebruikt.','Van fundament tot AI','Winst in tijd en geld','Uw systemen en uw beslissingen blijven bij u','Uw medewerker controleert het en zet de laatste stap: versturen, registreren of importeren.',
+  'home-archief.html':['Grow Faster helpt u terugkerend werk te vereenvoudigen met de systemen die u al gebruikt. Met Orion vult uw kwaliteitsteam klantvragenlijsten sneller in op basis van eigen documenten.','Welk terugkerend werk kost uw team tijd?','Kwaliteit in de voedingsproductie','Technisch onderhoud','Logistiek','Verbeter één werkproces met de systemen die u al gebruikt.','Van fundament tot AI','Winst in tijd en geld','Uw systemen en uw beslissingen blijven bij u','Uw medewerker controleert het en zet de laatste stap: versturen, registreren of importeren.',
     'Wij bereiden voor. Uw team kijkt na en beslist.','Vier toepassingen, één werkwijze','Herken de taak. Zie wat wij voorbereiden en wat uw team beslist.',
     'Orion stelt antwoorden voor en toont bij elk antwoord de bron.','Uw kwaliteitsverantwoordelijke controleert en keurt goed voor verzending.',
     'Wij zetten de voorgestelde acties in een conceptwerkbon.','Uw team kiest welke acties het registreert en inplant.',
@@ -48,11 +48,11 @@ test('French copy uses formal vous and Belgian typography for questions and colo
   assert.match(i18nFor('orion.html').I18N['Wat als Orion een fout antwoord geeft?'][1],/\u00a0\?$/);
 });
 test('customer pages carry title, description, canonical, og tags and NL/FR language handling',()=>{
-  for(const file of ['index.html','oplossingen.html','orion.html','automatisering.html']){const html=read(file),I=i18nFor(file).I18N;
+  for(const file of ['home-archief.html','oplossingen.html','orion.html','automatisering.html']){const html=read(file),I=i18nFor(file).I18N;
     const title=decode(html.match(/<title>([^<]+)<\/title>/)[1]);assert.match(title,/\| Grow Faster$/,file);assert.ok(file==='orion.html'?title==='Orion: klantvragenlijsten invullen vanuit uw eigen documenten | Grow Faster':title.length<=70,file);
     assert.equal(decode(html.match(/<meta name="seo-title" content="([^"]+)"/)[1]),title,file);assert.equal(decode(html.match(/<meta property="og:title" content="([^"]+)"/)[1]),file==='orion.html'?title.replace(' | Grow Faster',''):title,file);
     assert.ok(I[title]?.[1],`${file}: French title`);
-    const canonical='https://grow-faster.be/'+(file==='index.html'?'':file);
+    const canonical='https://grow-faster.be/'+file;
     assert.match(html,new RegExp(`<link rel="canonical" href="${canonical.replaceAll('.','\\.')}"[^>]*>`),file);assert.match(html,new RegExp(`<meta property="og:url" content="${canonical.replaceAll('.','\\.')}"[^>]*>`),file);
     const description=html.match(/<meta name="description" content="([^"]+)"[^>]*>/)[1];assert.ok(description.length>=60&&(file==='orion.html'?description==='Orion helpt voedingsbedrijven om klantvragenlijsten in te vullen. Het zoekt in uw documenten en toont bij elk voorstel de bron. Uw team controleert de antwoorden.':description.length<=170),`${file}: description length ${description.length}`);
     assert.match(html,/<meta property="og:description" content="[^"]+"[^>]*>/);assert.ok(html.includes('property="og:image" content="https://grow-faster.be/img/'+(file==='orion.html'?'og-orion-nl.jpg':'og-image.jpg')+'"'));
@@ -66,9 +66,9 @@ test('customer pages carry title, description, canonical, og tags and NL/FR lang
 // Release 2 (23 Nov 2026): each offer page has its own conversation mail so requests can be told apart; the menu keeps the pilot mail.
 const OWN={'automatisering.html':'afspraak.html?onderwerp=workflow'};
 test('the single call to action is the pilot mailto everywhere, without forms or other contact paths',()=>{
-  for(const file of ['index.html','oplossingen.html','orion.html']){const html=read(file),main=html.match(/<main[\s\S]*?<\/main>/)[0];
+  for(const file of ['home-archief.html','oplossingen.html','orion.html']){const html=read(file),main=html.match(/<main[\s\S]*?<\/main>/)[0];
     assert.doesNotMatch(html,/<form\b|hsforms|hbspt\./i,file);
-    assert.doesNotMatch(html,/href="mailto:/,file);const ctas=[...main.matchAll(/href="(afspraak\.html[^"]*)"/g)].map(m=>decode(m[1]));assert.ok(ctas.length>=(file==='index.html'?1:2),file);// Sponsor 25 Nov 2026: index.html lost #final; only the hero pilot CTA remains in main.
+    assert.doesNotMatch(html,/href="mailto:/,file);const ctas=[...main.matchAll(/href="(afspraak\.html[^"]*)"/g)].map(m=>decode(m[1]));assert.ok(ctas.length>=(file==='home-archief.html'?1:2),file);// Sponsor 25 Nov 2026: home-archief.html lost #final; only the hero pilot CTA remains in main.
     for(const m of ctas)assert.equal(m,PILOT,file);
     assert.match(main,new RegExp(`<a href="${PILOT.replace(/[.?]/g,'\\$&')}" class="btn primary"[^>]*>${file==='orion.html'?'Plan een demo op uw eigen vragenlijst':'Plan een pilotgesprek'} <span aria-hidden="true">→</span></a>`),file);
     assert.doesNotMatch(main,/about\.html#work-with-me|Work with me/,file);
@@ -80,7 +80,7 @@ test('the single call to action is the pilot mailto everywhere, without forms or
     assert.match(main,new RegExp(`<a href="${own.replace(/[.?]/g,'\\$&')}" class="btn primary"[^>]*>Plan een gesprek <span aria-hidden="true">→</span></a>`),file);
   }
   const orion=read('orion.html');assert.match(orion,/href="#voorbeeld" id="hero-how">Bekijk een voorbeeld/);
-  assert.match(read('index.html'),/href="orion\.html" class="btn ghost"[^>]*>Zo werkt Orion/);
+  assert.match(read('home-archief.html'),/href="orion\.html" class="btn ghost"[^>]*>Zo werkt Orion/);
 });
 test('Orion lists four steps and six FAQ disclosures; released pages make no unverified security claims',()=>{const {I18N:I,I18N_HTML:H}=i18nAll();
   const orion=read('orion.html');const steps=orion.match(/<section id="werking"[\s\S]*?<\/section>/)[0];
@@ -90,10 +90,10 @@ test('Orion lists four steps and six FAQ disclosures; released pages make no unv
   assert.equal(fs.existsSync(path.join(root,'veiligheid.html')),false);assert.doesNotMatch(read('sitemap.xml'),/veiligheid/);
   for(const file of fs.readdirSync(root).filter(f=>f.endsWith('.html')))assert.doesNotMatch(read(file),/href="veiligheid\.html"/,file);
   assert.equal(H['orion-faq-it'],undefined);
-  const released=[...['index.html','oplossingen.html','orion.html','automatisering.html'].map(f=>text(read(f))),...Object.entries(I).filter(([k])=>/Orion|vragenlijst/.test(k)).flat(2)].join('\n');
+  const released=[...['home-archief.html','oplossingen.html','orion.html','automatisering.html'].map(f=>text(read(f))),...Object.entries(I).filter(([k])=>/Orion|vragenlijst/.test(k)).flat(2)].join('\n');
   for(const claim of [/bewaard in de (EU|Europese Unie)/,/blijven in de EU/,/niet gebruikt om AI(-modellen)? te trainen/,/afgeschermde omgeving/,/conservés dans l’(UE|Union)/,/entraîner (l’IA|des modèles)/,/Uw recepturen blijven van u/])assert.doesNotMatch(released,claim);
 }); 
-test('customer homepage follows the approved mockup sections and keeps consent, CMS and the hero photo',()=>{const home=read('index.html');
+test('customer homepage follows the approved mockup sections and keeps consent, CMS and the hero photo',()=>{const home=read('home-archief.html');
   // v2: the pyramid "Van fundament tot AI" replaces the former "Drie manieren om sneller te werken" section (moved to Oplossingen).
   // Sponsor decision 25 Nov 2026 10:11: #proof ("Ervaring uit de praktijk") and #final ("Test Orion op uw eigen vragenlijsten") removed from the homepage; the page ends with the trust block.
   assert.ok(!home.includes('id="proof"')&&!home.includes('id="final"'),'proof and final are gone');
@@ -111,7 +111,7 @@ test('customer homepage follows the approved mockup sections and keeps consent, 
 
 // v2: HTML/CSS pyramid (no SVG text) shared by the homepage and Oplossingen; reading order runs from the foundation upward.
 test('pyramid is a semantic ordered list from foundation to AI, visually reversed with inline CSS and linked to the offer',()=>{
-  for(const [file,id]of [['index.html','fundament'],['oplossingen.html','lagen']]){const html=read(file);
+  for(const [file,id]of [['home-archief.html','fundament'],['oplossingen.html','lagen']]){const html=read(file);
     const section=html.match(new RegExp(`<section id="${id}"[\\s\\S]*?</section>`))[0];
     assert.doesNotMatch(section,/<svg\b/,file);
     assert.match(section,new RegExp(`<figure class="pyr" aria-labelledby="${id}-h" aria-describedby="${id}-d">`),file);
@@ -132,10 +132,10 @@ test('Oplossingen overview repeats its submenu, keeps the three offer cards and 
 // v3: every customer page and Coherence has its own decorative 2:1 hero photo in the 640/1280/1774 WebP pattern,
 // preloaded with the same srcset, and a page-specific object-position that keeps the subject in view on mobile.
 test('each hero uses its own preloaded 2:1 photo, stays decorative and keeps the subject in view',()=>{
-  const heroes={'index.html':['hero-toepassingen','74%'],'oplossingen.html':['hero-oplossingen-workflow','58%'],'coherence.html':['hero-coherentie-samenwerking','74%']};
+  const heroes={'home-archief.html':['hero-toepassingen','74%'],'oplossingen.html':['hero-oplossingen-workflow','58%'],'coherence.html':['hero-coherentie-samenwerking','74%']};
   for(const [file,[name,pos]] of Object.entries(heroes)){const html=read(file);
     const sizes=file==='coherence.html'?'(min-width: 900px) 1280px, 100vw':'100vw';
-    const widths=file==='index.html'?[640,840,1280,1774]:[640,1280,1774];
+    const widths=file==='home-archief.html'?[640,840,1280,1774]:[640,1280,1774];
     const set=widths.map(w=>`img/${name}-${w}.webp ${w}w`).join(', ');
     for(const w of widths){const st=fs.statSync(path.join(root,`img/${name}-${w}.webp`));assert.ok(st.size>0&&st.size<=700000,`${name}-${w}`);}
     // The homepage may add its silent video after the picture inside the same decorative container.

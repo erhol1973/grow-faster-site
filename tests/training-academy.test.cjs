@@ -4,7 +4,7 @@
 // closing call) with an Apple-like finish. Only existing colour tokens; no colour layer. No testimonials or case studies
 // are invented: the page shows only facts the owner has approved.
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const root=path.resolve(__dirname,'..','dist');const read=f=>fs.readFileSync(path.join(root,f),'utf8');
+const root=path.resolve(__dirname,'..','dist-reference');const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 const html=()=>read('training.html');const main=()=>html().match(/<main[\s\S]*?<\/main>/)[0];
 const section=id=>main().match(new RegExp(`<(?:section|header)[^>]* id="${id}"[\\s\\S]*?</(?:section|header)>`))[0];
 

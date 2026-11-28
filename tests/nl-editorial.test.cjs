@@ -1,7 +1,7 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const vm=require('node:vm');
-const root=path.resolve(__dirname,'../dist');
+const root=path.resolve(__dirname,'../dist-reference');
 function dictionary(){
   const source=fs.readFileSync(path.join(root,'assets/i18n.js'),'utf8');
   const match=source.match(/^window\.I18N\s*=\s*(\{[\s\S]*\});\s*window\.I18N_HTML\s*=\s*(\{[\s\S]*\});?\s*$/);
@@ -68,7 +68,7 @@ test('Main navigation has a Dutch accessible name on every built Dutch page; Eng
 
 // Owner decision 25 Nov 2026 17:02: the homepage uses the polished "nog niet één op de drie" instead of informal "nog geen een op de drie".
 test('homepage figure sentence uses "nog niet één op de drie" in HTML and in the translation key',()=>{
-  const home=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+  const home=fs.readFileSync(path.join(__dirname,'..','home-archief.html'),'utf8');
   assert.match(home,/Bij kleinere bedrijven is dat er nog niet één op de drie\./);
   assert.doesNotMatch(home,/nog geen een op de drie/);
   const c={window:{}};vm.runInNewContext(fs.readFileSync(path.join(__dirname,'..','assets/i18n.js'),'utf8'),c);

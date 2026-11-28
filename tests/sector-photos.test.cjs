@@ -5,8 +5,8 @@ const path=require('node:path');
 const dom=require('./support/mini-dom.cjs');
 const {i18nFor}=require('./support/i18n.cjs');
 
-const dist=path.resolve(__dirname,'../dist');
-const pages=['index.html','automatisering.html','insights.html'];
+const dist=path.resolve(__dirname,'../dist-reference');
+const pages=['home-archief.html','automatisering.html','insights.html'];
 
 test('customer pages with sector photography show three sector examples within the photo range',()=>{
   for(const page of pages){
@@ -14,7 +14,7 @@ test('customer pages with sector photography show three sector examples within t
     const main=dom.all(doc,el=>el.tag==='main')[0];
     const photos=dom.all(main,el=>el.tag==='img'&&/\.(webp|png|jpe?g)(?:$|\?)/i.test(el.attrs.src||''));
     assert.ok(photos.length>=3&&photos.length<=4,page);
-    const examples=dom.all(main,el=>el.attrs['data-sector']&&(el.tag==='figure'||(page==='index.html'&&el.tag==='picture')));
+    const examples=dom.all(main,el=>el.attrs['data-sector']&&(el.tag==='figure'||(page==='home-archief.html'&&el.tag==='picture')));
     assert.equal(examples.length,3,page);
     const sectors=new Set(examples.map(el=>el.attrs['data-sector']));
     assert.ok(sectors.has('voeding')&&sectors.has('onderhoud'),page);

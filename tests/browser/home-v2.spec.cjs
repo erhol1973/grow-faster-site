@@ -7,11 +7,11 @@ const {audit}=require('../support/axe-audit.cjs');
 // Sponsor decision 25 Nov 2026 10:11: #proof ("Ervaring uit de praktijk") and #final ("Test Orion op uw eigen vragenlijsten") removed from the homepage.
 const ORDER=['hero','toepassingen','terugkerend','aanpak','fundament','kloof','vertrouwelijk'];
 // Expected French = what i18n.js followed by i18n-home.js define (same order and context as index.html).
-const I18N=(()=>{const dist=path.resolve(__dirname,'..','..','dist'),c={window:{}};for(const f of ['assets/i18n.js','assets/i18n-home.js'])vm.runInNewContext(fs.readFileSync(path.join(dist,f),'utf8'),c);return c.window.I18N})();
+const I18N=(()=>{const dist=path.resolve(__dirname,'..','..','dist-reference'),c={window:{}};for(const f of ['assets/i18n.js','assets/i18n-home.js'])vm.runInNewContext(fs.readFileSync(path.join(dist,f),'utf8'),c);return c.window.I18N})();
 const init=async(page,lang='nl')=>page.addInitScript(l=>{localStorage.setItem('avs-lang',l);localStorage.setItem('avs-consent',JSON.stringify({v:4,ext:false,ana:false,ts:Date.now()}))},lang);
 test('Orion leads the four applications and the pilot remains the first hero action',async({page},info)=>{
   await init(page);
-  await page.goto('/index.html');
+  await page.goto('/home-archief.html');
   const hero=page.locator('#hero');
   await hero.locator('#hero-pilot').focus();
   await page.keyboard.press('Tab');
@@ -65,7 +65,7 @@ async function overflow(page){
 for(const width of [360,1440])for(const lang of ['nl','fr'])test(`homepage has no horizontal overflow at ${width}px (${lang})`,async({browser},info)=>{
   test.skip(info.project.use.isMobile,'explicit viewport widths; the mobile project runs the language case below');
   const ctx=await browser.newContext({viewport:{width,height:900}});const page=await ctx.newPage();await init(page,lang);
-  await page.goto('/index.html');await expect(page.locator('html')).toHaveAttribute('lang',lang);
+  await page.goto('/home-archief.html');await expect(page.locator('html')).toHaveAttribute('lang',lang);
   for(const id of ORDER)await expect(page.locator('#'+id),`#${id} is rendered`).toBeVisible();
   expect(await overflow(page)).toEqual([]);
   await ctx.close();
@@ -75,14 +75,14 @@ for(const width of [360,1440])for(const lang of ['nl','fr'])test(`homepage has n
 test('pyramid rows keep their full width at 1440px',async({browser},info)=>{
   test.skip(info.project.use.isMobile,'desktop layout only');
   const ctx=await browser.newContext({viewport:{width:1440,height:900}});const page=await ctx.newPage();await init(page,'nl');
-  await page.goto('/index.html');
+  await page.goto('/home-archief.html');
   const widths=await page.locator('#fundament .pyr-l').evaluateAll(rows=>rows.map(r=>r.getBoundingClientRect().width));
   expect(widths).toHaveLength(4);for(const w of widths)expect(w).toBeGreaterThanOrEqual(900);
   await ctx.close();
 });
 
 test('the French switch translates every new heading, eyebrow, card label and the calculation label',async({page})=>{
-  await init(page);await page.goto('/index.html');
+  await init(page);await page.goto('/home-archief.html');
   const sel=ORDER.slice(1).map(id=>`#${id} h2, #${id} h3, #${id} .eyebrow, #${id} [class*="-eyebrow"]`).join(', ')+', #toepassingen [data-cms*="-label-"], [data-cms="home-v2-rec-calc-label"], [data-cms="home-v2-hero-reassure"]';
   const nl=await page.locator(sel).evaluateAll(els=>els.filter(e=>!e.querySelector('a,[data-notr]')&&!e.closest('[data-notr]')).map(e=>e.textContent.replace(/\s+/g,' ').trim()).filter(Boolean));
   const expected=nl.filter(t=>I18N[t]);
@@ -106,7 +106,7 @@ test('the French switch translates every new heading, eyebrow, card label and th
 test('French homepage passes the automatic WCAG scan at 360px',async({browser},info)=>{
   test.skip(info.project.use.isMobile,'explicit viewport width');
   const ctx=await browser.newContext({viewport:{width:360,height:800}});const page=await ctx.newPage();await init(page,'fr');
-  await page.goto('/index.html');await expect(page.locator('html')).toHaveAttribute('lang','fr');
+  await page.goto('/home-archief.html');await expect(page.locator('html')).toHaveAttribute('lang','fr');
   await page.locator('footer').scrollIntoViewIfNeeded();await page.locator('h1').scrollIntoViewIfNeeded();
   await audit(page,info,'home-v2-fr-360');
   await ctx.close();
@@ -114,7 +114,7 @@ test('French homepage passes the automatic WCAG scan at 360px',async({browser},i
 
 test('statistics show percentages in distinct static rings',async({page})=>{
   await init(page,'fr');
-  await page.goto('/index.html',{waitUntil:'domcontentloaded'});
+  await page.goto('/home-archief.html',{waitUntil:'domcontentloaded'});
   const stats=page.locator('#kloof .cijfer');
   const values=stats.locator('.getal');
   await expect(values).toHaveText(['76%','29%','33%1 sur 3']);

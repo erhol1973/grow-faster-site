@@ -4,7 +4,7 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
-const read=file=>fs.readFileSync(path.resolve(__dirname,'../dist',file),'utf8');
+const read=file=>fs.readFileSync(path.resolve(__dirname,'../dist-reference',file),'utf8');
 // 25 Nov 2026, later owner decision: Home, Orion, Workflow-automatisering and Bedrijfsontwikkeling go back to their earlier look.
 // 25 Nov 2026, owner request: Training gets the academy layout (McKinsey structure, Apple-like finish) without the colour layer, like Orion.
 // 25 Nov 2026 17:02, owner decision: afspraak.html (Plan een gesprek) also goes back to its original colours.

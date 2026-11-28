@@ -1,0 +1,60 @@
+const { test, expect } = require('playwright/test');
+const AxeBuilder = require('@axe-core/playwright').default;
+const { createServer } = require('../../scripts/server.cjs');
+
+let server;
+let baseURL;
+test.beforeAll(async () => {
+  server = createServer();
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  baseURL = 'http://127.0.0.1:' + server.address().port;
+});
+test.afterAll(async () => {
+  server.closeAllConnections();
+  await new Promise(resolve => server.close(resolve));
+});
+
+test('SEI homepage reveals evidence by keyboard in all three languages', async ({page}) => {
+  const locales = [
+    ['NL Nederlands', 'nl-BE', '/', 'Bekijk wat we onderzoeken', 'Bronnen'],
+    ['FR Français', 'fr-BE', '/fr/', 'Voir ce que nous examinons', 'Sources'],
+    ['EN English', 'en-GB', '/en/', 'See what we examine', 'Evidence'],
+  ];
+  await page.goto(new URL(locales[0][2], baseURL).href);
+  for (const [language, docLang, url, label, evidence] of locales) {
+    if (language !== 'NL Nederlands') await page.getByRole('link', {name: language, exact: true}).click();
+    await expect(page).toHaveURL(new URL(url, baseURL).href);
+    await expect(page.locator('html')).toHaveAttribute('lang', docLang);
+    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://grow-faster.be' + url);
+    await expect(page.locator('meta[name=robots]')).toHaveCount(0);
+    await expect(page.getByRole('heading', {level: 1})).toHaveCount(1);
+    const disclosure = page.locator('summary').filter({hasText: label});
+    const sources = page.locator('.layers strong').filter({hasText: evidence});
+    await expect(sources).toBeHidden();
+    await disclosure.focus();
+    await page.keyboard.press('Enter');
+    await expect(sources).toBeVisible();
+    await disclosure.click();
+    await expect(sources).toBeHidden();
+    for (const link of await page.locator('main .action').all()) {
+      await expect(link).toHaveAttribute('href', /^mailto:info@grow-faster\.be\?subject=/);
+    }
+    const font = await page.evaluate(async () => {
+      await document.fonts.ready;
+      return [...document.fonts].some(face => face.family === 'Hanken Grotesk' && face.status === 'loaded');
+    });
+    expect(font).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => innerWidth + 1));
+    const result = await new AxeBuilder({page}).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+    expect(result.violations).toEqual([]);
+  }
+});
+
+test('old homepage language parameters reach the canonical locale', async ({page}) => {
+  const aliases = [['/index.html?lang=fr', '/fr/'], ['/index.html?lang=en', '/en/']];
+  for (const [legacy, locale] of aliases) {
+    await page.goto(new URL(legacy, baseURL).href);
+    await expect(page).toHaveURL(new URL(locale, baseURL).href);
+    await expect(page.getByRole('heading', {level: 1})).toBeVisible();
+  }
+});

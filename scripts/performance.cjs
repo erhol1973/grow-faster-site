@@ -5,8 +5,8 @@ async function main(){
   const production=process.argv.includes('--production'),baseline=process.argv.includes('--baseline');
   const {default:lighthouse}=await import('lighthouse'),launcher=await import('chrome-launcher');
   let server,base='https://grow-faster.be';
-  if(!production){server=createServer({compress:true});await new Promise(r=>server.listen(0,'127.0.0.1',r));base='http://127.0.0.1:'+server.address().port}
-  const routes=production?['/index.html']:['/index.html','/index.html?lang=fr','/oplossingen.html','/orion.html','/automatisering.html?lang=nl','/automatisering.html?lang=fr','/coherence.html?lang=nl','/coherence.html?lang=fr','/training.html?lang=nl','/training.html?lang=fr','/approach.html','/about.html','/eca.html','/workshop.html','/books.html','/insights.html','/executive-radar/'];
+  if(!production){server=createServer({compress:true,reference:process.argv.includes("--coherence-only")});await new Promise(r=>server.listen(0,'127.0.0.1',r));base='http://127.0.0.1:'+server.address().port}
+  const routes=production?['/']:['/','/fr/','/en/'];
   let modes=production?['mobile']:['mobile','desktop'];if(process.argv.includes('--mobile-only'))modes=['mobile'];if(process.argv.includes('--desktop-only'))modes=['desktop'];
   if(process.argv.includes('--home-only'))routes.splice(1);
   if(!production&&process.argv.includes('--coherence-only'))routes.splice(0,routes.length,'/coherence.html?lang=nl','/coherence.html?lang=fr');
@@ -27,7 +27,7 @@ async function main(){
           if(!Object.values(sample).every(Number.isFinite))throw Error(mode+' '+route+': incomplete Lighthouse metrics');
           journal('running');
           const measured=new URL(route,base),locale=measured.searchParams.get('lang');
-          const name=mode+'-'+path.basename(measured.pathname,'.html')+(locale?'-'+locale:'')+'-'+(i+1);fs.writeFileSync(path.join(out,name+'.json'),JSON.stringify(lhr));fs.writeFileSync(path.join(out,name+'.html'),result.report[1]);console.log(JSON.stringify({mode,route,run:i+1,...sample}));
+          const name=mode+'-'+(path.basename(measured.pathname,'.html')||'home')+(locale?'-'+locale:'')+'-'+(i+1);fs.writeFileSync(path.join(out,name+'.json'),JSON.stringify(lhr));fs.writeFileSync(path.join(out,name+'.html'),result.report[1]);console.log(JSON.stringify({mode,route,run:i+1,...sample}));
         }finally{await chrome.kill()}
       }
       const summary={mode,route,runs,samples,median:Object.fromEntries(['score','accessibility','seo','lcp','cls','tbt','fcp'].map(k=>[k,median(samples.map(s=>s[k]))]))};summaries.push(summary);

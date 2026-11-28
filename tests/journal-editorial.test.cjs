@@ -4,7 +4,7 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const {i18nFor}=require('./support/i18n.cjs');
-const root=path.resolve(__dirname,'../dist');
+const root=path.resolve(__dirname,'../dist-reference');
 const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 const I18N=()=>{const ctx={window:{}};vm.runInNewContext(read('assets/i18n.js'),ctx);return ctx.window.I18N};
 // Release 2 (23 Nov 2026, owner decision): Insights is rewritten for kmo's. The six Executive Journal panels (three English
@@ -35,7 +35,7 @@ test('Insights speaks to customers only and every line has a French translation'
 // the three journal teasers and the selected insight left the homepage. Journal articles keep their own coverage above.
 // Sponsor decision 25 Nov 2026 10:11: the experience proof section is removed from the homepage entirely; About stays reachable via the footer.
 test('home no longer shows the experience proof section and no longer lists journal teasers',()=>{
-  const home=read('index.html');
+  const home=read('home-archief.html');
   assert.doesNotMatch(home,/<section id="proof"/);assert.doesNotMatch(home,/Ervaring uit de praktijk/);
   assert.match(home.match(/<footer[\s\S]*?<\/footer>/)[0],/href="about\.html">Over Erlend Hollebosch/,'About reachable from the footer');
   assert.ok(home.indexOf('</header>')<home.indexOf('id="toepassingen"'),'cards stay directly under the hero');
@@ -48,7 +48,7 @@ test('track record lists dated roles, certifications and education with an acces
   assert.match(html,/<h1\b[^>]*>Transformation in practice<\/h1>/);
 });
 test('editorial pages load the journal stylesheet and every new visible text has Dutch and French',()=>{
-  for(const f of ['index.html','insights.html','transformation.html'])assert.match(read(f),/assets\/journal\.css\?v=20261106-journal/,f);
+  for(const f of ['home-archief.html','insights.html','transformation.html'])assert.match(read(f),/assets\/journal\.css\?v=20261106-journal/,f);
   // Release 2: 'In brief', 'The problem', 'Why it happens', 'What to do', 'Leading the agentic enterprise', 'Latest articles', 'Executive Journal', 'See the track record' and the old Insights page title
   // left with the Executive Journal panels; the Dutch Insights labels are covered above.
   assert.doesNotMatch(read('assets/journal.css'),/@import|url\(/,'no external font or asset requests');

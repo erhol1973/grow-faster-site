@@ -1,0 +1,39 @@
+'use strict';
+
+const fs = require('node:fs');
+const path = require('node:path');
+
+const publicFiles = [
+  '.nojekyll', 'CNAME', '404.html', 'index.html', 'fr/index.html', 'en/index.html',
+  'favicon.ico', 'img/favicon.svg', 'img/grow-faster-logo-light.svg',
+  'assets/sei-homepage.css', 'assets/sei-home-language.js',
+  'assets/fonts/hanken-grotesk-latin.woff2', 'assets/fonts/hanken-grotesk-OFL.txt',
+  'robots.txt', 'sitemap.xml',
+];
+
+const retiredRoutes = [
+  '/sei-preview/', '/fr/sei-preview/', '/en/sei-preview/',
+  '/home-archief.html', '/orion.html', '/fr/orion/', '/automatisering.html',
+  '/oplossingen.html', '/coherence.html', '/training.html', '/journal.html',
+  '/journal-fr.html', '/insights.html', '/insights-ai-pilot.html', '/afspraak.html',
+  '/about.html', '/privacy.html', '/admin.html', '/admin-afspraken.html',
+  '/workshop.html', '/books.html', '/boek/', '/executive-radar/', '/baies-dev/',
+];
+
+function assertSeiPublicSurface(root) {
+  const actual = fs.readdirSync(root, {recursive:true, withFileTypes:true})
+    .filter(entry => !entry.isDirectory())
+    .map(entry => path.relative(root, path.join(entry.parentPath, entry.name)).split(path.sep).join('/'))
+    .sort();
+  if (JSON.stringify(actual) !== JSON.stringify([...publicFiles].sort())) {
+    throw Error('Unexpected file set in SEI publication artifact');
+  }
+  const retiredCopy = /\b(?:Orion|vragenlijsten|maandelijks magazine|workflow[- ]automatisering|bedrijfsontwikkeling|training|insights|pilotgesprek)\b/i;
+  for (const file of publicFiles.filter(file => /\.(?:html|xml|css|js)$/.test(file))) {
+    if (retiredCopy.test(fs.readFileSync(path.join(root, file), 'utf8'))) {
+      throw Error('Retired positioning in SEI publication artifact: ' + file);
+    }
+  }
+}
+
+module.exports = {publicFiles, retiredRoutes, assertSeiPublicSurface};

@@ -4,8 +4,8 @@
 // are added to the "approved Dutch texts" list in tests/klantsite.test.cjs once COPY.md is final.
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const D=require('./support/mini-dom.cjs');
-const root=path.resolve(__dirname,'..','dist');const read=f=>fs.readFileSync(path.join(root,f),'utf8');
-const html=()=>read('index.html');const doc=()=>D.parse(html());const main=d=>D.all(d,e=>e.tag==='main')[0];
+const root=path.resolve(__dirname,'..','dist-reference');const read=f=>fs.readFileSync(path.join(root,f),'utf8');
+const html=()=>read('home-archief.html');const doc=()=>D.parse(html());const main=d=>D.all(d,e=>e.tag==='main')[0];
 // Runtime translations exactly as the homepage loads them: assets/i18n.js, then the page-specific assets/i18n-home.js
 // (Object.assign onto window.I18N), executed in one context in script order.
 const scripts=()=>[...html().matchAll(/<script\b[^>]*\bsrc="(assets\/i18n(?:-[a-z]+)?\.js)(?:\?[^"]*)?"[^>]*><\/script>/g)].map(m=>m[1]);
@@ -140,7 +140,7 @@ test('kept blocks keep their substance: pyramid, Statbel/OECD sources, trust blo
 test('assets/home.css is linked exactly once, only by the homepage, and follows the calm visual rules',()=>{const h=html();
   const links=[...h.matchAll(/<link\b[^>]*href="assets\/home\.css(?:\?v=[^"]+)?"[^>]*>/g)];assert.equal(links.length,1,'one <link> to assets/home.css');
   assert.match(links[0][0],/rel="stylesheet"/);assert.ok(fs.existsSync(path.join(root,'assets/home.css')),'home.css is built into dist');
-  for(const f of fs.readdirSync(root).filter(f=>f.endsWith('.html')&&f!=='index.html'))assert.doesNotMatch(read(f),/assets\/home\.css/,`${f} does not load the homepage stylesheet`);
+  for(const f of fs.readdirSync(root).filter(f=>f.endsWith('.html')&&f!=='home-archief.html'))assert.doesNotMatch(read(f),/assets\/home\.css/,`${f} does not load the homepage stylesheet`);
   const css=read('assets/home.css').replace(/\/\*[\s\S]*?\*\//g,'');
   // Sponsor taste (BRIEF): no shadows, no heavy borders; running text max ~68ch.
   for(const m of css.matchAll(/box-shadow\s*:\s*([^;}]+)/g))assert.match(m[1].trim(),/^(none|0|inherit|initial|unset)(\s*!important)?$/,`box-shadow: ${m[1]}`);
@@ -164,13 +164,13 @@ test('mini-dom helper: nesting, implied </li>, skipped subtrees and order (fixtu
 test('i18n-home.js loads after i18n.js on the homepage only, and never changes an existing translation',()=>{
   assert.deepEqual(scripts(),['assets/i18n.js','assets/i18n-home.js'],'order: shared payload first, then the homepage strings');
   assert.match(html(),/<script defer src="assets\/i18n-home\.js\?v=[^"]+"><\/script>/,'deferred and cache-busted like i18n.js');
-  for(const f of fs.readdirSync(root).filter(f=>f.endsWith('.html')&&f!=='index.html'))assert.doesNotMatch(read(f),/i18n-home\.js/,`${f} does not load the homepage translations`);
+  for(const f of fs.readdirSync(root).filter(f=>f.endsWith('.html')&&f!=='home-archief.html'))assert.doesNotMatch(read(f),/i18n-home\.js/,`${f} does not load the homepage translations`);
   const base={window:{}};vm.runInNewContext(read('assets/i18n.js'),base);
   const own={window:{I18N:{}}};vm.runInNewContext(read('assets/i18n-home.js'),own);const added=own.window.I18N;
   assert.ok(Object.keys(added).length>=50,'homepage strings present');assert.equal(own.window.I18N_HTML,undefined,'no HTML translations in the homepage file');
   // Negative: a key already in i18n.js may only be repeated with the identical value, never redefined.
   for(const [k,v] of Object.entries(added)){assert.ok(Array.isArray(v)&&v[0]===k&&v[1]&&v[1]!==k,`i18n-home: NL/FR pair for "${k}"`);
     if(Object.hasOwn(base.window.I18N,k))assert.deepEqual(v,base.window.I18N[k],`i18n-home.js redefines "${k}" with a different value`)}
-  // No orphaned strings (the 296-string cleanup of Release 1): every homepage key is a text on index.html.
-  const segs=new Set(D.segments(D.parse(html())));for(const k of Object.keys(added))assert.ok(segs.has(k),`i18n-home.js key not used on index.html: "${k}"`);
+  // No orphaned strings (the 296-string cleanup of Release 1): every homepage key is a text on home-archief.html.
+  const segs=new Set(D.segments(D.parse(html())));for(const k of Object.keys(added))assert.ok(segs.has(k),`i18n-home.js key not used on home-archief.html: "${k}"`);
 });

@@ -1,8 +1,8 @@
-const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');const root=path.join(__dirname,'..','dist');
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');const root=path.join(__dirname,'..','dist-reference');
 const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 // Sprint 1 (22 Nov 2026): the approved customer homepage no longer embeds the film. Release 1 places the same blue
 // "Enterprise Coherence essentie" film, NL and FR (from closed PR #84), on coherence.html, with the player script from #84.
-test('customer homepage no longer embeds the film, without deleting the media file',()=>{const html=read('index.html');assert.doesNotMatch(html,/<figure class="home-film"|enterprise-coherence-essentie-nl\.mp4|<video [^>]*autoplay/);assert.ok(fs.existsSync(path.join(root,'media/enterprise-coherence-essentie-nl.mp4')),'film media remains published')});
+test('customer homepage no longer embeds the film, without deleting the media file',()=>{const html=read('home-archief.html');assert.doesNotMatch(html,/<figure class="home-film"|enterprise-coherence-essentie-nl\.mp4|<video [^>]*autoplay/);assert.ok(fs.existsSync(path.join(root,'media/enterprise-coherence-essentie-nl.mp4')),'film media remains published')});
 // Coherence for kmo's (23 Nov 2026): the film follows "Wat coherentie is" and precedes the approach, with the approved title.
 test('coherence page shows the Enterprise Coherence film after what coherence is, click to play, with a text alternative',()=>{
   const html=read('coherence.html');

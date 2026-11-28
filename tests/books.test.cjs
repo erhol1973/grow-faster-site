@@ -1,9 +1,9 @@
 const {test,before,after}=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),vm=require('node:vm');
 const publication=require('./book-publication.json'),{createServer}=require('../scripts/server.cjs');
-const root=path.resolve(__dirname,'../dist');
+const root=path.resolve(__dirname,'../dist-reference');
 let server,base;
-before(async()=>{server=createServer();await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));base=`http://127.0.0.1:${server.address().port}`});
+before(async()=>{server=createServer({reference:true});await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));base=`http://127.0.0.1:${server.address().port}`});
 after(async()=>{server.closeIdleConnections();await new Promise(resolve=>server.close(resolve))});
 test('only the approved executive preview is public and the full book is not served',async()=>{
  const response=await fetch(base+'/'+publication.file);assert.equal(response.status,200);assert.match(response.headers.get('content-type'),/^application\/pdf/);
@@ -13,7 +13,7 @@ test('only the approved executive preview is public and the full book is not ser
  const book=graph.find(b=>b.name===publication.title);assert.ok(book);assert.equal(book.alternativeHeadline,publication.subtitle);assert.equal(book.numberOfPages,publication.bookPages);assert.equal(book.isAccessibleForFree,false);assert.deepEqual(book.bookFormat,['https://schema.org/EBook']);assert.equal(book.inLanguage,'en');assert.equal(book.encoding.contentUrl,'https://grow-faster.be/'+publication.file);assert.equal(book.encoding.contentSize,publication.bytes+' bytes');
  assert.deepEqual(graph.find(b=>b.name==='The Coherent Enterprise').bookFormat,['https://schema.org/EBook']);assert.match(html,/href="boek\/index\.html" target="_blank"/);assert.equal((await fetch(base+'/books/design-for-coherence.pdf')).status,404);assert.match(html,/id="order"/);assert.equal((html.match(/class="book-actions"/g)||[]).length,2);assert.doesNotMatch(html,/hardcover|softcover/i);for(const title of [publication.title,'The Coherent Enterprise'])assert.ok(html.includes(encodeURIComponent(title)+'%20(e-book)'));assert.doesNotMatch(html.match(/<main[\s\S]*?<\/main>/)[0],/<form|hsforms|hbspt\./i);
 });
-test('publication reading routes, translations and local performance coverage are retained',()=>{
+test('publication reading routes and translations survive outside the public site',()=>{
  const context={window:{}};vm.runInNewContext(fs.readFileSync(path.join(root,'assets/i18n.js'),'utf8'),context);
  // Release 1.1 (22 Nov 2026): About is customer-facing and no longer presents or links the books; Books keeps both reading routes.
  assert.doesNotMatch(fs.readFileSync(path.join(root,'about.html'),'utf8'),/books\.html|boek\/|publication-feature|book-download/);
@@ -23,9 +23,9 @@ test('publication reading routes, translations and local performance coverage ar
  const html=fs.readFileSync(path.join(root,'books.html'),'utf8');
  for(const phrase of ['Books','Read the executive preview','English PDF · 29-page preview · 79-page book · November 2026','Available as an e-book.','Buy the full book','Order the full book','Order the e-book'])assert.ok(context.window.I18N[phrase].slice(0,2).every(Boolean),phrase);
  assert.match(html,/href="workshop\.html"/);assert.match(html,/id="order-coherent-enterprise"/);
- const {routes}=require('../scripts/load.cjs');for(const file of ['books.html','assets/books.css',publication.file])assert.ok(routes.some(r=>r.route==='/'+file&&r.status===200),file);
+ for(const file of ['books.html','assets/books.css',publication.file])assert.equal(fs.existsSync(path.resolve('dist',file)),false,file);
 });
-test('both books share one structure and are shown as 3D book objects',()=>{const dist=require('node:path').resolve(__dirname,'..','dist');const fs2=require('node:fs');const html=fs2.readFileSync(dist+'/books.html','utf8');
+test('both books share one structure and are shown as 3D book objects',()=>{const dist=require('node:path').resolve(__dirname,'..','dist-reference');const fs2=require('node:fs');const html=fs2.readFileSync(dist+'/books.html','utf8');
  for(const id of ['design-for-coherence','the-coherent-enterprise']){const art=html.match(new RegExp(`<article class="publication-feature[^"]*" id="${id}">([\\s\\S]*?)</article>`));if(!art)throw Error(`${id}: not structured as a publication-feature`);const a=art[1];
   for(const part of ['class="publication-cover"','class="book-3d"','class="eyebrow"','class="books-subtitle"','class="books-takeaways"','class="books-meta"','class="book-actions"'])if(!a.includes(part))throw Error(`${id}: missing ${part}`);
   if((a.match(/<li\b[^>]*>/g)||[]).length!==3)throw Error(`${id}: expected three takeaways`);}

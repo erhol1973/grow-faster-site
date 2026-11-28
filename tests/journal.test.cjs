@@ -5,7 +5,7 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const read=file=>fs.readFileSync(path.resolve(__dirname,'../dist',file),'utf8');
+const read=file=>fs.readFileSync(path.resolve(__dirname,'../dist-reference',file),'utf8');
 const I18N=()=>{const c={window:{}};vm.runInNewContext(read('assets/i18n.js'),c);return c.window.I18N};
 test('Maandelijks Magazine explains the monthly format, shows a sliding hero and the archive of editions',()=>{
  const html=read('journal.html'),main=html.match(/<main[\s\S]*?<\/main>/)[0],I=Object.assign(I18N(),(()=>{const c={window:{}};vm.runInNewContext(read('assets/i18n-journal.js'),c);return c.window.I18N})());
@@ -71,7 +71,7 @@ test('edition 1 is published in full with its four parts, sourced figures and Fr
  const pages=(sec.match(/<div class="fb-pagina /g)||[]).length;assert.ok(pages>=20&&pages<=35,'between 20 and 35 pages, got '+pages);assert.equal(pages%2,0,'pages come in sheets of two');
  assert.equal((sec.match(/<div class="fb-blad">/g)||[]).length,pages/2);
  assert.match(sec,/<div class="fb-pagina fb-voor fb-omslag fb-foto" data-pagina="1">\s*<picture class="fb-foto-beeld"><source srcset="img\/magazine-editie-1-omslag-700\.webp 700w, img\/magazine-editie-1-omslag-1400\.webp 1400w"[^>]*><img src="img\/magazine-editie-1-omslag-1400\.webp" alt="[^"]{20,}"[^>]*loading="lazy"/,'cover photo with alt text and lazy loading');
- for(const f of ['img/magazine-editie-1-omslag-700.webp','img/magazine-editie-1-omslag-1400.webp'])assert.ok(fs.existsSync(path.resolve(__dirname,'../dist',f)),f);
+ for(const f of ['img/magazine-editie-1-omslag-700.webp','img/magazine-editie-1-omslag-1400.webp'])assert.ok(fs.existsSync(path.resolve(__dirname,'../dist-reference',f)),f);
  assert.match(sec,/<h3 class="fb-titel">Overtypen, de verspilling die niemand ziet<\/h3>/,'cover');
  for(let i=1;i<=pages;i++)assert.ok(sec.includes(`data-pagina="${i}"`),'page '+i);
  assert.match(sec,/<button type="button" class="fb-knop" id="fb-vorige"[^>]*>← Vorige<\/button>[\s\S]*<button type="button" class="fb-knop" id="fb-volgende"[^>]*>Volgende →<\/button>/);
@@ -89,5 +89,5 @@ test('edition 1 is published in full with its four parts, sourced figures and Fr
  assert.ok(lines.length>=30,'edition lines found: '+lines.length);
  for(const t of lines)assert.ok(I[t]?.[1]&&I[t][1]!==t,'FR missing: '+t);
  assert.equal(I['De verspilling'][1],'Le gaspillage');
- assert.ok(require('node:zlib').gzipSync(fs.readFileSync(path.resolve(__dirname,'../dist/assets/i18n.js'))).length<=65000,'shared dictionary within budget');
+ assert.ok(require('node:zlib').gzipSync(fs.readFileSync(path.resolve(__dirname,'../dist-reference/assets/i18n.js'))).length<=65000,'shared dictionary within budget');
 });

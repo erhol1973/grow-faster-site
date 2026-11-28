@@ -1,7 +1,7 @@
 'use strict';
 // The homepage pairs a responsive photograph with a silent, pausable loop of the same scene.
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const root=path.resolve(__dirname,'..','dist');const read=f=>fs.readFileSync(path.join(root,f),'utf8');
+const root=path.resolve(__dirname,'..','dist-reference');const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 
 test('hero video variants (1280, 1920 and a premium 4K) and still images stay within their budgets',()=>{
   for(const [file,max] of [['media/hero-toepassingen-1280.mp4',800*1024],['media/hero-toepassingen-1920.mp4',1536*1024],['media/hero-toepassingen-4k.mp4',5*1024*1024],['img/hero-toepassingen-1774.webp',120*1024]]){
@@ -10,7 +10,7 @@ test('hero video variants (1280, 1920 and a premium 4K) and still images stay wi
 });
 
 test('hero video is decorative, silent, looping, inline, lazy and paired with a pause button',()=>{
-  const home=read('index.html');
+  const home=read('home-archief.html');
   const v=home.match(/<video class="hero-video"[^>]*>/)[0];
   for(const a of ['muted','loop','playsinline','preload="none"','hidden','data-small="media/hero-toepassingen-1280.mp4"','data-large="media/hero-toepassingen-1920.mp4"','data-uhd="media/hero-toepassingen-4k.mp4"'])assert.ok(v.includes(a),a);
   assert.doesNotMatch(v,/\bautoplay\b|\bcontrols\b|\bsrc=/,'the script decides whether and which video loads');
@@ -23,7 +23,7 @@ test('hero video is decorative, silent, looping, inline, lazy and paired with a 
 });
 
 test('application cards: Orion first, the other three lead to workflow automation, the trust block makes no read-only promise',()=>{
-  const home=read('index.html');const sec=home.match(/<section id="toepassingen"[\s\S]*?<\/section>/)[0];
+  const home=read('home-archief.html');const sec=home.match(/<section id="toepassingen"[\s\S]*?<\/section>/)[0];
   const cards=[...sec.matchAll(/<a class="toep-kaart[^"]*" href="([^"]+)" id="([^"]+)">[\s\S]*?<h3[^>]*>([^<]+)<\/h3>/g)].map(m=>[m[1],m[2],m[3]]);
   assert.deepEqual(cards,[['orion.html','toep-kwaliteit','Kwaliteit in de voedingsproductie'],['automatisering.html','toep-onderhoud','Technisch onderhoud'],['automatisering.html','toep-administratie','Administratie'],['automatisering.html','toep-logistiek','Logistiek']]);
   const trust=home.match(/<section id="vertrouwelijk"[\s\S]*?<\/section>/)[0];

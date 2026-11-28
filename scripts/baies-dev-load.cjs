@@ -70,7 +70,7 @@ function summarize(samples,requiredRoutes=routes.map(r=>r.route),limit=P95_LIMIT
 }
 async function main(){
   const lag=monitorEventLoopDelay({resolution:20});lag.enable();
-  const server=createServer();await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  const server=createServer({reference:true});await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const base=`http://127.0.0.1:${server.address().port}`,samples=[],started=performance.now();
   try{
     await Promise.all(Array.from({length:8},async()=>{

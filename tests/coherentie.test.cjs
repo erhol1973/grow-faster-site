@@ -1,6 +1,6 @@
 // Coherence for kmo's (23 Nov 2026): approved text for owners and management of SMEs, Belgian French with formal "vous".
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const root=path.resolve(__dirname,'..','dist');const read=f=>fs.readFileSync(path.join(root,f),'utf8');
+const root=path.resolve(__dirname,'..','dist-reference');const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 const I18N=()=>{const c={window:{}};vm.runInNewContext(read('assets/i18n.js'),c);return c.window.I18N};
 // Release 2 (23 Nov 2026): the page is now Bedrijfsontwikkeling in the menu; its mail subject follows the new name.
 // Appointment page (23 Nov 2026, owner decision): conversation buttons open afspraak.html with the topic preselected

@@ -15,11 +15,11 @@ async function recompute(){
   for(const x of current)if(old.get(x.file)!==x.sha256)changed.push(x.file);
   for(const x of c.javascript)if(!current.some(y=>y.file===x.file))changed.push('removed '+x.file);
   c.javascript=current.map(x=>({file:x.file,sha256:x.sha256}));
-  const {chromium}=require('playwright');const browser=await chromium.launch(process.env.TEST_BROWSER_EXECUTABLE?{executablePath:process.env.TEST_BROWSER_EXECUTABLE}:{});
-  try{const page=await browser.newPage();await page.route('**/*',r=>r.abort());
-    for(const x of c.inline){const file=path.join(ROOT,'dist',x.file);if(!fs.existsSync(file))continue;
-      const h=a.hash(await page.evaluate(a.inlineScripts,fs.readFileSync(file,'utf8')));if(h!==x.sha256){x.sha256=h;changed.push('inline '+x.file)}}
-  }finally{await browser.close()}
+  const previousInline=new Map(c.inline.map(x=>[x.file,x.sha256]));
+  c.inline=await a.inlineSources();
+  for(const x of c.inline)if(previousInline.get(x.file)!==x.sha256)changed.push('inline '+x.file);
+  const activeInline=new Set(c.inline.map(x=>x.file));
+  for(const file of previousInline.keys())if(!activeInline.has(file))changed.push('removed inline '+file);
   a.validateContract(c.javascript,a.sources(),'JavaScript');
   return {c,raw,changed};
 }

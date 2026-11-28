@@ -4,7 +4,7 @@ const {test,expect}=require('playwright/test');
 const init=async page=>page.addInitScript(()=>{localStorage.setItem('avs-lang','nl');localStorage.setItem('avs-consent',JSON.stringify({v:4,ext:false,ana:false,ts:Date.now()}))});
 
 test('the video variant follows the viewport and the pause button is labelled and toggles',async({page},info)=>{
-  await init(page);await page.goto('/index.html');
+  await init(page);await page.goto('/home-archief.html');
   const v=page.locator('#hero-video'),btn=page.locator('#hero-pauze');
   if(info.project.use.isMobile){
     await expect(v).toBeHidden();
@@ -32,21 +32,21 @@ test('the video variant follows the viewport and the pause button is labelled an
 test('wide, sharp screens get the premium 4K variant',async({browser},info)=>{
   test.skip(info.project.use.isMobile,'desktop case');
   const ctx=await browser.newContext({viewport:{width:1440,height:900},deviceScaleFactor:2});const page=await ctx.newPage();await init(page);
-  await page.goto('/index.html');await expect(page.locator('#hero-video')).toHaveAttribute('src','media/hero-toepassingen-4k.mp4');
+  await page.goto('/home-archief.html');await expect(page.locator('#hero-video')).toHaveAttribute('src','media/hero-toepassingen-4k.mp4');
   await ctx.close();
 });
 
 test('reduced motion keeps the still image and loads no video',async({browser})=>{
   const ctx=await browser.newContext({reducedMotion:'reduce'});const page=await ctx.newPage();await init(page);
   const videos=[];page.on('request',r=>{if(r.url().endsWith('.mp4'))videos.push(r.url())});
-  await page.goto('/index.html');await expect(page.locator('#hero .hero-bg img')).toBeVisible();
+  await page.goto('/home-archief.html');await expect(page.locator('#hero .hero-bg img')).toBeVisible();
   await expect(page.locator('#hero-video')).toBeHidden();await expect(page.locator('#hero-pauze')).toBeHidden();
   expect(await page.locator('#hero-video').getAttribute('src')).toBeNull();expect(videos).toEqual([]);
   await ctx.close();
 });
 
 test('application cards are links in reading order and the French texts follow the language switch',async({page})=>{
-  await init(page);await page.goto('/index.html');
+  await init(page);await page.goto('/home-archief.html');
   await expect(page.locator('#toepassingen .toep-kaart')).toHaveCount(4);
   await expect(page.locator('#toepassingen .toep-kaart h3')).toHaveText(['Kwaliteit in de voedingsproductie','Technisch onderhoud','Administratie','Logistiek']);
   await page.locator('#lang-btn-top').click();await page.locator('.lang-top [data-lang="fr"]').click();

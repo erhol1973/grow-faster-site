@@ -26,7 +26,7 @@ test.beforeEach(async({page})=>{await page.addInitScript(()=>{localStorage.setIt
 
 test('the menu action opens the planner with a general question selected',async({page})=>{
  await fake(page);
- await page.goto('/index.html');if(await page.locator('#burger').isVisible())await page.locator('#burger').click();
+ await page.goto('/home-archief.html');if(await page.locator('#burger').isVisible())await page.locator('#burger').click();
  await page.locator('#navlist .nav-work').click();await expect(page).toHaveURL(/\/afspraak\.html$/);
  await expect(page.locator('input[value="algemeen"]')).toBeChecked();await expect(page.locator('#gekozen-onderwerp')).toHaveText('Algemene vraag');
  await expect(page.locator('#dag-knoppen .dag-kaart')).toHaveCount(14,{timeout:10000});

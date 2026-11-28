@@ -3,7 +3,7 @@
 // rounded tiles, numbered steps, a bento of the three solutions and a dark closing call. The approved texts stay as they
 // are (tests/over.test.cjs). No extra colours: only the site's existing colour tokens, and no colour layer.
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const root=path.resolve(__dirname,'..','dist');const read=f=>fs.readFileSync(path.join(root,f),'utf8');
+const root=path.resolve(__dirname,'..','dist-reference');const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 const html=()=>read('about.html');const main=()=>html().match(/<main[\s\S]*?<\/main>/)[0];
 const section=id=>main().match(new RegExp(`<section id="${id}"[\\s\\S]*?</section>`))[0];
 

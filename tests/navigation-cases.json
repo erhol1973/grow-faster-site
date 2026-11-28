@@ -1,5 +1,7 @@
 {
   "home": "index.html",
+  "homeArchive": "home-archief.html",
+  "homeLocales": ["fr/", "en/"],
   "primary": [
     "index.html",
     "orion.html",

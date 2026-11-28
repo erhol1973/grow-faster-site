@@ -26,7 +26,7 @@ for(const [language,heading,primary,secondary] of [
 ])test('minimal hero layout and Orion keyboard action in '+language,async({page})=>{
  await page.addInitScript(l=>{localStorage.setItem('avs-lang',l);localStorage.setItem('avs-consent',JSON.stringify({v:4,ext:false,ana:false,ts:Date.now()}))},language);
  for(const width of [390,768,1024,1440]){
-  await page.setViewportSize({width,height:1000});await page.goto('/index.html');
+  await page.setViewportSize({width,height:1000});await page.goto('/home-archief.html');
   await expect(page.locator('#consent')).toBeHidden();await expect(page.locator('#hero h1')).toHaveText(heading);
   await expect(page.locator('#hero-pilot')).toContainText(primary);await expect(page.locator('#hero-pilot')).toHaveAttribute('href','afspraak.html?onderwerp=vragenlijsten');await expect(page.locator('#hero-orion')).toContainText(secondary);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
@@ -43,7 +43,7 @@ for(const [language,heading,primary,secondary] of [
 for(const [language,heading,result,layers,headings]of [
  ['nl','Van fundament tot AI','Winst in tijd en geld',['Enterprise coherentie','Procesanalyse','Automatisering','AI'],{'coherence.html':null,'automatisering.html':'Van bestelmail naar conceptorder','orion.html':'De vragenlijst van uw klant, ingevuld vanuit uw eigen documenten.'}],
  ['fr','Des fondations à l’IA','Gain de temps et d’argent',['Cohérence d’entreprise','Analyse des processus','Automatisation','IA'],{'coherence.html':null,'automatisering.html':'Du courriel à la commande à valider','orion.html':'Le questionnaire de votre client, complété à partir de vos propres documents.'}]
-])for(const page of ['index.html','oplossingen.html'])test(`pyramid builds from foundation to AI and routes to the offer on ${page} in ${language}`,async({page:browserPage},info)=>{
+])for(const page of ['home-archief.html','oplossingen.html'])test(`pyramid builds from foundation to AI and routes to the offer on ${page} in ${language}`,async({page:browserPage},info)=>{
  const p=browserPage,errors=[];p.on('pageerror',e=>errors.push(e.message));
  await p.addInitScript(l=>{localStorage.setItem('avs-lang',l);localStorage.setItem('avs-consent',JSON.stringify({v:4,ext:false,ana:false,ts:Date.now()}))},language);
  const widths=info.project.use.isMobile?[390,320]:[1366];
@@ -62,7 +62,7 @@ for(const [language,heading,result,layers,headings]of [
   await p.goto('/'+page);
  }
  // Sponsor 25 Nov 2026: the homepage has no #final pilot block any more; oplossingen.html keeps it.
- if(page==='index.html')await expect(p.locator('#final')).toHaveCount(0);else{await p.goto('/'+page+'#final');await expect(p.locator('#fn-h')).toBeInViewport();}
+ if(page==='home-archief.html')await expect(p.locator('#final')).toHaveCount(0);else{await p.goto('/'+page+'#final');await expect(p.locator('#fn-h')).toBeInViewport();}
  expect(errors).toEqual([]);
 });
 // The former "late book cover" scroll-anchoring regression is retired: the book covers and the selected-article link it
@@ -70,7 +70,7 @@ for(const [language,heading,result,layers,headings]of [
 
 test('retired saved German migrates safely across pages and the simulation',async({page})=>{
  await page.addInitScript(()=>{if(!localStorage.getItem('avs-lang'))localStorage.setItem('avs-lang','de');localStorage.setItem('avs-consent',JSON.stringify({v:4,ext:false,ana:false,ts:Date.now()}))});
- await page.goto('/index.html');await expect(page.locator('html')).toHaveAttribute('lang','nl');expect(await page.evaluate(()=>localStorage.getItem('avs-lang'))).toBe('nl');
+ await page.goto('/home-archief.html');await expect(page.locator('html')).toHaveAttribute('lang','nl');expect(await page.evaluate(()=>localStorage.getItem('avs-lang'))).toBe('nl');
  await expect(page.locator('[data-lang="de"], [lang="de"], meta[content="de_DE"]')).toHaveCount(0);
  await page.goto('/coherence.html');await expect(page.locator('html')).toHaveAttribute('lang','nl');await expect(page.locator('.lgx[lang="de"]')).toHaveCount(0);
  await page.goto('/coherence-sim.html?lang=de');await expect(page.locator('html')).toHaveAttribute('lang','nl');await page.locator('#b-step').click();await expect(page.locator('#b-reset')).toBeEnabled();

@@ -1,5 +1,5 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
-const root=path.resolve(__dirname,'../dist');
+const root=path.resolve(__dirname,'../dist-reference');
 test('delivered flipbook contains the 22 HTML pages, the approved PDFs and only local dependencies',()=>{
  const manifest=require('./book-reader-pdfs.json');assert.equal(Object.keys(manifest).length,12);
  assert.deepEqual(fs.readdirSync(path.join(root,'boek/pdf')).sort(),Object.keys(manifest).sort());

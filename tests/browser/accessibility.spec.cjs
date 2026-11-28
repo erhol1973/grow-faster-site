@@ -11,7 +11,7 @@ async function audit(page,info,label){
 test.beforeEach(async({page})=>{await page.addInitScript(()=>{localStorage.setItem('avs-consent',JSON.stringify({v:4,ext:false,ana:false,ts:Date.now()}));localStorage.setItem('avs-lang','nl')})});
 for(const route of routes)test(`WCAG automatic scan ${route}`,async({page},info)=>{await page.goto('/'+route);await page.locator('footer').scrollIntoViewIfNeeded();await page.locator('h1').scrollIntoViewIfNeeded();await audit(page,info,route)});
 test('consent dialog labels, focus cycle and WCAG checks',async({page},info)=>{
-  await page.goto('/index.html');await page.locator('.open-consent').first().click();await audit(page,info,'consent');
+  await page.goto('/home-archief.html');await page.locator('.open-consent').first().click();await audit(page,info,'consent');
   const buttons=page.locator('#consent button:visible');await buttons.last().focus();await page.keyboard.press('Tab');
   expect(await page.locator('#consent').evaluate(e=>e.contains(document.activeElement))).toBe(true);
 });

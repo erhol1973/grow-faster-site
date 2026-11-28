@@ -1,5 +1,5 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const root=path.resolve(__dirname,'..','dist');
+const root=path.resolve(__dirname,'..','dist-reference');
 test('published language markers and structured data support only Dutch and French',()=>{
  for(const file of fs.readdirSync(root).filter(x=>x.endsWith('.html'))){const s=fs.readFileSync(path.join(root,file),'utf8');assert.doesNotMatch(s,/(?:data-lang|data-article-lang|lang)="de"|content="de_DE"/,file);assert.doesNotMatch(s,/data-lang="en"|content="en_GB"|<option value="en"|class="lgx" lang="en"/,file);
   for(const m of s.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)){const visit=o=>{if(!o||typeof o!=='object')return;if(o.inLanguage){if(Array.isArray(o.inLanguage))assert.deepEqual(o.inLanguage,['nl','fr'],file);else assert.ok(o['@type']==='Book'?['en','nl','fr'].includes(o.inLanguage):['nl','fr'].includes(o.inLanguage),file);}for(const v of Object.values(o))if(typeof v==='object')Array.isArray(v)?v.forEach(visit):visit(v)};visit(JSON.parse(m[1]));}

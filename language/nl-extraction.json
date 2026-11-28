@@ -36,7 +36,7 @@
     },
     {
       "file": "assets/cms-catalog.js",
-      "sha256": "81667a26f972c5000044608525656b80204cda7659d4b57dd01bacb30d407b2c"
+      "sha256": "f47f457e3df251d09293ac50ae093911a0785aa8bd17f2d554acb6be700d511b"
     },
     {
       "file": "assets/cms-client.js",
@@ -151,8 +151,12 @@
       "sha256": "d3fe86bd6656df8f67e08355c92442d2d6b468df32459d55257f4ef5c65aeade"
     },
     {
+      "file": "assets/sei-home-language.js",
+      "sha256": "02a7d360c904ae7aa5d75cb9298ea22aa9263ea5b5075d3baf45415fb79bcd27"
+    },
+    {
       "file": "assets/site.js",
-      "sha256": "67eb654c78ae2689fca01008d7dc6d5220ac71082da3bb07857e708ca1150f07"
+      "sha256": "f7ecc306597875c88999c96e83feb8c456175f3c26dfa613b5d0992448acee0b"
     },
     {
       "file": "assets/ux.js",
@@ -261,16 +265,36 @@
       "sha256": "545c38b0922de19734fbffde62792c37c2aef6a3216cfa472449173165220f7d"
     },
     {
+      "file": "en/index.html",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "en/sei-preview/index.html",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
       "file": "executive-radar/index.html",
       "sha256": "75a11da44c802486bc6f65640aa48a730f0f684c5c07a42ba3cd1735eb3fb070"
+    },
+    {
+      "file": "fr/index.html",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
       "file": "fr/orion/index.html",
       "sha256": "294cf8bf71881a4c7d22fce8a6a87bfde20c1bfb3b56d1c8e563a68e2558a8b8"
     },
     {
-      "file": "index.html",
+      "file": "fr/sei-preview/index.html",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "home-archief.html",
       "sha256": "520d589042e777ba0f49ac51c72c633461aa39ec8205dee896ec5fad13ac7316"
+    },
+    {
+      "file": "index.html",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
       "file": "insights-ai-pilot.html",
@@ -307,6 +331,10 @@
     {
       "file": "process.html",
       "sha256": "538d6440534fa5f615e8a26932792a82a2e4a33a97886e2d815eab8fc216d415"
+    },
+    {
+      "file": "sei-preview/index.html",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
       "file": "terms.html",

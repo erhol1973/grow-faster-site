@@ -1,9 +1,14 @@
-const {test}=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const path=require('node:path');const root=path.resolve(__dirname,'..','dist');
+const {test}=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const path=require('node:path');const root=path.resolve(__dirname,'..','dist-reference');
 test('shared calculation and consent modules remain small standalone assets',()=>{
   for(const [file,limit]of Object.entries({'assets/models.js':18000,'assets/consent.js':2500}))assert.ok(fs.statSync(path.join(root,file)).size<=limit,`${file}: budget ${limit} exceeded`);
 });
 test('every menu destination stays within its 85KB HTML transfer budget',()=>{
-  for(const file of [...new Set([...require('./navigation-cases.json').pages,...require('./navigation-cases.json').primary,...require('./navigation-cases.json').retained,'workshop.html'])].map(p=>p.endsWith('/')?p+'index.html':p))assert.ok(fs.statSync(path.join(root,file)).size<=85000,`${file} exceeds 85KB HTML budget`);
+  const navigation=require('./navigation-cases.json');
+  for(const file of [...new Set([...navigation.pages,...navigation.primary,...navigation.retained,...navigation.homeLocales,navigation.homeArchive,'workshop.html'])].map(p=>p.endsWith('/')?p+'index.html':p))assert.ok(fs.statSync(path.join(root,file)).size<=85000,`${file} exceeds 85KB HTML budget`);
+});
+test('the SEI homepage loads a small dedicated stylesheet and local font',()=>{
+  const budgets={'assets/sei-homepage.css':7500,'assets/sei-home-language.js':750,'assets/fonts/hanken-grotesk-latin.woff2':40000};
+  for(const [file,limit] of Object.entries(budgets))assert.ok(fs.statSync(path.join(root,file)).size<=limit,`${file} exceeds its ${limit}-byte budget`);
 });
 // 25 Nov 2026: assets/home.css and assets/i18n-home.js (homepage redesign) join the measured set with 16 KB budgets each; existing budgets unchanged.
 // 25 Nov 2026: assets/kleur.css (colour layer for the customer pages) joins the measured set with a 16 KB budget; existing budgets unchanged.

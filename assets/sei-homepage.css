@@ -10,7 +10,6 @@
 .darkband {background:#0b2545;color:white}
 .darkband details {border-bottom:1px solid #7189a2}
 .darkband summary {cursor:pointer;padding:1rem 2.5rem 1rem 0;font-size:1.2rem;font-weight:650;list-style-position:inside}
-/* Executive homepage */
 .hero {color:white;border-bottom:1px solid var(--line);position:relative;isolation:isolate;background:#081e36;overflow:hidden}
 .hero::before {content:"";position:absolute;inset:0 0 0 32%;z-index:-1;background:linear-gradient(90deg,#081e36,rgba(8,30,54,.55) 45%,rgba(8,30,54,.12)),var(--sei-hero) 74% center/cover}
 .hero-grid {padding-block:clamp(4rem,7.5vw,7.8rem)}

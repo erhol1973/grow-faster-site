@@ -46,6 +46,7 @@ html:lang(en) {--sei-hero:url('/img/sei-en-boardroom.webp')}
 #case h2,#questions h2,.model-head h2 {font-weight:620;letter-spacing:-.045em}
 @media(max-width:48rem){.model-head,.outcomes,.model-flow{grid-template-columns:1fr}.model-head{gap:1rem}.model-flow li{padding:0 0 1.4rem 3rem}.stage{position:absolute;left:0;top:0}.model-flow li:not(:last-child)::before{left:1rem;top:2.25rem;bottom:.25rem;width:1px;height:auto}.model-flow{margin-bottom:0}}
 
+.darkband .case-link {display:flex;width:fit-content;margin:.5rem 0 0;color:#a8dbff}
 .darkband summary::marker {content:"+  "}
 .darkband details[open] summary::marker {content:"−  "}
 .hero :focus-visible,.darkband :focus-visible {outline-color:white}

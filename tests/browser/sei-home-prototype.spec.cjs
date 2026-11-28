@@ -170,3 +170,23 @@ test('process mining keeps its context across languages and displays distinct ph
   }
   expect(sources.size).toBe(9);
 });
+
+test('process mining is reachable from techniques and the framework in each language', async ({page}) => {
+  for (const [home, language] of [['/', 'nl-BE'], ['/fr/', 'fr-BE'], ['/en/', 'en-GB']]) {
+    const destination = home + 'process-mining/';
+    await page.goto(new URL(home, baseURL).href);
+    const technique = page.locator('#techniques details').filter({has: page.locator('a[href="' + destination + '"]')});
+    await technique.locator('summary').click();
+    await technique.getByRole('link').click();
+    await expect(page).toHaveURL(new URL(destination, baseURL).href);
+    await expect(page.locator('html')).toHaveAttribute('lang', language);
+    const main = page.getByRole('main');
+    await main.locator('a[href="#example"]').click();
+    await expect(page.locator('#example')).toBeInViewport();
+    await expect(main.locator('a.action').last()).toHaveAttribute('href',
+      home === '/' ? '/contact/' : /^mailto:info@grow-faster\.be\?subject=.+/);
+    await main.locator('a[href="' + home + 'framework/"]').click();
+    await page.locator('article a[href="' + destination + '"]').click();
+    await expect(page).toHaveURL(new URL(destination, baseURL).href);
+  }
+});

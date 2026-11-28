@@ -76,15 +76,18 @@ async function verifySeiHomepage(page) {
     } else if (!action?.startsWith('mailto:info@grow-faster.be?subject=')) {
       throw Error('Missing SEI contact action in ' + lang);
     }
-    const processRoute = path + 'process-mining/';
-    const navLink = page.locator('.sections a', {hasText:'Process mining'});
-    if (await navLink.getAttribute('href') !== processRoute) throw Error('Missing process mining link at ' + path);
-    const processPage = await page.goto(site + processRoute);
-    if (processPage?.status() !== 200 || await page.locator('html').getAttribute('lang') !== lang ||
-        await page.locator('link[rel=canonical]').getAttribute('href') !== site + processRoute) {
-      throw Error('Unexpected process mining page at ' + processRoute);
+    const links = page.locator('.sections a');
+    if (await links.count() !== 6) throw Error('Unexpected navigation at ' + path);
+    for (const [index, slug] of [[3, 'process-mining/'], [4, 'uitvoering-resultaat/'], [5, 'executive-journal/']]) {
+      const route = path + slug;
+      if (await links.nth(index).getAttribute('href') !== route) throw Error('Missing menu destination ' + route);
+      const destination = await page.goto(site + route);
+      if (destination?.status() !== 200 || await page.locator('html').getAttribute('lang') !== lang ||
+          await page.locator('link[rel=canonical]').getAttribute('href') !== site + route) {
+        throw Error('Unexpected published page at ' + route);
+      }
+      results.push({route, language:lang, status:200});
     }
-    results.push({route:processRoute, language:lang, status:200});
     await page.goto(site + path);
     results.push({route:path, language:lang, reveal:'passed', contact:lang === 'nl-BE' ? 'contact page and email' : 'mailto'});
   }

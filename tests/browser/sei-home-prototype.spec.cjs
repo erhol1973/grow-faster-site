@@ -61,14 +61,16 @@ test('old homepage language parameters reach the canonical locale', async ({page
   }
 });
 
-test('every published page offers five working primary destinations', async ({page}) => {
-  for (const route of ['/', '/framework/', '/diagnose/', '/over-grow-faster/', '/faq/', '/contact/', '/fr/', '/fr/framework/', '/en/', '/en/framework/', '/process-mining/', '/fr/process-mining/', '/en/process-mining/', '/executive-journal/', '/en/executive-journal/', '/fr/executive-journal/']) {
+test('every published page offers six working primary destinations', async ({page}) => {
+  for (const route of ['/', '/framework/', '/diagnose/', '/over-grow-faster/', '/faq/', '/contact/', '/fr/', '/fr/framework/', '/en/', '/en/framework/', '/process-mining/', '/fr/process-mining/', '/en/process-mining/', '/executive-journal/', '/en/executive-journal/', '/fr/executive-journal/', '/uitvoering-resultaat/', '/fr/uitvoering-resultaat/', '/en/uitvoering-resultaat/']) {
     await page.goto(new URL(route, baseURL).href);
     const links = page.locator('.sections a');
-    const french = route.startsWith('/fr/');
-    await expect(links).toHaveText([french ? 'Accueil' : 'Home', french ? 'Cadre SEI' : 'Framework',
-      french ? 'Diagnostic SEI' : route.startsWith('/en/') ? 'SEI diagnosis' : 'SEI-diagnose',
-      'Process mining','Executive Journal']);
+    const labels = {
+      nl: ['Home', 'SEI-framework', 'Strategische diagnose', 'Process mining', 'Uitvoering & resultaat', 'Executive Journal'],
+      fr: ['Accueil', 'Cadre SEI', 'Diagnostic stratégique', 'Process mining', 'Exécution et résultats', 'Executive Journal'],
+      en: ['Home', 'SEI framework', 'Strategic diagnosis', 'Process mining', 'Execution and results', 'Executive Journal'],
+    };
+    await expect(links).toHaveText(labels[route.split('/')[1]] || labels.nl);
     for (const href of await links.evaluateAll(nodes => nodes.map(node => node.href))) {
       const target = new URL(href);
       const response = await page.request.get(new URL(target.pathname, baseURL).href);
@@ -122,7 +124,7 @@ test('the compact language selector sits to the left of the closed mobile menu',
   }
 });
 
-test('mobile menu shows five full-width rows and a close icon', async ({page}) => {
+test('mobile menu shows six full-width rows and a close icon', async ({page}) => {
   for (const width of [320,390]) {
     await page.setViewportSize({width,height:844});
     await page.goto(baseURL);
@@ -131,7 +133,7 @@ test('mobile menu shows five full-width rows and a close icon', async ({page}) =
     await expect(toggle.locator('span')).toBeVisible();
     const rows = await page.locator('.sections a').evaluateAll(links =>
       links.map(link => link.getBoundingClientRect().toJSON()));
-    expect(rows).toHaveLength(5);
+    expect(rows).toHaveLength(6);
     rows.forEach((row,i) => {
       expect(row.x).toBe(rows[0].x);
       expect(row.width).toBe(rows[0].width);
@@ -237,5 +239,27 @@ test('the navigation stays at the top while the page scrolls', async ({page}) =>
       await page.evaluate(() => window.scrollTo(0,0));
       await expect(header).toBeInViewport();
     }
+  }
+});
+
+
+test('execution and results opens from the menu and has three distinct photographs per language', async ({page}) => {
+  for (const home of ['/', '/fr/', '/en/']) {
+    await page.goto(new URL(home, baseURL).href);
+    const toggle = page.locator('.menu-toggle');
+    if (await toggle.isVisible()) await toggle.click();
+    const route = home + 'uitvoering-resultaat/';
+    await page.locator('.sections a[href="' + route + '"]').click();
+    await expect(page).toHaveURL(new URL(route, baseURL).href);
+    await expect(page.locator('.sections [aria-current="page"]')).toHaveAttribute('href', route);
+    const photos = page.locator('main img');
+    await expect(photos).toHaveCount(3);
+    const sources = new Set();
+    for (const photo of await photos.all()) {
+      await photo.scrollIntoViewIfNeeded();
+      await expect.poll(() => photo.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+      sources.add(await photo.getAttribute('src'));
+    }
+    expect(sources.size).toBe(3);
   }
 });

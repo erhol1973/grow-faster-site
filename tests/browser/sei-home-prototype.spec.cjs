@@ -63,13 +63,16 @@ test('old homepage language parameters reach the canonical locale', async ({page
   }
 });
 
-test('French and English homepages retain the six working section links', async ({page}) => {
-  for (const route of ['/fr/', '/en/']) {
+test('every published page offers four working primary destinations', async ({page}) => {
+  for (const route of ['/', '/framework/', '/diagnose/', '/over-grow-faster/', '/faq/', '/contact/', '/fr/', '/fr/framework/', '/en/', '/en/framework/']) {
     await page.goto(new URL(route, baseURL).href);
-    const links = page.locator('.sections a[href^="#"]');
-    await expect(links).toHaveCount(6);
-    for (const link of await links.all()) {
-      await expect(page.locator(await link.getAttribute('href'))).toHaveCount(1);
+    const links = page.locator('.sections a');
+    await expect(links).toHaveCount(4);
+    for (const href of await links.evaluateAll(nodes => nodes.map(node => node.href))) {
+      const target = new URL(href);
+      const response = await page.request.get(target.pathname);
+      expect(response.ok()).toBeTruthy();
+      if (target.hash) expect(await response.text()).toContain('id="' + target.hash.slice(1) + '"');
     }
   }
 });

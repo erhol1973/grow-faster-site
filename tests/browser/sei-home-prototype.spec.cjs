@@ -214,7 +214,7 @@ test('Home is the first destination and the hero photo covers the header', async
   }
 });
 
-test('the navigation scrolls out of view with the page', async ({page}) => {
+test('the navigation stays at the top while the page scrolls', async ({page}) => {
   await page.emulateMedia({reducedMotion:'reduce'});
   for (const width of [390,1440]) {
     await page.setViewportSize({width,height:800});
@@ -223,7 +223,14 @@ test('the navigation scrolls out of view with the page', async ({page}) => {
       const header = page.locator('.top');
       await expect(header).toBeInViewport();
       await page.evaluate(() => window.scrollTo(0,innerHeight));
-      await expect(header).not.toBeInViewport();
+      await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
+      await expect(header).toBeInViewport();
+      expect(Math.abs((await header.boundingBox()).y)).toBeLessThan(1);
+      if (width === 390) {
+        await page.locator('.menu-toggle').click();
+        await expect(page.locator('.sections a').last()).toBeInViewport();
+        await page.locator('.menu-toggle').click();
+      }
       await page.evaluate(() => window.scrollTo(0,0));
       await expect(header).toBeInViewport();
     }

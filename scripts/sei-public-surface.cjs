@@ -9,6 +9,12 @@ const publicFiles = [
   'assets/sei-homepage.css', 'assets/sei-home-language.js',
   'assets/fonts/hanken-grotesk-latin.woff2', 'assets/fonts/hanken-grotesk-OFL.txt',
   'img/sei-boardroom.webp', 'img/sei-review.webp', 'img/sei-discussion.webp',
+  'img/sei-fr-boardroom.webp',
+  'img/sei-fr-review.webp',
+  'img/sei-fr-discussion.webp',
+  'img/sei-en-boardroom.webp',
+  'img/sei-en-review.webp',
+  'img/sei-en-discussion.webp',
   'robots.txt', 'sitemap.xml',
 ];
 

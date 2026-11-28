@@ -100,3 +100,19 @@ section[id] {scroll-margin-top:8rem}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}.hero-grid{animation:appear .65s ease-out}.action{transition:transform .18s}.action:hover{transform:translateY(-2px)}@keyframes appear{from{opacity:.3;transform:translateY(8px)}}}
 @media(max-width:75rem){.top{position:relative}.sections{order:3;width:100%}section[id]{scroll-margin-top:1rem}}
 @media(max-width:48rem){.editorial{grid-template-columns:1fr}.sections{gap:0 .85rem}.hero{background-position:65% center}.hero-grid{padding-block:3.25rem}.hero .lead{background:#0b2545d9;padding:.5rem;border-radius:.4rem}}
+
+/* Executive homepage: editorial type and a continuous photographic hero. */
+.hero {position:relative;isolation:isolate;background:#081e36;overflow:hidden}
+.hero::before {content:"";position:absolute;inset:0 0 0 32%;z-index:-1;background:linear-gradient(90deg,#081e36,rgba(8,30,54,.55) 45%,rgba(8,30,54,.12)),url('/img/hero-coherentie-samenwerking-1280.webp') center/cover}
+.hero-grid {padding-block:clamp(4rem,7.5vw,7.8rem)}
+.hero h1 {font-size:clamp(2.65rem,5.1vw,5.6rem);line-height:1.01;max-width:18ch;letter-spacing:-.045em}
+.hero .product {font-size:.89rem;letter-spacing:.075em;font-weight:700}
+.hero .lead {max-width:47ch;margin-bottom:1.65rem}
+.case-link {display:inline-flex;align-items:center;gap:.55rem;min-height:44px;margin-inline-start:1rem;color:white;text-underline-offset:.32em}
+#questions>div:first-child p {padding-block:.8rem;border-bottom:1px solid var(--line);margin:0;font-size:1.17rem}
+.method .steps {list-style:none;padding:0}
+.steps li {border-color:#4087b8}
+.sample {border-radius:.85rem;box-shadow:0 1rem 3rem rgba(11,37,69,.08)}
+.scan::before,.scan::after {border-radius:.85rem}
+.audience {background:linear-gradient(120deg,#e2edf7,#f5f9fc)}
+@media(max-width:48rem){.hero::before{inset:0;background-image:linear-gradient(90deg,rgba(8,30,54,.98),rgba(8,30,54,.82)),url('/img/hero-coherentie-samenwerking-1280.webp')}.hero .lead{padding:0;background:none}.case-link{margin:.55rem 0 0;display:flex;width:fit-content}.hero-grid{padding-block:3rem}}

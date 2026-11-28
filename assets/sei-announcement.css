@@ -8,7 +8,9 @@
 .sei-announcement p { margin: 0; max-width: 76ch; line-height: 1.5; }
 .sei-announcement details p { margin-block-start: .5rem; }
 .sei-announcement summary {
-  width: fit-content;
+  display: list-item;
+  width: max-content;
+  max-width: 100%;
   min-height: 44px;
   padding-block: .6rem;
   cursor: pointer;

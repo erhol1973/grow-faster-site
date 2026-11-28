@@ -1,0 +1,22 @@
+.sei-announcement {
+  padding-block: 1rem;
+  background: #edf5ff;
+  color: #0b2545;
+  border-bottom: 1px solid #a6c4ea;
+}
+
+.sei-announcement p { margin: 0; max-width: 76ch; line-height: 1.5; }
+.sei-announcement details p { margin-block-start: .5rem; }
+.sei-announcement summary {
+  display: list-item;
+  width: max-content;
+  max-width: 100%;
+  min-height: 44px;
+  padding-block: .6rem;
+  cursor: pointer;
+  font-weight: 700;
+  text-decoration: underline;
+}
+.sei-announcement summary:focus-visible { outline: 2px solid #164785; outline-offset: 3px; }
+.sei-announcement-fr, html[lang="fr"] .sei-announcement-nl { display: none; }
+html[lang="fr"] .sei-announcement-fr { display: block; }

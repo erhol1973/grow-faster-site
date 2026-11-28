@@ -22,7 +22,11 @@ test('SEI homepage reveals evidence by keyboard in all three languages', async (
   ];
   await page.goto(new URL(locales[0][2], baseURL).href);
   for (const [language, docLang, url, label, evidence] of locales) {
-    if (language !== 'NL Nederlands') await page.getByRole('link', {name: language, exact: true}).click();
+    if (language !== 'NL Nederlands') {
+      const toggle = page.locator('.menu-toggle');
+      if (await toggle.isVisible()) await toggle.click();
+      await page.getByRole('link', {name: language, exact: true}).click();
+    }
     await expect(page).toHaveURL(new URL(url, baseURL).href);
     await expect(page.locator('html')).toHaveAttribute('lang', docLang);
     await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://grow-faster.be' + url);
@@ -37,7 +41,7 @@ test('SEI homepage reveals evidence by keyboard in all three languages', async (
     await disclosure.click();
     await expect(sources).toBeHidden();
     for (const link of await page.locator('main .action').all()) {
-      await expect(link).toHaveAttribute('href', /^mailto:info@grow-faster\.be\?subject=/);
+      await expect(link).toHaveAttribute('href', url === '/' ? '/contact/' : /^mailto:info@grow-faster\.be\?subject=/);
     }
     const font = await page.evaluate(async () => {
       await document.fonts.ready;
@@ -57,4 +61,42 @@ test('old homepage language parameters reach the canonical locale', async ({page
     await expect(page).toHaveURL(new URL(locale, baseURL).href);
     await expect(page.getByRole('heading', {level: 1})).toBeVisible();
   }
+});
+
+test('French and English homepages retain the six working section links', async ({page}) => {
+  for (const route of ['/fr/', '/en/']) {
+    await page.goto(new URL(route, baseURL).href);
+    const links = page.locator('.sections a[href^="#"]');
+    await expect(links).toHaveCount(6);
+    for (const link of await links.all()) {
+      await expect(page.locator(await link.getAttribute('href'))).toHaveCount(1);
+    }
+  }
+});
+
+test('compact menu returns keyboard focus on Escape and moves to the selected section', async ({page}) => {
+  await page.setViewportSize({width:390,height:844});
+  await page.goto(new URL('/en/', baseURL).href);
+  const toggle = page.locator('.menu-toggle');
+  await toggle.click();
+  await page.keyboard.press('Escape');
+  await expect(toggle).toBeFocused();
+  await expect(page.locator('#site-menu')).toBeHidden();
+  await toggle.click();
+  await page.locator('.sections a[href="#approach"]').click();
+  await expect(page.locator('#approach')).toBeFocused();
+});
+
+test('Dutch leadership journey reaches the diagnosis, questions and email contact', async ({page}) => {
+  await page.goto(baseURL);
+  await page.locator('.hero a[href="/framework/"]').click();
+  await page.locator('.route-next a[href="/diagnose/"]').click();
+  await expect(page.locator('h1')).toHaveText('Welke keuze kunt u na de diagnose maken?');
+  await page.getByRole('link', {name:'Lees de veelgestelde vragen'}).click();
+  const question = page.getByText('Wat kost een diagnose en hoe lang duurt ze?', {exact:true});
+  await question.focus();
+  await page.keyboard.press('Enter');
+  await expect(question.locator('..')).toHaveAttribute('open', '');
+  await page.getByRole('link', {name:'Stel uw vraag', exact:true}).click();
+  await expect(page.locator('main a[href^="mailto:"]')).toHaveAttribute('href', /^mailto:info@grow-faster\.be\?subject=/);
 });

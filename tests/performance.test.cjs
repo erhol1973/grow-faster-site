@@ -18,3 +18,18 @@ test('shared JS/CSS and raster images stay within measured release budgets',()=>
 // paint after the deferred translation payload has loaded. 296 orphaned translations were removed (83.6 KB -> 61.2 KB gzip);
 // this transfer budget keeps that render-critical payload from silently growing back. It adds to the unchanged 260 KB raw budget.
 test('translation payload stays within its gzip transfer budget',()=>{const size=require('node:zlib').gzipSync(fs.readFileSync(path.join(root,'assets/i18n.js'))).length;assert.ok(size<=65000,`assets/i18n.js gzip ${size} exceeds 65000 bytes`)});
+
+test('each SEI homepage stays below its combined CSS and JS gzip budget', () => {
+  const {gzipSync} = require('node:zlib');
+  // Pre-split transfer: 3,783 bytes of CSS and 677 bytes of JS, compressed separately.
+  const budget = 4400;
+  for (const file of ['index.html', 'fr/index.html', 'en/index.html']) {
+    const html = fs.readFileSync(path.join(root, file), 'utf8');
+    const urls = [...html.matchAll(/(?:src|href)="(\/assets\/[^"?]+\.(?:css|js))(?:\?[^"]*)?"/g)];
+    const assets = new Set(urls.map(match => match[1]));
+    assert.ok(assets.size, file + ' has no measured assets');
+    let bytes = 0;
+    for (const asset of assets) bytes += gzipSync(fs.readFileSync(path.join(root, asset))).length;
+    assert.ok(bytes <= budget, file + ' requests ' + bytes + ' compressed CSS/JS bytes');
+  }
+});

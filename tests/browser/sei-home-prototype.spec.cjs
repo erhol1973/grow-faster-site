@@ -68,7 +68,7 @@ test('every published page offers five working primary destinations', async ({pa
     await expect(links).toHaveCount(5);
     for (const href of await links.evaluateAll(nodes => nodes.map(node => node.href))) {
       const target = new URL(href);
-      const response = await page.request.get(target.pathname);
+      const response = await page.request.get(new URL(target.pathname, baseURL).href);
       expect(response.ok()).toBeTruthy();
       if (target.hash) expect(await response.text()).toContain('id="' + target.hash.slice(1) + '"');
     }

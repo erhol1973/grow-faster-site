@@ -23,9 +23,7 @@ test('SEI homepage reveals evidence by keyboard in all three languages', async (
   await page.goto(new URL(locales[0][2], baseURL).href);
   for (const [language, docLang, url, label, evidence] of locales) {
     if (language !== 'NL Nederlands') {
-      const toggle = page.locator('.menu-toggle');
-      if (await toggle.isVisible()) await toggle.click();
-      await page.getByRole('link', {name: language, exact: true}).click();
+      await page.getByRole('combobox').selectOption(url);
     }
     await expect(page).toHaveURL(new URL(url, baseURL).href);
     await expect(page.locator('html')).toHaveAttribute('lang', docLang);
@@ -63,13 +61,16 @@ test('old homepage language parameters reach the canonical locale', async ({page
   }
 });
 
-test('French and English homepages retain the six working section links', async ({page}) => {
-  for (const route of ['/fr/', '/en/']) {
+test('every published page offers four working primary destinations', async ({page}) => {
+  for (const route of ['/', '/framework/', '/diagnose/', '/over-grow-faster/', '/faq/', '/contact/', '/fr/', '/fr/framework/', '/en/', '/en/framework/']) {
     await page.goto(new URL(route, baseURL).href);
-    const links = page.locator('.sections a[href^="#"]');
-    await expect(links).toHaveCount(6);
-    for (const link of await links.all()) {
-      await expect(page.locator(await link.getAttribute('href'))).toHaveCount(1);
+    const links = page.locator('.sections a');
+    await expect(links).toHaveCount(4);
+    for (const href of await links.evaluateAll(nodes => nodes.map(node => node.href))) {
+      const target = new URL(href);
+      const response = await page.request.get(target.pathname);
+      expect(response.ok()).toBeTruthy();
+      if (target.hash) expect(await response.text()).toContain('id="' + target.hash.slice(1) + '"');
     }
   }
 });
@@ -99,4 +100,55 @@ test('Dutch leadership journey reaches the diagnosis, questions and email contac
   await expect(question.locator('..')).toHaveAttribute('open', '');
   await page.getByRole('link', {name:'Stel uw vraag', exact:true}).click();
   await expect(page.locator('main a[href^="mailto:"]')).toHaveAttribute('href', /^mailto:info@grow-faster\.be\?subject=/);
+});
+
+test('the compact language selector sits to the left of the closed mobile menu', async ({page}) => {
+  for (const width of [320,390]) {
+    await page.setViewportSize({width,height:844});
+    await page.goto(new URL('/framework/', baseURL).href);
+    const toggle = page.locator('.menu-toggle');
+    const choices = page.getByRole('combobox');
+    await expect(toggle).toHaveAttribute('aria-expanded','false');
+    const languages = await choices.boundingBox();
+    const hamburger = await toggle.boundingBox();
+    expect(languages.x + languages.width).toBeLessThanOrEqual(hamburger.x + 1);
+    expect(Math.abs(languages.y + languages.height/2 - hamburger.y - hamburger.height/2)).toBeLessThan(2);
+    expect(languages.width).toBeLessThan(64);
+    await choices.selectOption('/fr/framework/');
+    await expect(page).toHaveURL(new URL('/fr/framework/',baseURL).href);
+  }
+});
+
+test('mobile menu shows four full-width rows and a close icon', async ({page}) => {
+  for (const width of [320,390]) {
+    await page.setViewportSize({width,height:844});
+    await page.goto(baseURL);
+    const toggle = page.locator('.menu-toggle');
+    await toggle.click();
+    await expect(toggle.locator('span')).toBeVisible();
+    const rows = await page.locator('.sections a').evaluateAll(links =>
+      links.map(link => link.getBoundingClientRect().toJSON()));
+    expect(rows).toHaveLength(4);
+    rows.forEach((row,i) => {
+      expect(row.x).toBe(rows[0].x);
+      expect(row.width).toBe(rows[0].width);
+      expect(row.height).toBeGreaterThanOrEqual(44);
+      if (i) expect(row.y).toBeGreaterThanOrEqual(rows[i-1].bottom);
+    });
+    await toggle.click();
+    await expect(page.locator('#site-menu')).toBeHidden();
+  }
+});
+
+test('language links reach the translated framework without JavaScript', async ({browser}) => {
+  const context = await browser.newContext({javaScriptEnabled:false, viewport:{width:320,height:720}});
+  try {
+    const page = await context.newPage();
+    await page.goto(new URL('/framework/', baseURL).href);
+    await expect(page.locator('select.locales')).toBeHidden();
+    await page.locator('nav.locales a[hreflang="fr-BE"]').click();
+    await expect(page).toHaveURL(new URL('/fr/framework/',baseURL).href);
+  } finally {
+    await context.close();
+  }
 });

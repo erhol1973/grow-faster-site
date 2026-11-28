@@ -19,8 +19,8 @@
   <meta property="og:description" content="Strategy Execution Intelligence examines one strategic objective through ten connected lenses. Enterprise Coherence and systems thinking help explain how decisions in one team affect outcomes elsewhere.">
   <meta name="theme-color" content="#0b2545">
   <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/sei-shell.css">
-  <script defer src="/assets/sei-navigation.js"></script>
+  <link rel="stylesheet" href="/assets/sei-shell.css?v=language-select">
+  <script defer blocking="render" src="/assets/sei-navigation.js?v=language-switch"></script>
 <link rel="stylesheet" href="/assets/sei-framework.css">
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://grow-faster.be/en/framework/#webpage","url":"https://grow-faster.be/en/framework/","name":"Strategy execution framework: ten dimensions | Grow Faster","description":"Strategy Execution Intelligence examines one strategic objective through ten connected lenses. Enterprise Coherence and systems thinking help explain how decisions in one team affect outcomes elsewhere.","inLanguage":"en-GB","isPartOf":{"@id":"https://grow-faster.be/#website"},"publisher":{"@id":"https://grow-faster.be/#organization"}}]}</script>
 </head>
@@ -29,13 +29,19 @@
   <header class="top">
     <div class="shell">
       <a class="brand" href="/en/" aria-label="Grow Faster home"><img src="/img/grow-faster-logo-light.svg" alt="Grow Faster" width="1920" height="320"></a>
-      <button type="button" class="menu-toggle" aria-label="Menu" aria-controls="site-menu" aria-expanded="false" hidden><svg width="28" height="24" viewBox="0 0 28 24" aria-hidden="true" focusable="false"><path d="M2 4h24 M2 12h24 M2 20h24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>
-      <div id="site-menu"><nav class="sections" aria-label="Main navigation"><a href="/en/#questions">Challenges</a><a href="/en/framework/" aria-current="page">Framework</a><a href="/en/#approach">Our approach</a><a href="/en/#techniques">Techniques</a><a href="/en/#case">Example</a><a href="/en/#about">About Grow Faster</a><a href="/en/#contact">Discuss your goal</a></nav>
-<nav class="locales" aria-label="Languages">
+      <select hidden class="locales" aria-label="Languages">
+        <option value="/framework/" lang="nl-BE">NL</option>
+        <option value="/fr/framework/" lang="fr-BE">FR</option>
+        <option value="/en/framework/" lang="en-GB" selected>EN</option>
+      </select>
+      <nav class="locales" aria-label="Languages">
         <a href="/framework/" hreflang="nl-BE" lang="nl-BE" aria-label="NL Nederlands">NL</a>
         <a href="/fr/framework/" hreflang="fr-BE" lang="fr-BE" aria-label="FR Français">FR</a>
         <a href="/en/framework/" hreflang="en-GB" lang="en-GB" aria-label="EN English" aria-current="page">EN</a>
-      </nav></div>    </div>
+      </nav>
+      <button type="button" class="menu-toggle" aria-label="Menu" aria-controls="site-menu" aria-expanded="false" hidden><svg width="28" height="24" viewBox="0 0 28 24" aria-hidden="true" focusable="false"><path d="M2 4h24 M2 12h24 M2 20h24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg><span hidden aria-hidden="true">×</span></button>
+      <div id="site-menu"><nav class="sections" aria-label="Main navigation"><a href="/en/#questions">Strategic challenges</a><a href="/en/#approach">SEI diagnosis</a><a href="/en/framework/" aria-current="page">Framework</a><a href="/en/#contact">Discuss your objective</a></nav>
+</div>    </div>
   </header>
   <main id="top" tabindex="-1"><section class="shell framework-intro"><div><p class="product">The SEI framework</p><h1>What determines whether your strategy delivers?</h1><p class="lead">Strategy Execution Intelligence examines one strategic objective through ten connected lenses. Enterprise Coherence and systems thinking help explain how decisions in one team affect outcomes elsewhere.</p><a href="#dimensions">The ten dimensions ↓</a></div><img src="/img/framework-en-dialogue.webp" width="508" height="336" alt=""></section><section id="dimensions" class="framework-dim"><div class="shell"><h2>The ten dimensions</h2><p>Select the dimensions relevant to your question. Each offers a leadership question and evidence to examine. The framework supports diagnosis. A single overall score would obscure differences between explanations.</p><div class="lenses"><article><span aria-hidden="true">01</span><h3 lang="en">Strategic Intent</h3><p><strong>Which business outcome must change, and by when?</strong></p><p>Check the target, baseline and accountable owner against the strategic decision.</p></article>
 <article><span aria-hidden="true">02</span><h3 lang="en">Strategic Alignment</h3><p><strong>Do teams work towards the same outcome?</strong></p><p>Compare departmental goals and incentives. Where can a team succeed while the shared result stalls?</p></article>

@@ -1,0 +1,4 @@
+.route-actions {display:flex;align-items:center;flex-wrap:wrap;gap:.5rem 1.25rem}
+.route-actions {margin-top:1.2rem}
+.route-next {padding-block:1.5rem 2.5rem}
+.route-actions a {display:inline-flex;align-items:center;min-height:44px;font-weight:700}

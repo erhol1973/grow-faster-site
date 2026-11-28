@@ -47,11 +47,8 @@ async function verifySeiHomepage(page) {
   if (response?.status() !== 200) throw Error('SEI homepage unavailable');
   const results = [];
   for (const { path, lang, heading, sources } of locales) {
-    const switcher = page.locator('.locales a[hreflang="' + lang + '"]');
     if (new URL(page.url()).pathname !== path) {
-      const toggle = page.locator('.menu-toggle');
-      if (await toggle.isVisible()) await toggle.click();
-      await switcher.click();
+      await page.getByRole('combobox').selectOption(path);
     }
     await page.waitForURL(site + path);
     await page.locator('#hero-title').waitFor({state:'visible'});

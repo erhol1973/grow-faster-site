@@ -6,7 +6,7 @@ const path = require('node:path');
 const publicFiles = [
   '.nojekyll', 'CNAME', '404.html', 'index.html', 'fr/index.html', 'en/index.html',
   'favicon.ico', 'img/favicon.svg', 'img/grow-faster-logo-light.svg',
-  'assets/sei-shell.css', 'assets/sei-navigation.js', 'assets/sei-homepage.css', 'assets/sei-home-language.js',
+  'assets/sei-route-actions.css', 'assets/sei-shell.css', 'assets/sei-navigation.js', 'assets/sei-homepage.css', 'assets/sei-home-language.js',
   'assets/fonts/hanken-grotesk-latin.woff2', 'assets/fonts/hanken-grotesk-OFL.txt',
   'img/sei-boardroom.webp', 'img/sei-review.webp', 'img/sei-discussion.webp',
   'img/sei-fr-boardroom.webp',

@@ -30,9 +30,7 @@ a:hover { text-decoration-thickness: .15em; }
 .skip-link:focus { transform: none; }
 .top .shell, .bottom .shell { display: flex; flex-wrap: wrap; gap: .5rem 1.75rem; justify-content: space-between; align-items: center; padding-block: .9rem; }
 .brand { display: grid; place-content: center; min-height: 44px; max-width: 10rem; }
-.locales {display:flex;flex-wrap:wrap;align-items:center;order:2}
-.locales a { min-width:44px;justify-content:center;font-weight:700;border-radius:.5rem;display: inline-flex; align-items: center; min-height: 44px; padding: .25rem .45rem; }
-.locales [aria-current] { color: var(--ink); background: var(--paper); text-decoration: none; }
+select.locales {order:2;width:3.6rem;height:44px;padding:0 .35rem;border:1px solid var(--line);border-radius:.6rem;background:var(--white);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
 .product { color: var(--blue); font-weight: 750; margin: 0 0 1rem; }
 h1, h2, h3 { line-height: 1.1; text-wrap: balance; }
 h1 { margin: 0 0 1.25rem; max-width: 16ch; font-size: clamp(2.5rem, 5vw, 5.4rem); letter-spacing: -.055em; }
@@ -44,10 +42,8 @@ p { margin-block: 0 1rem; }
 .action:hover { background: var(--ink); }
 .audience { background:linear-gradient(120deg,#e2edf7,#f5f9fc); padding-block: clamp(2.6rem, 6vw, 5rem); }
 .audience p { max-width: 65ch; color: var(--muted); }
-.bottom nav,.route-actions {display:flex;align-items:center;flex-wrap:wrap;gap:.5rem 1.25rem}
-.route-actions {margin-top:1.2rem}
-.route-next {padding-block:1.5rem 2.5rem}
-.bottom nav a,.route-actions a {display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+.bottom nav {display:flex;align-items:center;flex-wrap:wrap;gap:.5rem 1.25rem}
+.bottom nav a {display:inline-flex;align-items:center;min-height:44px;font-weight:700}
 .bottom { border-top: 1px solid var(--line); }
 .top {border-bottom:1px solid var(--line);position:sticky;top:0;z-index:4;background:rgba(255,255,255,.96);backdrop-filter:blur(18px)}
 .top .shell {padding-block:.35rem;gap:.25rem 1rem}
@@ -57,11 +53,11 @@ p { margin-block: 0 1rem; }
 .editorial {display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(2rem,7vw,8rem);padding-block:clamp(3rem,7vw,7rem);border-bottom:1px solid var(--line)}
 .editorial img {width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:1rem}
 section[id] {scroll-margin-top:8rem}
-/* Navigation */
 .top [hidden] {display:none!important}
-#site-menu {display:flex;gap:clamp(.8rem,1.8vw,2rem);align-items:center}
+#site-menu {margin-left:auto}
 .menu-toggle {display:inline-grid;place-items:center;width:48px;height:48px;padding:0;border:0;background:transparent;color:var(--ink);cursor:pointer}
-.menu-toggle[aria-expanded="true"] {background:var(--paper);border-radius:.5rem}
+.menu-toggle[aria-expanded=true] svg {display:none}
+.menu-toggle[aria-expanded=true] span[hidden] {display:block!important;font-size:2rem}
 .sections a:last-child {border-radius:2rem;background:var(--ink);color:white;padding-inline:1rem}
 .contact-address {margin:1rem 0 0;font-size:.98rem}
 .contact-address span {color:var(--ink);font-weight:650;user-select:all}
@@ -69,11 +65,14 @@ section[id] {scroll-margin-top:8rem}
   .top {position:relative}
   
   section[id] {scroll-margin-top:1rem}
-  #site-menu {width:100%;flex-flow:column;align-items:stretch;gap:.6rem;padding-bottom:.65rem}
-  #site-menu .sections {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));order:0;gap:.25rem .75rem}
-  #site-menu .sections a {padding:.4rem .6rem}
+  .top .shell {display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:.25rem}
+  .top .locales {order:0}
+  #site-menu {grid-column:1/-1;margin:0;padding-bottom:.65rem}
+  #site-menu .sections {display:grid;gap:0}
+  #site-menu .sections a::after {content:"›" / "";font-size:1.6rem}
+  #site-menu .sections a {padding:.6rem 0;min-height:60px;justify-content:space-between;color:var(--ink);background:white;font-size:1.16rem}
   
-  #site-menu .locales {border-top:1px solid var(--line);padding-top:.35rem}
+
 }
 @media(prefers-reduced-transparency:reduce){.top{background:white;backdrop-filter:none}}
 

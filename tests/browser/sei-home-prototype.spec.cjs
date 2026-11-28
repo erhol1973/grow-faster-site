@@ -139,3 +139,16 @@ test('mobile menu shows four full-width rows and a close icon', async ({page}) =
     await expect(page.locator('#site-menu')).toBeHidden();
   }
 });
+
+test('language links reach the translated framework without JavaScript', async ({browser}) => {
+  const context = await browser.newContext({javaScriptEnabled:false, viewport:{width:320,height:720}});
+  try {
+    const page = await context.newPage();
+    await page.goto(new URL('/framework/', baseURL).href);
+    await expect(page.locator('select.locales')).toBeHidden();
+    await page.locator('nav.locales a[hreflang="fr-BE"]').click();
+    await expect(page).toHaveURL(new URL('/fr/framework/',baseURL).href);
+  } finally {
+    await context.close();
+  }
+});

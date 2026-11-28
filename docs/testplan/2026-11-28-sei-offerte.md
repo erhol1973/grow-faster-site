@@ -1,0 +1,2 @@
+## Van klantwachttijd naar een directiebesluit
+De dubbele capaciteitscasus maakte twee opeenvolgende vragen onvoldoende onderscheidend. De drie homepages gebruiken voor de eerste vraag een fictieve offerte. Controleer de vraagkaart, taalwissel, bronvermelding, mobiele navigatie en het Nederlandstalige pad van diagnose naar contact. De productiecontrole bedient de compacte taalkiezer op dezelfde manier als de browsertest.

@@ -1,9 +1,14 @@
 (function () {
   const languages = document.querySelector('select.locales');
-  languages?.addEventListener('change', () => location.assign(languages.value));
-  window.addEventListener('pageshow', () => {
-    if (languages) languages.value = languages.querySelector('[selected]').value;
-  });
+  const links = document.querySelector('nav.locales');
+  if (languages && links) {
+    languages.addEventListener('change', () => location.assign(languages.value));
+    window.addEventListener('pageshow', () => {
+      languages.value = languages.querySelector('[selected]').value;
+    });
+    links.hidden = true;
+    languages.hidden = false;
+  }
   const toggle = document.querySelector('.menu-toggle');
   const menu = document.getElementById('site-menu');
   if (!toggle || !menu) return;

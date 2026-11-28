@@ -42,10 +42,8 @@ p { margin-block: 0 1rem; }
 .action:hover { background: var(--ink); }
 .audience { background:linear-gradient(120deg,#e2edf7,#f5f9fc); padding-block: clamp(2.6rem, 6vw, 5rem); }
 .audience p { max-width: 65ch; color: var(--muted); }
-.bottom nav,.route-actions {display:flex;align-items:center;flex-wrap:wrap;gap:.5rem 1.25rem}
-.route-actions {margin-top:1.2rem}
-.route-next {padding-block:1.5rem 2.5rem}
-.bottom nav a,.route-actions a {display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+.bottom nav {display:flex;align-items:center;flex-wrap:wrap;gap:.5rem 1.25rem}
+.bottom nav a {display:inline-flex;align-items:center;min-height:44px;font-weight:700}
 .bottom { border-top: 1px solid var(--line); }
 .top {border-bottom:1px solid var(--line);position:sticky;top:0;z-index:4;background:rgba(255,255,255,.96);backdrop-filter:blur(18px)}
 .top .shell {padding-block:.35rem;gap:.25rem 1rem}

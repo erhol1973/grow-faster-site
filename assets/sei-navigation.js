@@ -2,10 +2,9 @@
   const languages = document.querySelector('select.locales');
   const links = document.querySelector('nav.locales');
   if (languages && links) {
-    languages.addEventListener('change', () => location.assign(languages.value));
-    window.addEventListener('pageshow', () => {
-      languages.value = languages.querySelector('[selected]').value;
-    });
+    languages.addEventListener('change', () => links.querySelectorAll('a')[languages.selectedIndex].click());
+    const initial = languages.selectedIndex;
+    window.addEventListener('pageshow', () => { languages.selectedIndex = initial; });
     links.hidden = true;
     languages.hidden = false;
   }

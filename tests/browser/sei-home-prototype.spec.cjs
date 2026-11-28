@@ -190,3 +190,26 @@ test('process mining is reachable from techniques and the framework in each lang
     await expect(page).toHaveURL(new URL(destination, baseURL).href);
   }
 });
+
+test('Home is the first destination and the hero photo covers the header', async ({page}) => {
+  for (const width of [390,1440]) {
+    await page.setViewportSize({width,height:844});
+    for (const prefix of ['/','/fr/','/en/']) {
+      await page.goto(new URL(prefix+'framework/',baseURL).href);
+      const menu = page.locator('.menu-toggle');
+      if (await menu.isVisible()) await menu.click();
+      const home = page.locator('.sections a').first();
+      await expect(home).toHaveText(prefix === '/fr/' ? 'Accueil' : 'Home');
+      await home.click();
+      await expect(page).toHaveURL(new URL(prefix,baseURL).href);
+      await expect(home).toHaveAttribute('aria-current','page');
+      const layers = await page.evaluate(() => {
+        const header = document.querySelector('.top');
+        const hero = document.querySelector('.hero');
+        return [header.offsetTop, hero.offsetTop, getComputedStyle(header).backgroundColor, getComputedStyle(hero).backgroundImage];
+      });
+      expect(layers.slice(0,3)).toEqual([0,0,'rgba(0, 0, 0, 0)']);
+      expect(layers[3]).toContain('boardroom.webp');
+    }
+  }
+});

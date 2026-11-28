@@ -5,7 +5,6 @@ const path = require('node:path');
 
 const publicFiles = [
   '.nojekyll', 'CNAME', '404.html', 'index.html', 'fr/index.html', 'en/index.html',
-  'sei-preview/index.html', 'fr/sei-preview/index.html', 'en/sei-preview/index.html',
   'favicon.ico', 'img/favicon.svg', 'img/grow-faster-logo-light.svg',
   'assets/sei-homepage.css', 'assets/sei-home-language.js',
   'assets/fonts/hanken-grotesk-latin.woff2', 'assets/fonts/hanken-grotesk-OFL.txt',
@@ -13,6 +12,7 @@ const publicFiles = [
 ];
 
 const retiredRoutes = [
+  '/sei-preview/', '/fr/sei-preview/', '/en/sei-preview/',
   '/home-archief.html', '/orion.html', '/fr/orion/', '/automatisering.html',
   '/oplossingen.html', '/coherence.html', '/training.html', '/journal.html',
   '/journal-fr.html', '/insights.html', '/insights-ai-pilot.html', '/afspraak.html',

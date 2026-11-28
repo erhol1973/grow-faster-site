@@ -50,9 +50,8 @@ test('SEI homepage reveals evidence by keyboard in all three languages', async (
   }
 });
 
-test('old homepage language and review links reach the canonical locale', async ({page}) => {
-  const aliases = [['/index.html?lang=fr', '/fr/'], ['/index.html?lang=en', '/en/'],
-    ['/sei-preview/', '/'], ['/fr/sei-preview/', '/fr/'], ['/en/sei-preview/', '/en/']];
+test('old homepage language parameters reach the canonical locale', async ({page}) => {
+  const aliases = [['/index.html?lang=fr', '/fr/'], ['/index.html?lang=en', '/en/']];
   for (const [legacy, locale] of aliases) {
     await page.goto(new URL(legacy, baseURL).href);
     await expect(page).toHaveURL(new URL(locale, baseURL).href);

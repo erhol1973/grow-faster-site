@@ -77,3 +77,26 @@ p { margin-block: 0 1rem; }
   .hero-grid { gap: 1.6rem; }
   .scan { margin-top: 0; }
 }
+
+.top {position:sticky;top:0;z-index:4;background:rgba(255,255,255,.96);backdrop-filter:blur(18px)}
+.top .shell {padding-block:.35rem;gap:.25rem 1rem}
+.sections {display:flex;align-items:center;flex-wrap:wrap;gap:0 1rem;order:1}
+.sections a {display:flex;align-items:center;min-height:44px;font-weight:650;text-decoration:none;font-size:.94rem}
+.sections a:hover {text-decoration:underline;text-underline-offset:.35em}
+.locales {order:2}
+.hero {background:linear-gradient(90deg,#071b32 4%,rgba(8,30,54,.94) 37%,rgba(8,30,54,.27)),url('/img/hero-coherentie-samenwerking-1280.webp') center/cover;color:white}
+.hero-grid {display:block;padding-block:clamp(5rem,10vw,10rem)}
+.hero .product {color:#a8dbff}
+.hero .lead {color:#eef6ff;max-width:44ch}
+.hero .action {background:#dcefff;color:#102e50}
+.action {border-radius:3rem}
+.editorial {display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(2rem,7vw,8rem);padding-block:clamp(3rem,7vw,7rem);border-bottom:1px solid var(--line)}
+.editorial img {width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:1rem}
+.founder img {width:min(100%,18rem);aspect-ratio:1;justify-self:center}
+.darkband {background:#0b2545;color:white}
+.darkband details {border-bottom:1px solid #7189a2}
+.darkband summary {cursor:pointer;padding:1rem 0;font-size:1.2rem;font-weight:650}
+section[id] {scroll-margin-top:8rem}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}.hero-grid{animation:appear .65s ease-out}.action{transition:transform .18s}.action:hover{transform:translateY(-2px)}@keyframes appear{from{opacity:.3;transform:translateY(8px)}}}
+@media(max-width:75rem){.top{position:relative}.sections{order:3;width:100%}section[id]{scroll-margin-top:1rem}}
+@media(max-width:48rem){.editorial{grid-template-columns:1fr}.sections{gap:0 .85rem}.hero{background-position:65% center}.hero-grid{padding-block:3.25rem}.hero .lead{background:#0b2545d9;padding:.5rem;border-radius:.4rem}}

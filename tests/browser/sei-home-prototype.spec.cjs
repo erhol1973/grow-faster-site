@@ -103,3 +103,19 @@ test('Dutch leadership journey reaches the diagnosis, questions and email contac
   await page.getByRole('link', {name:'Stel uw vraag', exact:true}).click();
   await expect(page.locator('main a[href^="mailto:"]')).toHaveAttribute('href', /^mailto:info@grow-faster\.be\?subject=/);
 });
+
+test('language links sit to the left of the closed mobile menu', async ({page}) => {
+  for (const width of [320,390]) {
+    await page.setViewportSize({width,height:844});
+    await page.goto(new URL('/framework/', baseURL).href);
+    const toggle = page.locator('.menu-toggle');
+    const choices = page.locator('.locales');
+    await expect(toggle).toHaveAttribute('aria-expanded','false');
+    const languages = await choices.boundingBox();
+    const hamburger = await toggle.boundingBox();
+    expect(languages.x + languages.width).toBeLessThanOrEqual(hamburger.x + 1);
+    expect(Math.abs(languages.y + languages.height/2 - hamburger.y - hamburger.height/2)).toBeLessThan(2);
+    await choices.locator('[hreflang="fr-BE"]').click();
+    await expect(page).toHaveURL(new URL('/fr/framework/',baseURL).href);
+  }
+});

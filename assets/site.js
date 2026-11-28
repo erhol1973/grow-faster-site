@@ -5,7 +5,6 @@
   if(missing.length){Promise.all(missing.map(name=>new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='assets/'+name+'.js?v=20261029-quality';script.onload=resolve;script.onerror=reject;document.head.appendChild(script)}))).then(initializeSite).catch(()=>console.error('Website support modules could not be loaded'));return}
   document.querySelectorAll('.nav .nav-cta, footer .fcol a[href="about.html#contact"]').forEach(a=>a.setAttribute('href','about.html'));
 
-  // Cached pages may still contain the retired German selector and content.
   document.querySelectorAll('[data-lang="de"], [lang="de"]:not(html), meta[property="og:locale:alternate"][content="de_DE"]').forEach(el=>el.remove());
   const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
   {const _o=IntersectionObserver.prototype.observe;IntersectionObserver.prototype.observe=function(el){if(el instanceof Element)return _o.call(this,el)}}
@@ -63,7 +62,6 @@
   const spec=$("#spec"), sd=$("#spec-desc");
   SPEC.forEach((s,i)=>{const b=document.createElement("button");b.type="button";b.id="spec-"+i;const hgt=12+i*14;b.style.setProperty("--gw",(16+i*10)+"px");b.innerHTML=`<span class="gov" style="height:${hgt}px"></span><span class="t">${s[0]}</span>`;b.onclick=()=>pick(i);spec.appendChild(b)});
   let curSpec=3;function pick(i){curSpec=i;[...spec.children].forEach((b,k)=>b.setAttribute("aria-pressed",String(k===i)));sd.innerHTML=`<b>${t(SPEC[i][0])}.</b> ${t(SPEC[i][1])}`}
-  // applyLang performs the first render once all controls are initialised.
 
   /* roadmap progress line */
   const stepsEl=$("#steps"), sItems=[...stepsEl.children].filter(e=>e.tagName==="LI");
@@ -128,7 +126,6 @@
       `<text transform="translate(16 ${T+S/2}) rotate(-90)" text-anchor="middle" font-family="Aptos, Hanken Grotesk, Segoe UI, sans-serif" font-size="10.5" letter-spacing="1" fill="var(--muted)">${t("Value potential").toUpperCase()} →</text>`+
       `<circle cx="${cx}" cy="${cy}" r="16" fill="var(--ai)" opacity=".18"/><circle cx="${cx}" cy="${cy}" r="7" fill="var(--brand)" stroke="var(--bg)" stroke-width="2"/>`;
   }
-  // applyLang performs the first render after the stored language is selected.
   setPreset("Customer claims, end-to-end",false);
 
   /* simulator */
@@ -205,7 +202,6 @@
     nav.classList.toggle("scrolled",scrollY>20);
     const heroTop=document.querySelector(".hero-top");
     document.documentElement.classList.toggle("nav-over",!nav.classList.contains("open")&&!!heroTop&&scrollY<heroTop.offsetHeight-64);
-    // Decorative motion is opt-in; navigation behaviour remains available.
     if(reduce||document.documentElement.dataset.motion!=="full")return;
     const y=scrollY; if(heroBg&&y<innerHeight*1.2)heroBg.style.transform="translate3d(0,"+(y*.25)+"px,0)";
     bands.forEach(b=>{const r=b.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;const p=(r.top+r.height/2-innerHeight/2)/innerHeight;b.querySelector("img").style.transform="translate3d(0,"+(p*-10)+"%,0)"});
@@ -225,8 +221,7 @@
   navlist.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>setMenu(false)));
   document.addEventListener("click",e=>{if(!nav.contains(e.target)){closeSubmenus();if(nav.classList.contains("open"))setMenu(false)}});
   document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;const open=navigationGroups.find(group=>!group.querySelector(".nav-sub").hidden);if(open){e.preventDefault();closeSubmenus();open.querySelector(".nav-toggle").focus();return}if(nav.classList.contains("open")){setMenu(false);burger.focus()}});
-  // Close after leaving the navigation, not while a pointer is moving focus
-  // between groups: collapsing the first group would move the next button.
+  // Closing between groups moves the next focus target.
   nav.addEventListener("focusout",e=>{if(e.relatedTarget&&!nav.contains(e.relatedTarget)){closeSubmenus();if(nav.classList.contains("open"))setMenu(false)}});
   addEventListener("resize",()=>{if(innerWidth>1100&&nav.classList.contains("open"))setMenu(false)});
   /* fit the desktop menu, else switch to hamburger */

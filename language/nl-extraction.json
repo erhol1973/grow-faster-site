@@ -32,11 +32,11 @@
     },
     {
       "file": "assets/cms-admin.js",
-      "sha256": "fd94524a93136701777bb6f30a599e63709f0f8281cf1c728fbea3df29c898de"
+      "sha256": "e9c3d5854578c26c16d7b70a1c1bf57a456b8c124bca00cb169b197364cb8ba6"
     },
     {
       "file": "assets/cms-catalog.js",
-      "sha256": "a725577f6977fece1105843d71c1fb7b47a97d8561bfa192863b2e7595bd4f00"
+      "sha256": "e981c6e5791ff73a099d7735a12766d2d481b04dff92a63bc6aaae7853994c71"
     },
     {
       "file": "assets/cms-client.js",
@@ -120,7 +120,7 @@
     },
     {
       "file": "assets/i18n-sei.js",
-      "sha256": "2825654d02e7c6df6a6a410f35491d2888d7000dafff9220b2ff174866e94e93"
+      "sha256": "e4fff03c10f25cea91282f1126f8cc3621ebcc705573802ed7d68f311319f285"
     },
     {
       "file": "assets/i18n-training.js",
@@ -156,7 +156,7 @@
     },
     {
       "file": "assets/site.js",
-      "sha256": "c25140bb9d73936154a25e288353ccee9e0ccd9163d909ac733633105b6d61ce"
+      "sha256": "df1889a2abb0a4e04adf7d7d2f507e0b2b4581f37a912c722a56ad7ae62705e1"
     },
     {
       "file": "assets/ux.js",

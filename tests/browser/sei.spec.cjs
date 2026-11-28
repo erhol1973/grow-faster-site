@@ -12,7 +12,7 @@ for (const [language, [home, title, action, booking]] of Object.entries(copy)) {
     await page.route('**/functions/v1/booking', route => route.fulfill({
       headers: { 'access-control-allow-origin': '*' }, json: { slots: [] },
     }));
-    await page.goto(home);
+    await page.goto(home, { waitUntil: 'domcontentloaded' });
     await expect(page.locator('html')).toHaveAttribute('lang', language);
     await expect(page.locator('main h1')).toHaveText(title);
     await expect(page.locator('main .sei-action').first()).toHaveAccessibleName(action);

@@ -9,7 +9,7 @@ before(async()=>{server=createServer();await new Promise(resolve=>server.listen(
 after(async()=>{server.closeIdleConnections();await new Promise(resolve=>server.close(resolve))});
 // Release 2 (23 Nov 2026, owner decision): one flat menu without dropdowns: Home · Orion · Workflow-automatisering ·
 // Bedrijfsontwikkeling · Training · Maandelijks Magazine · Insights, plus the pilot mailto action. Over moved to the footer.
-const customerFooter=['index.html','oplossingen.html','orion.html','automatisering.html','about.html','coherence.html','training.html','journal.html','insights.html','afspraak.html'];
+const customerFooter=['index.html','oplossingen.html','orion.html','automatisering.html','about.html','coherence.html','training.html','journal.html','insights.html','afspraak.html','sei-aanpak.html','voor-wie.html'];
 test('served ordinary pages have complete menus and Contact opens without a fragment',async()=>{
   let pages=0;
   for(const file of fs.readdirSync(root).filter(f=>f.endsWith('.html'))){
@@ -17,9 +17,9 @@ test('served ordinary pages have complete menus and Contact opens without a frag
     const nav=html.match(/<nav\b[^>]*class="nav [\s\S]*?<\/nav>/i);if(!nav)continue;pages++;
     const actual=[...nav[0].matchAll(/<a\b[^>]*href="([^"]+)"/g)].map(m=>m[1]);
     assert.deepEqual(actual,routes,`${file}: shared navigation cases must match the complete menu`);
-    assert.deepEqual([...nav[0].matchAll(/<a\b[^>]*class="[^"]*\bl\b[^"]*"[^>]*href="([^"]+)"/g)].map(m=>m[1]),[...navigation.primary,navigation.action],`${file}: the seven menu items and the pilot action`);
-    assert.match(nav[0],/<li class="nav-action"><a tabindex="0" class="l nav-work" href="afspraak\.html">Plan een pilotgesprek <span aria-hidden="true">→<\/span><\/a><\/li>\s*<\/ul>/,file);
-    assert.doesNotMatch(nav[0],/Work with me|href="workshop\.html"|executive-radar|transformation\.html|approach\.html|href="about\.html"|href="oplossingen\.html"/,`${file}: routes outside the menu stay out of it`);
+    assert.deepEqual([...nav[0].matchAll(/<a\b[^>]*class="[^"]*\bl\b[^"]*"[^>]*href="([^"]+)"/g)].map(m=>m[1]),[...navigation.primary,navigation.action],`${file}: the SEI menu and introductory action`);
+    assert.match(nav[0],/<li class="nav-action"><a tabindex="0" class="l nav-work" href="afspraak\.html">Bespreek uw doelstelling <span aria-hidden="true">→<\/span><\/a><\/li>\s*<\/ul>/,file);
+    assert.doesNotMatch(nav[0],/Work with me|href="workshop\.html"|executive-radar|transformation\.html|approach\.html|href="about\.html"/,`${file}: routes outside the menu stay out of it`);
     assert.doesNotMatch(nav[0],/class="nav-toggle"|class="nav-sub"|nav-group/,`${file}: no dropdowns`);
     assert.doesNotMatch(nav[0],/about\.html#/,file);
     const current=[...nav[0].matchAll(/aria-current="page"/g)].length;assert.ok(current<=1,file);
@@ -28,13 +28,13 @@ test('served ordinary pages have complete menus and Contact opens without a frag
     const footer=html.match(/<footer\b[\s\S]*?<\/footer>/i);assert.ok(footer,`${file}: footer missing`);
     if(customerFooter.includes(file)){
       const columns=[...footer[0].matchAll(/<div class="fcol"><h3>([^<]+)<\/h3><ul>([\s\S]*?)<\/ul><\/div>/g)];
-      assert.deepEqual(columns.map(c=>c[1]),['Oplossingen','Vertrouwen','Contact'],file);
-      assert.deepEqual(columns.map(c=>[...c[2].matchAll(/href="([^"]+)"/g)].map(m=>m[1])),[['oplossingen.html','orion.html','automatisering.html','coherence.html','training.html'],['privacy.html','terms.html','accessibility.html'],[navigation.action,'about.html','https://www.linkedin.com/in/erlend-hollebosch-053361181/']],file);
+      assert.deepEqual(columns.map(c=>c[1]),['Strategy Execution Intelligence','Vertrouwen','Contact'],file);
+      assert.deepEqual(columns.map(c=>[...c[2].matchAll(/href="([^"]+)"/g)].map(m=>m[1])),[['oplossingen.html','sei-aanpak.html','voor-wie.html','insights.html','journal.html'],['privacy.html','terms.html','accessibility.html'],[navigation.action,'about.html','https://www.linkedin.com/in/erlend-hollebosch-053361181/']],file);
       assert.match(columns[1][2],/<button type="button" class="linkbtn open-consent">Cookie-instellingen<\/button>/,file);
       assert.match(footer[0],/href="about\.html">Over Erlend Hollebosch<\/a>/,file);
-      assert.match(footer[0],/<b data-notr>Grow Faster<\/b> · <span class="fb-tag">Sneller werken met AI en automatisering<\/span>/,file);
+      assert.match(footer[0],/<b data-notr>Grow Faster<\/b> · <span class="fb-tag">Strategy Execution Intelligence<\/span>/,file);
     }else assert.match(footer[0],/href="about\.html">Contact<\/a>/,file);
-  }assert.equal(pages,21);
+  }assert.equal(pages,23);
   // The Veiligheid page is deliberately not part of this release (branch feature/veiligheid-pagina).
   assert.equal(fs.existsSync(path.join(root,'veiligheid.html')),false);
 });

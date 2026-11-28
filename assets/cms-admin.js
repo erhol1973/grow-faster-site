@@ -12,27 +12,12 @@
   for(const field of definition.fields){const saved=selected.settings?.fields?.[field.key];if(field.type==='text'){content.settings.fields[field.key]={type:'text',...Object.fromEntries(languages(field).map(lang=>[lang,$(field.key+'-'+lang).value]))};if(field.source)content[field.source]={nl:content.settings.fields[field.key].nl,fr:content.settings.fields[field.key].fr};}else if(saved?.path){content.settings.fields[field.key]={...saved,alt:{nl:$(field.key+'-nl').value,fr:$(field.key+'-fr').value}};}}
   return content;
  }
- const homeGroups=[
-  {id:'hero',label:'Hero & introductie',from:0,to:3},
-  {id:'apps',label:'Toepassingen',from:4,to:34},
-  {id:'recurring',label:'Terugkerend werk',from:35,to:63},
-  {id:'approach',label:'Zo starten we',from:64,to:72},
-  {id:'labels',label:'Fundament en cijfers',from:73,to:74},
-  {id:'trust',label:'Uw systemen en beslissingen',from:75,to:83},
-  {id:'video',label:'Video',from:84,to:84}
- ];
- function fieldGroup(index,field){
-  if(definition.page!=='home')return field.type==='media'?'media':'text';
-  const group=homeGroups.find(item=>index>=item.from&&index<=item.to||item.extra?.includes(index));
-  return group?.id||'other';
- }
+ function fieldGroup(field){return field.type==='media'?'media':'text';}
  function sectionOptions(){
   const selector=$('field-group');selector.replaceChildren();
-  const groups=definition.page==='home'
-   ?[{id:'all',label:'Alle onderdelen'},...homeGroups]
-   :[{id:'all',label:'Alle onderdelen'},{id:'text',label:'Teksten'},{id:'media',label:'Afbeeldingen en video'}];
+  const groups=[{id:'all',label:'Alle onderdelen'},{id:'text',label:'Teksten'},{id:'media',label:'Afbeeldingen en video'}];
   for(const group of groups){const option=node('option',group.label);option.value=group.id;selector.append(option);}
-  selector.value=definition.page==='home'?'hero':'all';
+  selector.value='all';
  }
  $('field-group').addEventListener('change',filterFields);
  function paint(){
@@ -54,7 +39,7 @@
   for(const [index,field] of definition.fields.entries()){
    const section=$('fields').children[index];if(!section)continue;
    const textMatch=!term||[field.label,field.nl,field.fr,field.en,field.src,field.type==='media'?'afbeelding foto video media':'tekst'].filter(Boolean).some(value=>String(value).toLocaleLowerCase('nl').includes(term));
-   const groupMatch=activeGroup==='all'||fieldGroup(index,field)===activeGroup;
+   const groupMatch=activeGroup==='all'||fieldGroup(field)===activeGroup;
    const match=textMatch&&(term?true:groupMatch);
    section.hidden=!match;if(match)shown++;
   }

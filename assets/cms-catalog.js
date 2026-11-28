@@ -1826,60 +1826,68 @@ window.GF_CMS_CATALOG=[
         "en": "Insights on strategy execution"
       },
       {
-        "key": "ins-kmo-02",
+        "key": "sei-ins-kmo-02",
         "type": "text",
         "label": "Korte artikels over AI, automatisering en samenhang, geschreven voor zaakvoerders.",
-        "nl": "Korte artikels over AI, automatisering en samenhang, geschreven voor zaakvoerders.",
-        "fr": "De courts articles sur l’IA, l’automatisation et la cohérence, écrits pour les dirigeants."
+        "nl": "Korte artikels over strategie-uitvoering, besluitvorming en samenwerking tussen afdelingen.",
+        "fr": "Des articles courts sur l’exécution de la stratégie, la prise de décision et la collaboration entre services.",
+        "en": "Short articles on strategy execution, decision-making and collaboration across teams."
       },
       {
         "key": "ins-kmo-03",
         "type": "text",
         "label": "Artikels",
         "nl": "Artikels",
-        "fr": "Articles"
+        "fr": "Articles",
+        "en": "Articles"
       },
       {
         "key": "ins-kmo-04",
         "type": "text",
         "label": "Uw AI-pilot werkt. Waarom verandert er niets in het bedrijf?",
         "nl": "Uw AI-pilot werkt. Waarom verandert er niets in het bedrijf?",
-        "fr": "Votre pilote IA fonctionne. Pourquoi rien ne change-t-il dans l’entreprise ?"
+        "fr": "Votre pilote IA fonctionne. Pourquoi rien ne change-t-il dans l’entreprise ?",
+        "en": "Your AI pilot works. Why is nothing changing across the business?"
       },
       {
         "key": "ins-kmo-05",
         "type": "text",
         "label": "AI maakt één taak sneller, maar goedkeuringen en overdrachten blijven wachten. De klant merkt weinig verschil.",
         "nl": "AI maakt één taak sneller, maar goedkeuringen en overdrachten blijven wachten. De klant merkt weinig verschil.",
-        "fr": "L’IA accélère une tâche, mais les validations et les transferts continuent d’attendre. Le client voit peu de différence."
+        "fr": "L’IA accélère une tâche, mais les validations et les transferts restent en attente. Le client voit peu de différence.",
+        "en": "AI speeds up one task, but approvals and handovers still wait. Customers notice little difference."
       },
       {
         "key": "ins-kmo-06",
         "type": "text",
         "label": "U wint tijd met AI. Wat doet u ermee?",
         "nl": "U wint tijd met AI. Wat doet u ermee?",
-        "fr": "Vous gagnez du temps grâce à l’IA. Qu’en faites-vous ?"
+        "fr": "Vous gagnez du temps grâce à l’IA. Qu’en faites-vous ?",
+        "en": "AI saves time. What will you do with it?"
       },
       {
         "key": "ins-kmo-07",
         "type": "text",
         "label": "AI bespaart uren, maar die uren worden niet vanzelf winst.",
         "nl": "AI bespaart uren, maar die uren worden niet vanzelf winst.",
-        "fr": "L’IA fait gagner des heures, mais ces heures ne deviennent pas automatiquement du bénéfice."
+        "fr": "L’IA fait gagner des heures. Pour en tirer un bénéfice, il faut les réaffecter.",
+        "en": "AI saves hours. Turning them into value takes a decision."
       },
       {
         "key": "ins-kmo-08",
         "type": "text",
         "label": "Regel eerst de uitzonderingen, dan pas de automatisering",
         "nl": "Regel eerst de uitzonderingen, dan pas de automatisering",
-        "fr": "Réglez d’abord les exceptions, ensuite l’automatisation"
+        "fr": "Traitez d’abord les exceptions, puis automatisez",
+        "en": "Plan for exceptions before automating"
       },
       {
         "key": "ins-kmo-09",
         "type": "text",
         "label": "Automatisering werkt voor de gewone gevallen. Uitzonderingen blijven ergens liggen.",
         "nl": "Automatisering werkt voor de gewone gevallen. Uitzonderingen blijven ergens liggen.",
-        "fr": "L’automatisation fonctionne pour les cas habituels. Les exceptions restent bloquées quelque part."
+        "fr": "L’automatisation fonctionne pour les cas courants. Les exceptions restent en attente.",
+        "en": "Automation handles routine cases. Exceptions can still get stuck."
       },
       {
         "key": "ins-kmo-10",
@@ -2290,14 +2298,16 @@ window.GF_CMS_CATALOG=[
         "type": "text",
         "label": "Erlend Hollebosch, oprichter van Grow Faster",
         "nl": "Erlend Hollebosch, oprichter van Grow Faster",
-        "fr": "Erlend Hollebosch, fondateur de Grow Faster"
+        "fr": "Erlend Hollebosch, fondateur de Grow Faster",
+        "en": "Erlend Hollebosch, founder of Grow Faster"
       },
       {
-        "key": "about-klant-hero-p",
+        "key": "sei-about-klant-hero-p",
         "type": "text",
         "label": "Meer dan twintig jaar heb ik grote bedrijven geholpen sneller en beter te werken. Nu breng",
-        "nl": "Meer dan twintig jaar heb ik grote bedrijven geholpen sneller en beter te werken. Nu breng ik die aanpak naar kmo’s, met AI en automatisering.",
-        "fr": "Pendant plus de vingt ans, j’ai aidé de grandes entreprises à travailler plus vite et mieux. Aujourd’hui, j’apporte cette approche aux PME, avec l’IA et l’automatisation."
+        "nl": "Ik ontwikkel met Grow Faster een diagnose waarmee directieteams kunnen onderzoeken waarom een strategische doelstelling achterloopt.",
+        "fr": "Avec Grow Faster, je développe un diagnostic qui aide les équipes de direction à comprendre pourquoi un objectif stratégique a pris du retard.",
+        "en": "At Grow Faster, I’m developing a diagnostic to help leadership teams understand why a strategic objective is behind schedule."
       },
       {
         "key": "f9e1d98ca6f92-0",
@@ -2316,112 +2326,128 @@ window.GF_CMS_CATALOG=[
         "type": "text",
         "label": "Waarom Grow Faster",
         "nl": "Waarom Grow Faster",
-        "fr": "Pourquoi Grow Faster"
+        "fr": "Pourquoi Grow Faster",
+        "en": "Why Grow Faster"
       },
       {
-        "key": "about-klant-why-p1",
+        "key": "sei-about-klant-why-p1",
         "type": "text",
         "label": "Bij Volvo, Colruyt, Solvay, Telenet en ArcelorMittal zag ik hetzelfde: mensen verliezen ur",
-        "nl": "Bij Volvo, Colruyt, Solvay, Telenet en ArcelorMittal zag ik hetzelfde: mensen verliezen uren aan zoeken, overtypen en afstemmen. Grote bedrijven hebben teams en budget om dat aan te pakken. Een kmo heeft die vaak niet, terwijl het probleem er net zo groot is.",
-        "fr": "Chez Volvo, Colruyt, Solvay, Telenet et ArcelorMittal, j’ai constaté la même chose : les collaborateurs perdent des heures à chercher, à retaper et à se coordonner. Les grandes entreprises disposent d’équipes et de budgets pour s’y attaquer. Une PME n’en a souvent pas, alors que le problème y est tout aussi important."
+        "nl": "Een strategische doelstelling kan achterlopen terwijl elk team zijn eigen geplande werk uitvoert. Dan is het zinvol om samen te bekijken waar beslissingen, prioriteiten en middelen elkaar beïnvloeden.",
+        "fr": "Un objectif stratégique peut prendre du retard alors que chaque équipe accomplit le travail prévu. Il est alors utile d’examiner ensemble comment décisions, priorités et ressources s’influencent.",
+        "en": "A strategic objective can fall behind even when every team is doing its planned work. Looking across teams can reveal how decisions, priorities and resources affect one another."
       },
       {
-        "key": "about-klant-why-p2",
+        "key": "sei-about-klant-why-p2",
         "type": "text",
         "label": "Grow Faster brengt de aanpak van grote bedrijven op kmo-maat. We starten met één taak die ",
-        "nl": "Grow Faster brengt de aanpak van grote bedrijven op kmo-maat. We starten met één taak die vandaag te veel tijd kost, meten wat het oplevert en breiden pas uit als het werkt.",
-        "fr": "Grow Faster adapte l’approche des grandes entreprises à la taille d’une PME. Nous commençons par une seule tâche qui prend aujourd’hui trop de temps, nous mesurons ce qu’elle rapporte et nous n’élargissons que lorsque cela fonctionne."
+        "nl": "Grow Faster begint bij één doel en de keuze die het directieteam daarover moet maken.",
+        "fr": "Grow Faster part d’un seul objectif et de la décision que la direction doit prendre à son sujet.",
+        "en": "Grow Faster starts with one objective and the decision leadership needs to make about it."
       },
       {
         "key": "about-klant-how-h",
         "type": "text",
         "label": "Hoe ik werk",
         "nl": "Hoe ik werk",
-        "fr": "Ma façon de travailler"
+        "fr": "Ma façon de travailler",
+        "en": "How I work"
       },
       {
-        "key": "about-klant-step-1-h",
+        "key": "sei-about-klant-step-1-h",
         "type": "text",
         "label": "Klein starten.",
-        "nl": "Klein starten.",
-        "fr": "Commencer petit."
+        "nl": "Het doel afbakenen",
+        "fr": "Délimiter l’objectif",
+        "en": "Define the objective"
       },
       {
-        "key": "about-klant-step-1-p",
+        "key": "sei-about-klant-step-1-p",
         "type": "text",
         "label": "Eén concrete taak, zoals de vragenlijsten van uw klanten.",
-        "nl": "Eén concrete taak, zoals de vragenlijsten van uw klanten.",
-        "fr": "Une tâche concrète, comme les questionnaires de vos clients."
+        "nl": "We leggen vast welk resultaat achterloopt en hoe u het meet.",
+        "fr": "Nous précisons quel résultat est en retard et comment vous le mesurez.",
+        "en": "We establish which result is behind schedule and how you measure it."
       },
       {
-        "key": "about-klant-step-2-h",
+        "key": "sei-about-klant-step-2-h",
         "type": "text",
         "label": "Meten.",
-        "nl": "Meten.",
-        "fr": "Mesurer."
+        "nl": "Verklaringen toetsen",
+        "fr": "Vérifier les explications",
+        "en": "Test explanations"
       },
       {
-        "key": "about-klant-step-2-p",
+        "key": "sei-about-klant-step-2-p",
         "type": "text",
         "label": "Hoeveel tijd kost het vandaag, en hoeveel na de verandering?",
-        "nl": "Hoeveel tijd kost het vandaag, en hoeveel na de verandering?",
-        "fr": "Combien de temps cela prend-il aujourd’hui, et combien après le changement ?"
+        "nl": "We vergelijken wat betrokken teams zien met de beschikbare cijfers, plannen en besluiten.",
+        "fr": "Nous comparons les observations des équipes aux chiffres, plans et décisions disponibles.",
+        "en": "We compare what teams observe with the available figures, plans and decisions."
       },
       {
-        "key": "about-klant-step-3-h",
+        "key": "sei-about-klant-step-3-h",
         "type": "text",
         "label": "Uitbreiden.",
-        "nl": "Uitbreiden.",
-        "fr": "Élargir."
+        "nl": "Een ingreep kiezen",
+        "fr": "Choisir une action",
+        "en": "Choose where to intervene"
       },
       {
-        "key": "about-klant-step-3-p",
+        "key": "sei-about-klant-step-3-p",
         "type": "text",
         "label": "Pas als het resultaat er is, pakken we de volgende stap aan.",
-        "nl": "Pas als het resultaat er is, pakken we de volgende stap aan.",
-        "fr": "Ce n’est qu’une fois le résultat obtenu que nous passons à l’étape suivante."
+        "nl": "Uw directieteam kiest wat het verder onderzoekt of bijstuurt.",
+        "fr": "Votre équipe de direction décide quels points approfondir ou sur lesquels agir.",
+        "en": "Your leadership team decides what to investigate further or act on."
       },
       {
         "key": "about-klant-exp-h",
         "type": "text",
         "label": "Wat ik meebreng",
         "nl": "Wat ik meebreng",
-        "fr": "Ce que j’apporte"
+        "fr": "Ce que j’apporte",
+        "en": "What I bring"
       },
       {
         "key": "about-klant-exp-1",
         "type": "text",
         "label": "Meer dan twintig jaar programma- en projectmanagement, procesverbetering en transformatie.",
         "nl": "Meer dan twintig jaar programma- en projectmanagement, procesverbetering en transformatie.",
-        "fr": "Plus de vingt ans de gestion de programmes et de projets, d’amélioration des processus et de transformation."
+        "fr": "Plus de vingt ans dans la gestion de programmes et de projets, l’amélioration des processus et la transformation.",
+        "en": "Over twenty years in programme and project management, process improvement and transformation."
       },
       {
         "key": "about-klant-exp-2",
         "type": "text",
         "label": "Ervaring in voeding en retail, industrie, telecom en technologie, onder meer bij Colruyt G",
         "nl": "Ervaring in voeding en retail, industrie, telecom en technologie, onder meer bij Colruyt Group, Volvo Group, Solvay, ArcelorMittal, Telenet en Ericsson.",
-        "fr": "Une expérience dans l’alimentation et la distribution, l’industrie, les télécoms et la technologie, notamment chez Colruyt Group, Volvo Group, Solvay, ArcelorMittal, Telenet et Ericsson."
+        "fr": "Expérience dans l’agroalimentaire, la distribution, l’industrie, les télécoms et la technologie, notamment chez Colruyt Group, Volvo Group, Solvay, ArcelorMittal, Telenet et Ericsson.",
+        "en": "Experience in food, retail, industry, telecoms and technology, including at Colruyt Group, Volvo Group, Solvay, ArcelorMittal, Telenet and Ericsson."
       },
       {
         "key": "about-klant-exp-3",
         "type": "text",
         "label": "Gecertificeerd in AI-operating models en AI-leiderschap (IBM), organisatieverandering (ILE",
         "nl": "Gecertificeerd in AI-operating models en AI-leiderschap (IBM), organisatieverandering (ILE) en verandertrajecten (ICAgile, SAFe SPC).",
-        "fr": "Certifié en modèles opérationnels d’IA et en leadership de l’IA (IBM), en changement organisationnel (ILE) et en trajectoires de changement (ICAgile, SAFe SPC)."
+        "fr": "Certifié en modèles opérationnels et leadership liés à l’IA (IBM), en changement organisationnel (ILE) et en transformation (ICAgile, SAFe SPC).",
+        "en": "Certified in AI operating models and AI leadership (IBM), organisational change (ILE) and transformation (ICAgile, SAFe SPC)."
       },
       {
         "key": "about-klant-contact-h",
         "type": "text",
         "label": "Laten we kennismaken",
         "nl": "Laten we kennismaken",
-        "fr": "Faisons connaissance"
+        "fr": "Faisons connaissance",
+        "en": "Let’s talk"
       },
       {
-        "key": "about-klant-contact-p",
+        "key": "sei-about-klant-contact-p",
         "type": "text",
         "label": "Vertel me welke taak bij u vandaag te veel tijd kost.",
-        "nl": "Vertel me welke taak bij u vandaag te veel tijd kost.",
-        "fr": "Dites-moi quelle tâche vous prend aujourd’hui trop de temps."
+        "nl": "Vertel me welke doelstelling achterloopt en waarover uw directieteam moet beslissen.",
+        "fr": "Dites-moi quel objectif a pris du retard et quelle décision votre direction doit prendre.",
+        "en": "Tell me which objective is behind schedule and what your leadership team needs to decide."
       },
       {
         "key": "cms-video-about",

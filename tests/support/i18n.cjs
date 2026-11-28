@@ -9,7 +9,7 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const DIST=path.resolve(__dirname,'..','..','dist');
 const SRC=/<script\b[^>]*\bsrc="(assets\/i18n(?:-[a-z0-9-]+)?\.js)(?:\?[^"]*)?"/g;
-function run(files,root){const c={window:{}};for(const f of files)vm.runInNewContext(fs.readFileSync(path.join(root,f),'utf8'),c,{filename:f});return c.window}
+function run(files,root){const c={window:{}};for(const f of files)vm.runInNewContext(fs.readFileSync(path.join(root,f),'utf8'),c,{filename:f});Object.assign(c.window.I18N,c.window.GF_SEI_I18N);return c.window}
 function scriptsOf(page,root=DIST){return [...fs.readFileSync(path.join(root,page),'utf8').matchAll(SRC)].map(m=>m[1])}
 function i18nFor(page,root=DIST){const files=scriptsOf(page,root);if(files[0]!=='assets/i18n.js')throw Error(`${page}: assets/i18n.js must be the first translation script, found ${JSON.stringify(files)}`);return run(files,root)}
 function allFiles(root=DIST){return ['assets/i18n.js',...fs.readdirSync(path.join(root,'assets')).filter(f=>/^i18n-[a-z0-9-]+\.js$/.test(f)).sort().map(f=>'assets/'+f)]}

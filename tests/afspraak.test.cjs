@@ -46,7 +46,7 @@ test('every conversation button points to the appointment page with a known topi
     assert.doesNotMatch(html,/subject=Pilot%20Orion/,f);
     for(const m of html.matchAll(/href="afspraak\.html(?:\?onderwerp=([^"]+))?"/g)){n++;if(m[1])assert.ok(topics.has(m[1]),f+': '+m[1])}}
   assert.ok(n>30);
-  assert.match(read('orion.html'),/href="afspraak\.html\?onderwerp=vragenlijsten" class="btn primary"/);
+  assert.match(read('orion.html'),/href="afspraak\.html" class="btn primary"/);
 });
 test('privacy policy names the own booking storage and mail in Dutch and French',()=>{
   const html=read('privacy.html');

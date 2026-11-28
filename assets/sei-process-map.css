@@ -1,0 +1,15 @@
+.pm-map {padding-block:clamp(2.5rem,6vw,5rem)}
+.pm-panels {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:1rem;align-items:stretch}
+.pm-panels figure {min-width:0;margin:0;padding:1rem;border-top:3px solid var(--blue);background:var(--paper)}
+.pm-panels h3 {margin-block:.3rem .6rem;font-size:1.25rem}
+.pm-chart {display:block;width:100%;max-width:24rem;height:auto;margin:0 auto .75rem}
+.pm-chart text {font:650 16px "Hanken Grotesk",system-ui,sans-serif;fill:var(--ink);text-anchor:middle}
+.pm-edge {fill:none;stroke:#29608a;stroke-width:2}
+.pm-node {fill:white;stroke:#7191af;stroke-width:1.5}
+.pm-extra {fill:#d5e5f8;stroke:#29608a}
+.pm-panels figcaption {max-width:48ch;color:var(--ink)}
+@media(max-width:30rem) {
+  #procesbeeld {overflow-wrap:anywhere}
+  .pm-panels figure {padding:8px}
+  .pm-chart text {font-size:18px}
+}

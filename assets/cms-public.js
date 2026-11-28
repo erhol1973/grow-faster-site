@@ -5,7 +5,7 @@
   const client=window.GFCms.createClient(config),page=document.body.dataset.cmsPage;
   if(!page)return;
   let records=[],generation=0,previewUrls={};
-  async function render(){const current=++generation,lang=document.documentElement.lang==='fr'?'fr':'nl';
+  async function render(){const current=++generation,lang=document.documentElement.lang;
     for(const record of records){const fields=record.settings?.fields||{};
       for(const [key,value] of Object.entries(fields)){
         const node=document.querySelector('[data-cms="'+CSS.escape(key)+'"]');if(!node)continue;

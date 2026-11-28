@@ -1,0 +1,56 @@
+@font-face {
+  font-family: "Hanken Grotesk";
+  src: url("fonts/hanken-grotesk-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --f-display: "Hanken Grotesk", "Segoe UI", sans-serif;
+  --f-sans: "Hanken Grotesk", "Segoe UI", sans-serif;
+  --f-mono: "Hanken Grotesk", "Segoe UI", sans-serif;
+}
+
+.sei-page {
+  --sei-ink: #0b2545;
+  --sei-blue: #164785;
+  --sei-soft: #edf5ff;
+  --sei-line: #a6c4ea;
+  color: var(--sei-ink);
+  background: white;
+}
+
+.sei-page .sei-hero { background: var(--sei-soft); }
+.sei-page .sei-hero, .sei-page .sei-section {
+  padding-block: clamp(3rem, 7vw, 7rem);
+  border-bottom: 1px solid var(--sei-line);
+}
+.sei-page .sei-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: clamp(2rem, 7vw, 7rem);
+  align-items: start;
+}
+.sei-page h1 { max-width: 19ch; margin: .35em 0; font-size: clamp(2.45rem, 6vw, 5rem); line-height: 1.02; }
+.sei-page h2 { margin: 0 0 .65em; font-size: clamp(1.85rem, 4vw, 3.25rem); line-height: 1.12; }
+.sei-page h3 { margin: 0 0 .45em; font-size: 1.35rem; }
+.sei-page p, .sei-page li { max-width: 64ch; font-size: 1.125rem; line-height: 1.55; }
+.sei-page .sei-brand { font-weight: 750; color: var(--sei-blue); }
+.sei-page .sei-panel { border-top: 4px solid var(--sei-blue); background: white; padding: clamp(1.25rem, 3vw, 2rem); }
+.sei-page ol { padding-inline-start: 1.25em; }
+.sei-page li + li { margin-top: .65em; }
+.sei-page .sei-action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  margin: .75rem 0;
+  padding: .6rem 1rem;
+  background: var(--sei-blue);
+  color: white;
+  font-weight: 750;
+  text-decoration: none;
+}
+.sei-page .sei-action:hover { background: var(--sei-ink); }
+.sei-page a:focus-visible { outline: 3px solid #1762b4; outline-offset: 4px; }
+.sei-page .sei-example { background: var(--sei-soft); border-inline-start: 4px solid var(--sei-blue); padding: 1.25rem; }
+@media (max-width: 48rem) { .sei-page .sei-grid { grid-template-columns: minmax(0, 1fr); } }

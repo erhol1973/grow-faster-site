@@ -41,6 +41,10 @@ const TEXT = {
     subject: `Confirmation : entretien le ${w.date} à ${w.time.slice(0, 5)}`,
     body: `Bonjour ${v.full_name},\n\nMerci pour votre demande. Votre entretien avec Grow Faster est confirmé.\n\nDate : ${w.date}\nHeure : ${w.time}\nSujet : ${label}\n\nVous trouverez en pièce jointe une invitation de calendrier. Ouvrez-la pour ajouter le rendez-vous à votre agenda.\n\nErlend vous contactera au préalable pour convenir de la forme de l’entretien. Si le moment ne vous convient plus, répondez simplement à ce message.\n\nCordialement,\nErlend Hollebosch\nGrow Faster\nhttps://grow-faster.be\n`,
   }),
+  en: (v: any, w: any, label: string) => ({
+    subject: `Confirmation: conversation on ${w.date} at ${w.time.slice(0, 5)}`,
+    body: `Dear ${v.full_name},\n\nYour conversation with Grow Faster is confirmed.\n\nDate: ${w.date}\nTime: ${w.time} (Brussels time)\nTopic: ${label}\n\nOpen the attached invitation to add the appointment to your calendar. Erlend will contact you beforehand to agree how to meet. If the time no longer suits you, reply to this email.\n\nKind regards,\nErlend Hollebosch\nGrow Faster\nhttps://grow-faster.be\n`,
+  }),
 };
 
 async function sendMails(v: any, id: string) {
@@ -52,8 +56,9 @@ async function sendMails(v: any, id: string) {
   const t = nodemailer.createTransport({ host, port, secure: port === 465, auth: { user, pass }, connectionTimeout: 10000 });
   const ics = invitation({ id, ...v }, from, owner);
   const attach = [{ filename: 'afspraak.ics', content: ics, contentType: 'text/calendar; charset=utf-8; method=REQUEST' }];
-  const w = when(v.start_at, v.lang), label = LABELS[v.lang as 'nl' | 'fr'][v.topic];
-  const mail = TEXT[v.lang as 'nl' | 'fr'](v, w, label);
+  const lang = v.lang as keyof typeof TEXT;
+  const w = when(v.start_at, lang), label = LABELS[lang][v.topic as keyof typeof LABELS.nl];
+  const mail = TEXT[lang](v, w, label);
   await t.sendMail({ from: `Grow Faster <${from}>`, to: v.email, replyTo: from, subject: mail.subject, text: mail.body, attachments: attach });
   const nl = when(v.start_at, 'nl');
   await t.sendMail({

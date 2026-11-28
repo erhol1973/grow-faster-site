@@ -28,15 +28,15 @@
     },
     {
       "file": "assets/booking.js",
-      "sha256": "9a3ae17d76c8a57f35ba0047ebda16b46c8b69dc72c757f2a3f31736f1e6957e"
+      "sha256": "623bb6fe3e1ff69f36f6128d28383e6b623272fcf03207abb1d8daa377fdf166"
     },
     {
       "file": "assets/cms-admin.js",
-      "sha256": "eef5cf15e2fda69b3c1f69b7b4fd00f1b9dd5d224a54b3eeb5824683c9d74084"
+      "sha256": "fd94524a93136701777bb6f30a599e63709f0f8281cf1c728fbea3df29c898de"
     },
     {
       "file": "assets/cms-catalog.js",
-      "sha256": "81667a26f972c5000044608525656b80204cda7659d4b57dd01bacb30d407b2c"
+      "sha256": "a725577f6977fece1105843d71c1fb7b47a97d8561bfa192863b2e7595bd4f00"
     },
     {
       "file": "assets/cms-client.js",
@@ -48,7 +48,7 @@
     },
     {
       "file": "assets/cms-public.js",
-      "sha256": "ef3be989cbb61adb1402ba08c26c026b5ff90a2f59035c92509f6cdd9c9e078b"
+      "sha256": "c3cfdfcc1d7e747cd8255c3e0a7dca3dc6874ca272dfe0cb33bcf691f3b49891"
     },
     {
       "file": "assets/coherence-film.js",
@@ -119,6 +119,10 @@
       "sha256": "982fb7a3aae6d643fe75c64cb9bfcb56504a6f7f1847e32b85413bd9a6042659"
     },
     {
+      "file": "assets/i18n-sei.js",
+      "sha256": "2825654d02e7c6df6a6a410f35491d2888d7000dafff9220b2ff174866e94e93"
+    },
+    {
       "file": "assets/i18n-training.js",
       "sha256": "fde383ee1ec94d11f568db5b54fc6611f452c3e0271dc25a038859fe2dfda4f7"
     },
@@ -152,11 +156,11 @@
     },
     {
       "file": "assets/site.js",
-      "sha256": "67eb654c78ae2689fca01008d7dc6d5220ac71082da3bb07857e708ca1150f07"
+      "sha256": "c25140bb9d73936154a25e288353ccee9e0ccd9163d909ac733633105b6d61ce"
     },
     {
       "file": "assets/ux.js",
-      "sha256": "80d0e7e6aef9afc2a8230a93e1fac3896ac667a2af7c08da5ddb093b47259245"
+      "sha256": "20b25b46995ec29922c47f731b8dc238803845c36e4a108d431eaa461edaa66b"
     },
     {
       "file": "assets/workflow-locale.js",
@@ -170,7 +174,7 @@
   "inline": [
     {
       "file": "404.html",
-      "sha256": "545c38b0922de19734fbffde62792c37c2aef6a3216cfa472449173165220f7d"
+      "sha256": "7c370d9536d7d0d6a0f7cd7f9826692acd93e4fb05ba46f7b630b879740343d3"
     },
     {
       "file": "about-the-author.html",
@@ -178,11 +182,11 @@
     },
     {
       "file": "about.html",
-      "sha256": "65eed885c9713835e9d70e248d76a6a84b425a3ee6d856bb2823c573ef2c675a"
+      "sha256": "8e4ff3e797a00b5bfe1211a99f9b5f1ddc828944fc28a74a580af2a5780e9c24"
     },
     {
       "file": "accessibility.html",
-      "sha256": "d471083ac75a0c3966c07716aaf17ca1b9f77a721e97f7d3d5319bbbc7bdfdc1"
+      "sha256": "db07509ebc983d1ec25605b89771104d9cfde48f6e9668103ab5f8ebdfce3ed9"
     },
     {
       "file": "admin-afspraken.html",
@@ -194,7 +198,7 @@
     },
     {
       "file": "afspraak.html",
-      "sha256": "46d1df9ff48bd8e259094b4744a90000514255f1d8a19cfe7e6a5cc2dc00c40a"
+      "sha256": "194d7ad4df4bd1dc6389f3531bbdf393e7b8e2cbdc752d76b4b17aa7bcea4d08"
     },
     {
       "file": "all-articles.html",
@@ -202,7 +206,7 @@
     },
     {
       "file": "approach.html",
-      "sha256": "538d6440534fa5f615e8a26932792a82a2e4a33a97886e2d815eab8fc216d415"
+      "sha256": "79488488398f5f5aed236dd6e9f914599370d04dfe70fda61b8c83bf739b1088"
     },
     {
       "file": "articles-1/enterprise-architecture-needs-enterprise-coherence.html",
@@ -218,7 +222,7 @@
     },
     {
       "file": "automatisering.html",
-      "sha256": "0e8fe1d9944529d586ad0a3939b7e8fbc508b8dbd5a3aa97c02d89f06b9493fe"
+      "sha256": "44db8339fc4ca262e811ef8433b87b475fdea4318443f458853ea2e696d85856"
     },
     {
       "file": "baies-dev/index.html",
@@ -234,7 +238,7 @@
     },
     {
       "file": "books.html",
-      "sha256": "2f5428f4e13f39414190852df9c76d037c7e0f538da6fd926cca3c4c0c5cb7a6"
+      "sha256": "aeea31e7f5e89330781c2d28a7f1b2776346aa76c0f66219e069add32a793242"
     },
     {
       "file": "coherence-sim.html",
@@ -242,7 +246,7 @@
     },
     {
       "file": "coherence.html",
-      "sha256": "e0465c92f9d48bf79cac4524d76c1cd0f657b6acf555c5a87637674a3a341e59"
+      "sha256": "d6e7cd47336b87afba28d70a1e07b015d8f623b718f1751e4a35ff9ae456e9a0"
     },
     {
       "file": "coordination-overload-1.html",
@@ -266,11 +270,11 @@
     },
     {
       "file": "fr/orion/index.html",
-      "sha256": "294cf8bf71881a4c7d22fce8a6a87bfde20c1bfb3b56d1c8e563a68e2558a8b8"
+      "sha256": "d5b816be0fd11867acab7609f2bbc36dea452a2be735a3940ce706743e41ffdf"
     },
     {
       "file": "index.html",
-      "sha256": "520d589042e777ba0f49ac51c72c633461aa39ec8205dee896ec5fad13ac7316"
+      "sha256": "e25149d4b658249047e257cd9ce49d1521dbeabe4d969c349dabd8cb015a6409"
     },
     {
       "file": "insights-ai-pilot.html",
@@ -278,7 +282,7 @@
     },
     {
       "file": "insights.html",
-      "sha256": "90d71e0f320b8de63b6d945f218c2fcc5e300c5a06c795de0fe7f0e15b0d21d7"
+      "sha256": "5bf5c3574bb7249b7be79e3157a7d90bb0e158c5d2752424585ee5db286d3531"
     },
     {
       "file": "journal-fr.html",
@@ -286,31 +290,31 @@
     },
     {
       "file": "journal.html",
-      "sha256": "b657952775471fd2e90a54a8636c9d869aba431108820458c6d37c14db21fec8"
+      "sha256": "2378d6037679d77dd3eb4114c4f8c3f51c62119bef13289b86af6b3a21824dab"
     },
     {
       "file": "operating-model.html",
-      "sha256": "538d6440534fa5f615e8a26932792a82a2e4a33a97886e2d815eab8fc216d415"
+      "sha256": "79488488398f5f5aed236dd6e9f914599370d04dfe70fda61b8c83bf739b1088"
     },
     {
       "file": "oplossingen.html",
-      "sha256": "1973a9389518d72e907ffa85f7ab77c056ccf2b496e49a6756e9986a32900b0a"
+      "sha256": "e25149d4b658249047e257cd9ce49d1521dbeabe4d969c349dabd8cb015a6409"
     },
     {
       "file": "orion.html",
-      "sha256": "26ad737f4f90679b490448291d393ba3ebcac3a48046ff88429ce22edadd81f1"
+      "sha256": "160db585fc6ae877dcf5d9bc08961a575147c50551a2b56099df77f6e49a4091"
     },
     {
       "file": "privacy.html",
-      "sha256": "d471083ac75a0c3966c07716aaf17ca1b9f77a721e97f7d3d5319bbbc7bdfdc1"
+      "sha256": "db07509ebc983d1ec25605b89771104d9cfde48f6e9668103ab5f8ebdfce3ed9"
     },
     {
       "file": "process.html",
-      "sha256": "538d6440534fa5f615e8a26932792a82a2e4a33a97886e2d815eab8fc216d415"
+      "sha256": "79488488398f5f5aed236dd6e9f914599370d04dfe70fda61b8c83bf739b1088"
     },
     {
       "file": "terms.html",
-      "sha256": "d471083ac75a0c3966c07716aaf17ca1b9f77a721e97f7d3d5319bbbc7bdfdc1"
+      "sha256": "db07509ebc983d1ec25605b89771104d9cfde48f6e9668103ab5f8ebdfce3ed9"
     },
     {
       "file": "the-coherence-model-1.html",
@@ -322,19 +326,19 @@
     },
     {
       "file": "training.html",
-      "sha256": "9a0520b937f9618a5ee2ad783d4de29225b54e72a976048b1109701567e35492"
+      "sha256": "61e7b219f6ebf35da34f9298200381c9292abeb0a65d016dd2981a0f2eb5cae1"
     },
     {
       "file": "transformation.html",
-      "sha256": "18b2f11891e52280598086d8a2b5d9510588fea66dad3b87071d80ab4ca462a1"
+      "sha256": "cf6c5134af895e78211395ffc79ccc47e680d7fd9544bea9c19e178765da241a"
     },
     {
       "file": "value.html",
-      "sha256": "538d6440534fa5f615e8a26932792a82a2e4a33a97886e2d815eab8fc216d415"
+      "sha256": "79488488398f5f5aed236dd6e9f914599370d04dfe70fda61b8c83bf739b1088"
     },
     {
       "file": "workshop.html",
-      "sha256": "8023426b7186377817eabd5ab75912535c266859c3c197eabc41d8f2d4779397"
+      "sha256": "45b452afc9927e06d6b4b1266892c9d2d3a5034d1fe55c45921a551de80caed1"
     }
   ]
 }

@@ -1,0 +1,5 @@
+## Grow Faster Strategy Execution Intelligence in drie talen, 28 november 2026
+
+De homepage, diagnose, aanpak, doelgroep en afspraken vormen het nieuwe pad voor directieteams met een strategische doelstelling die achterloopt. Nederlands, Frans en Engels delen de navigatie, bewijsgerichte propositie en intake. Orion blijft bereikbaar op zijn historische URL en verdwijnt uit de acquisitienavigatie en sitemap.
+
+Controleer de gebouwde routes met en zonder JavaScript, drie taalversies, canonical en hreflang, taalselectie, CMS-publicaties en afspraak naar bevestiging. Controleer de Nederlandse, Franse en Engelse fallback van de agenda. De Engelse e-mail en agenda-uitnodiging verlangen een testomgeving met de bijbehorende databasemigratie en functieversie. Controleer Hanken Grotesk, focus, kleurcontrast, zoom, 320/375/390/768 px en desktop in Chromium en WebKit. Meet Lighthouse met de bestaande budgetten en bewaar het bewijs op de PR-revisie. De vijfsecondentest, onafhankelijke finale review en sponsorpoort volgen afzonderlijk.

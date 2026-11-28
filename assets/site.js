@@ -10,9 +10,9 @@
   const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
   {const _o=IntersectionObserver.prototype.observe;IntersectionObserver.prototype.observe=function(el){if(el instanceof Element)return _o.call(this,el)}}
   const $=s=>document.querySelector(s)||document.createElement("div");
-  const LIDX={nl:0,fr:1}, LOCALE={nl:"nl-BE",fr:"fr-BE"};
+  const LIDX={nl:0,fr:1,en:2}, LOCALE={nl:"nl-BE",fr:"fr-BE",en:"en-GB"};
   let LANG="nl";
-  const t=k=>LANG==="en"?k:(((window.I18N||{})[k]||[])[LIDX[LANG]]||k);
+  const t=k=>window.GF_SEI_I18N?.[k]?.[LIDX[LANG]]||window.I18N?.[k]?.[LIDX[LANG]]||k;
   function refreshHubspotConsentCopy(){
     const m=document.getElementById("consent");if(!m)return;
     const c={en:{intro:"Necessary storage remembers your language and consent choice. With your consent, Google Fonts receives your IP address to load typefaces. If you enable Analytics & tracking, GoatCounter counts visits without cookies and HubSpot records page visits and online identifiers to measure newsletter interest. HubSpot may receive your IP address and pages viewed; after you submit a form, visits may be linked to your contact record. Refusing this category does not affect the website or HubSpot forms. You can change your choice at any time. Responsible: Erlend Hollebosch.",heading:"Analytics & tracking",description:"Count visits with GoatCounter and enable HubSpot website tracking. HubSpot may process your IP address, browser identifiers and pages viewed.",detail:"Providers: GoatCounter (EU servers) and HubSpot Ireland Ltd. HubSpot tracking may use cookies and online identifiers to record page visits. After a form submission, visits may be associated with your contact record. Loaded only with your consent."},nl:{intro:"Noodzakelijke opslag onthoudt je taal en toestemmingskeuze. Met je toestemming ontvangt Google Fonts je IP-adres om lettertypen te laden. Als je Statistieken en tracking inschakelt, telt GoatCounter bezoeken zonder cookies en registreert HubSpot paginaweergaven en online identificatoren om belangstelling voor de nieuwsbrief te meten. HubSpot kan je IP-adres en bekeken pagina’s verwerken; na het invullen van een formulier kunnen bezoeken aan je contactrecord worden gekoppeld. Weigeren heeft geen invloed op de website of HubSpot-formulieren. Je kunt je keuze altijd wijzigen. Verantwoordelijke: Erlend Hollebosch.",heading:"Statistieken en tracking",description:"Bezoeken tellen met GoatCounter en HubSpot-websitetracking toestaan. HubSpot kan je IP-adres, browseridentificatoren en bekeken pagina’s verwerken.",detail:"Aanbieders: GoatCounter (EU-servers) en HubSpot Ireland Ltd. HubSpot-tracking kan cookies en online identificatoren gebruiken om paginaweergaven te registreren. Na een formulierinzending kunnen bezoeken aan je contactrecord worden gekoppeld. Alleen geladen met je toestemming."},fr:{intro:"Le stockage nécessaire mémorise votre langue et votre choix de consentement. Avec votre accord, Google Fonts reçoit votre adresse IP pour charger les polices. Si vous activez Statistiques et suivi, GoatCounter compte les visites sans cookies et HubSpot enregistre les pages consultées et des identifiants en ligne afin de mesurer l’intérêt pour la newsletter. HubSpot peut traiter votre adresse IP et les pages consultées ; après l’envoi d’un formulaire, les visites peuvent être associées à votre fiche contact. Refuser cette catégorie ne change rien au site ni aux formulaires HubSpot. Vous pouvez modifier votre choix à tout moment. Responsable : Erlend Hollebosch.",heading:"Statistiques et suivi",description:"Compter les visites avec GoatCounter et autoriser le suivi du site par HubSpot. HubSpot peut traiter votre adresse IP, les identifiants du navigateur et les pages consultées.",detail:"Prestataires : GoatCounter (serveurs dans l’UE) et HubSpot Ireland Ltd. Le suivi HubSpot peut utiliser des cookies et des identifiants en ligne pour enregistrer les pages consultées. Après l’envoi d’un formulaire, les visites peuvent être associées à votre fiche contact. Chargé uniquement avec votre consentement."}}[LANG]||null;if(!c)return;
@@ -373,11 +373,16 @@
   const auCopy=$("#au-copy");
   auCopy.addEventListener("click",()=>{const txt=$("#au-mail").textContent;const done=()=>{auCopy.textContent=t("Copied");setTimeout(()=>auCopy.textContent=t("Copy"),1600)};const sel=()=>{const r=document.createRange();r.selectNodeContents($("#au-mail"));const sl=getSelection();sl.removeAllRanges();sl.addRange(r)};try{navigator.clipboard.writeText(txt).then(done,sel)}catch(e){sel()}});
   /* ===== i18n ===== */
-  const NATIVE={nl:"Nederlands (BE)",fr:"Français (BE)"};
+  const NATIVE={nl:"Nederlands (BE)",fr:"Français (BE)",en:"English"};
+  const languageCodes={nl:"NL-BE",fr:"FR-BE",en:"EN"};
   const SKIP="script,style,output,[data-dyn],[data-notr],[data-ih]";
   const recs=[], ihs=[...document.querySelectorAll("[data-ih]")].map(el=>({el,orig:el.innerHTML}));
   const tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode(n){if(!n.nodeValue.trim())return NodeFilter.FILTER_REJECT;const pe=n.parentElement;return(!pe||pe.closest(SKIP))?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}});
-  while(tw.nextNode()){const n=tw.currentNode,v=n.nodeValue;recs.push({n,key:v.trim().replace(/\s+/g," "),pre:v.match(/^\s*/)[0],post:v.match(/\s*$/)[0]})}
+  const sourceKeys=window.GF_SEI_SOURCE_KEYS;
+  while(tw.nextNode()){
+    const n=tw.currentNode,v=n.nodeValue,visible=v.trim().replace(/\s+/g," ");
+    recs.push({n,key:sourceKeys?.get(visible)||visible,pre:v.match(/^\s*/)[0],post:v.match(/\s*$/)[0]});
+  }
   const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
   const fcopy=$("#fcopy");
   function applyLang(l,save){
@@ -387,9 +392,10 @@
     ihs.forEach(o=>{o.el.innerHTML=l==="en"?o.orig:((((window.I18N_HTML||{})[o.el.dataset.ih])||[])[LIDX[l]]||o.orig)});
     refreshHubspotConsentCopy();
     nav.querySelectorAll("a.nav-radar").forEach(a=>{a.href=l==="fr"?"executive-radar/?lang=fr":"executive-radar/?lang=nl"});
-    document.querySelectorAll(".lang-cur").forEach(e=>e.textContent=e.closest(".lang-top")?({nl:"NL-BE",fr:"FR-BE"})[l]:NATIVE[l]);document.querySelectorAll(".lang-btn").forEach(b=>b.dataset.code=({nl:"NL-BE",fr:"FR-BE"})[l]);document.querySelectorAll(".lang-btn .flag").forEach(f=>f.className="flag flag-"+l);
+    document.querySelectorAll(".lang-cur").forEach(e=>e.textContent=e.closest(".lang-top")?languageCodes[l]:NATIVE[l]);document.querySelectorAll(".lang-btn").forEach(b=>b.dataset.code=languageCodes[l]);document.querySelectorAll(".lang-btn .flag").forEach(f=>f.className="flag flag-"+l);
     document.querySelectorAll(".lang-menu [data-lang]").forEach(b=>b.setAttribute("aria-checked",String(b.dataset.lang===l)));
-    document.querySelectorAll(".lang-btn").forEach(b=>b.setAttribute("aria-label",t("Language")+": "+(b.closest(".lang-top")?({nl:"NL-BE",fr:"FR-BE"})[l]+" — ":"")+NATIVE[l]));
+    document.querySelectorAll(".lang-btn").forEach(b=>b.setAttribute("aria-label",t("Language")+": "+(b.closest(".lang-top")?languageCodes[l]+" — ":"")+NATIVE[l]));
+    if(nav.hasAttribute("aria-label"))nav.setAttribute("aria-label",t("Hoofdnavigatie"));
     if(fcopy)fcopy.textContent=t("Copy");auCopy.textContent=t("Copy");
     {const st=(document.querySelector('meta[name="seo-title"]')||{}).content,pt=(document.querySelector('meta[name="page-title"]')||{}).content;document.title=st?t(st):pt?t(pt)+" · The Coherent Enterprise":"The Coherent Enterprise · Erlend Hollebosch";}
     pick(curSpec);evalP();sim();renderBPMN();coh();if(typeof fitNav==="function")fitNav();
@@ -482,8 +488,8 @@
   /* start */
   const stored=store.get("avs-lang"), nav0=(navigator.language||"nl").slice(0,2).toLowerCase();
   const requested=new URLSearchParams(location.search).get("lang")||document.documentElement.dataset.pageLanguage;
-  const initial=Object.hasOwn(NATIVE,requested)?requested:Object.hasOwn(NATIVE,stored)?stored:(Object.hasOwn(NATIVE,nav0)?nav0:"nl");
-  applyLang(initial,!!stored&&stored!==initial);
+  const initial=Object.hasOwn(NATIVE,requested)?requested:Object.hasOwn(NATIVE,stored)?stored:(nav0==="fr"?"fr":"nl");
+  applyLang(initial,Object.hasOwn(NATIVE,requested)||!!stored&&stored!==initial);
   const c0=readConsent();applyConsent(c0);
   if(location.hash==="#privacy")openPrivacy();
   /* fragment landing: the browser may scroll to the fragment while main is still hidden and untranslated; anchor synchronously once translated (before the reveal paints) and again once loaded, unless the visitor already scrolled */

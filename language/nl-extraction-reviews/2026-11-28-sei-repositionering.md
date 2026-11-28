@@ -1,0 +1,3 @@
+# De hoofdjourney behandelt strategie-uitvoering en ondersteunt Engels naast Nederlands en Frans.
+
+Gewijzigde contractregels: assets/booking.js, assets/cms-admin.js, assets/cms-catalog.js, assets/cms-public.js, assets/i18n-sei.js, assets/site.js, assets/ux.js, inline 404.html, inline about.html, inline accessibility.html, inline afspraak.html, inline approach.html, inline automatisering.html, inline books.html, inline coherence.html, inline fr/orion/index.html, inline index.html, inline insights.html, inline journal.html, inline operating-model.html, inline oplossingen.html, inline orion.html, inline privacy.html, inline process.html, inline terms.html, inline training.html, inline transformation.html, inline value.html, inline workshop.html.

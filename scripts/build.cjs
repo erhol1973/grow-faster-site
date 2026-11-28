@@ -28,6 +28,9 @@ function copy(source, relative) {
   }else fs.writeFileSync(target,data);count++;
 }
 for (const file of files) copy(path.join(root, file), file);
+for (const file of ['sei-aanpak.html', 'voor-wie.html', 'assets/fonts/hanken-grotesk-latin.woff2', 'assets/fonts/hanken-grotesk-OFL.txt']) {
+  copy(path.join(root, file), file);
+}
 // One maintained product document; preserve existing NL/FR and hash links on the old route.
 copy(path.join(root,'executive-radar/index.html'),'baies-dev/index.html');
 function walk(folder, relative, allowed) {
@@ -40,6 +43,7 @@ function walk(folder, relative, allowed) {
 }
 for (const [dir, allowed] of Object.entries(extensions)) walk(path.join(root, dir), dir, allowed);
 require('./orion-french.cjs').writeFrenchOrion(out);
+require('./sei-languages.cjs').writeSeiLanguages(out);
 assertPublicArtifact(out);
 fs.renameSync(out,destination);
 console.log(`Built ${count} website files in dist/ (public-content policy passed)`);

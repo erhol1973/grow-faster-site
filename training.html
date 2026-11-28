@@ -39,7 +39,8 @@
 <script defer src="assets/content.js?v=20261030-editorial-three"></script>
 <script defer src="assets/models.js?v=20261029-quality"></script>
 <script defer src="assets/consent.js?v=20261029-quality"></script>
-<script defer src="assets/site.js?v=20261103-book-order"></script><script defer src="assets/cms-config.js"></script><script defer src="assets/cms-client.js"></script><script defer src="assets/cms-public.js"></script>
+<script defer src="assets/i18n-sei.js?v=20261128"></script>
+<script defer src="assets/site.js?v=20261128-sei"></script><script defer src="assets/cms-config.js"></script><script defer src="assets/cms-client.js"></script><script defer src="assets/cms-public.js"></script>
 <style data-cms-media>[data-cms-video-section] video{display:block;width:100%;max-width:960px;height:auto;margin:0 auto 2rem}[data-cms-video-section][hidden]{display:none}</style>
 <style data-academy>
 /* Training, 25 Nov 2026: academy layout after the McKinsey Leadership Academy page, with an Apple-like finish. Only the site's existing colour tokens are used. */
@@ -119,6 +120,8 @@
 @media(min-width:901px) and (max-width:1100px){.ac-team{min-height:calc(2lh + 24px)}}
 @media(max-width:900px){.ac-split,.ac-pillars,.ac-programs,.ac-stats,.ac-steps,.ac-reads{grid-template-columns:minmax(0,1fr)}.ac-person{grid-template-columns:minmax(0,1fr);gap:20px}.ac-figure img{aspect-ratio:3/2}}
 </style>
+<link rel="stylesheet" href="assets/sei.css?v=20261128">
+<meta name="robots" content="noindex, follow">
 </head>
 <body data-cms-page="training" class="editorial-home ac-page">
 <a class="skip-link" href="#top">Naar de inhoud</a>
@@ -127,17 +130,15 @@
     <a tabindex="0" class="brand" href="index.html" aria-label="Grow Faster – home"><picture><img class="logo gf-wordmark gf-wordmark-light" src="img/grow-faster-logo-light.svg" alt="Grow Faster" loading="lazy" decoding="async" fetchpriority="low" width="1920" height="320"><img class="logo gf-wordmark gf-wordmark-dark" src="img/grow-faster-logo-dark.svg" alt="" aria-hidden="true" loading="lazy" decoding="async" fetchpriority="low" width="1920" height="320"></picture></a>
     <ul id="navlist">
       <li><a tabindex="0" class="l" href="index.html">Home</a></li>
-      <li><a tabindex="0" class="l" href="orion.html">Orion</a></li>
-      <li><a tabindex="0" class="l" href="automatisering.html">Workflow-automatisering</a></li>
-      <li><a tabindex="0" class="l" href="coherence.html">Bedrijfsontwikkeling</a></li>
-      <li><a tabindex="0" class="l cur on" href="training.html" aria-current="page">Training</a></li>
-      <li><a tabindex="0" class="l" href="journal.html">Maandelijks Magazine</a></li>
-      <li><a tabindex="0" class="l" href="insights.html">Insights</a></li>
-      <li class="nav-action"><a tabindex="0" class="l nav-work" href="afspraak.html">Plan een pilotgesprek <span aria-hidden="true">→</span></a></li>
+      <li><a tabindex="0" class="l" href="oplossingen.html">Diagnose</a></li>
+      <li><a tabindex="0" class="l" href="sei-aanpak.html">Aanpak</a></li>
+      <li><a tabindex="0" class="l" href="voor-wie.html">Voor wie</a></li>
+      <li><a tabindex="0" class="l" href="insights.html">Inzichten</a></li>
+      <li class="nav-action"><a tabindex="0" class="l nav-work" href="afspraak.html">Bespreek uw doelstelling <span aria-hidden="true">→</span></a></li>
     </ul>
     <div class="lang lang-top" data-notr>
       <button type="button" class="lang-btn" id="lang-btn-top" aria-haspopup="true" aria-expanded="false" aria-label="Language"><span class="lang-cur">Nederlands (BE)</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>
-      <ul class="lang-menu" role="menu" hidden><li><button type="button" role="menuitemradio" aria-checked="false" data-lang="nl" lang="nl" aria-label="Nederlands (BE)" title="Nederlands (BE)"><span class="ln">Nederlands (BE)</span></button></li><li><button type="button" role="menuitemradio" aria-checked="false" data-lang="fr" lang="fr" aria-label="Français (BE)" title="Français (BE)"><span class="ln">Français (BE)</span></button></li><li></li></ul>
+      <ul class="lang-menu" role="menu" hidden><li><button type="button" role="menuitemradio" aria-checked="false" data-lang="nl" lang="nl" aria-label="Nederlands (BE)" title="Nederlands (BE)"><span class="ln">Nederlands (BE)</span></button></li><li><button type="button" role="menuitemradio" aria-checked="false" data-lang="fr" lang="fr" aria-label="Français (BE)" title="Français (BE)"><span class="ln">Français (BE)</span></button></li><li><button type="button" role="menuitemradio" aria-checked="false" data-lang="en" lang="en" aria-label="English" title="English"><span class="ln">English</span></button></li></ul>
     </div>
     <button type="button" class="burger" id="burger" aria-expanded="false" aria-controls="navlist" aria-label="Menu"><span></span><span></span><span></span></button>
   </div>
@@ -145,11 +146,12 @@
 </nav>
 
 <main id="top" tabindex="-1">
+<aside class="sei-page" aria-label="Grow Faster"><div class="wrap"><p>Dit is een archiefpagina. De huidige focus van Grow Faster is Strategy Execution Intelligence. <a href="oplossingen.html">Diagnose</a>.</p></div></aside>
 <header class="ac-hero" id="hero"><div class="wrap">
   <p class="ac-eyebrow" data-cms="trn-26">Training voor kmo’s</p>
   <h1 data-cms="trn-01">Uw mensen leren werken met AI en automatisering.</h1>
   <p class="sub" data-cms="trn-02">Op hun eigen taken, bij u ter plaatse of online. Zo blijft de tijdwinst ook na de pilot.</p>
-  <div class="ctas"><a href="#trainingen" class="btn primary" id="hero-trainingen">Bekijk trainingen per team <span aria-hidden="true">→</span></a><a href="afspraak.html?onderwerp=training" class="btn ghost" id="hero-gesprek">Plan een gesprek <span aria-hidden="true">→</span></a></div>
+  <div class="ctas"><a href="#trainingen" class="btn primary" id="hero-trainingen">Bekijk trainingen per team <span aria-hidden="true">→</span></a><a href="afspraak.html" class="btn ghost" id="hero-gesprek">Bespreek uw doelstelling</a></div>
   <figure class="ac-figure"><picture><source type="image/webp" srcset="img/hero-training-workshop-640.webp 640w, img/hero-training-workshop-800.webp 800w, img/hero-training-workshop-1200.webp 1200w, img/hero-training-workshop-1536.webp 1536w" sizes="(min-width:1240px) 1180px, 100vw"><img src="img/hero-training-workshop-1536.webp" alt="" width="1536" height="1024" fetchpriority="high" decoding="async" data-cms="trn-hero-img"></picture></figure>
 </div></header>
 
@@ -166,21 +168,21 @@
       <img class="ac-program-photo" src="img/training-kwaliteit-480.webp" srcset="img/training-kwaliteit-480.webp 480w, img/training-kwaliteit-840.webp 840w" sizes="(min-width:1240px) 375px, (min-width:901px) 30vw, 94vw" alt="" width="480" height="320" loading="lazy" decoding="async">
       <h3 data-cms="trn-09">Orion in de praktijk</h3>
       <p class="ac-outcome" data-cms="trn-10">Vul met Orion vragenlijsten in, controleer antwoorden aan de hand van uw bronnen en houd de kennisbank bij.</p>
-      <a class="ac-link" href="afspraak.html?onderwerp=training">Bespreek de opleiding over Orion <span aria-hidden="true">→</span></a>
+      <a class="ac-link" href="afspraak.html">Bespreek uw doelstelling</a>
     </article>
     <article class="ac-program">
       <p class="ac-team">Teamleiders en medewerkers</p>
       <img class="ac-program-photo" src="img/training-onderhoud-480.webp" srcset="img/training-onderhoud-480.webp 480w, img/training-onderhoud-840.webp 840w" sizes="(min-width:1240px) 375px, (min-width:901px) 30vw, 94vw" alt="" width="480" height="320" loading="lazy" decoding="async">
       <h3 data-cms="trn-11">Werkprocessen automatiseren</h3>
       <p class="ac-outcome" data-cms="trn-12">Spoor terugkerend handwerk op, breng een werkproces in kaart en beslis samen welke stappen u automatiseert.</p>
-      <a class="ac-link" href="afspraak.html?onderwerp=training">Bespreek de opleiding over automatisering <span aria-hidden="true">→</span></a>
+      <a class="ac-link" href="afspraak.html">Bespreek uw doelstelling</a>
     </article>
     <article class="ac-program">
       <p class="ac-team">Zaakvoerders en directie</p>
       <img class="ac-program-photo" src="img/training-directie-480.webp" srcset="img/training-directie-480.webp 480w, img/training-directie-840.webp 840w" sizes="(min-width:1240px) 375px, (min-width:901px) 30vw, 94vw" alt="" width="480" height="320" loading="lazy" decoding="async">
       <h3 data-cms="trn-13">Bedrijfsontwikkeling: naar een adaptief bedrijf</h3>
       <p class="ac-outcome" data-cms="trn-14">Onderzoek hoe u beslissingen, processen en systemen op elkaar afstemt wanneer de markt verandert.</p>
-      <a class="ac-link" href="afspraak.html?onderwerp=training">Bespreek bedrijfsontwikkeling <span aria-hidden="true">→</span></a>
+      <a class="ac-link" href="afspraak.html">Bespreek uw doelstelling</a>
     </article>
   </div>
   <ul class="ac-pillars">
@@ -226,18 +228,18 @@
 
 <section id="contact" class="ac-cta" tabindex="-1" aria-labelledby="contact-h"><div class="wrap">
   <h2 id="contact-h" data-cms="trn-24">Welke training past bij uw team?</h2><p class="lede" data-cms="trn-25">Vertel ons met welke taken uw team vandaag het meeste tijd verliest. We stellen een training voor die daarbij past.</p>
-  <div class="ctas"><a href="afspraak.html?onderwerp=training" class="btn primary" id="contact-gesprek">Plan een gesprek <span aria-hidden="true">→</span></a></div>
+  <div class="ctas"><a href="afspraak.html" class="btn primary" id="contact-gesprek">Bespreek uw doelstelling</a></div>
 </div></section>
 <section class="wrap" hidden data-cms-video-section><video hidden controls preload="metadata" data-cms="cms-video-training" aria-label="Video" width="960"></video></section>
 </main>
 
 <footer class="foot">
   <div class="wrap foot-grid foot-3">
-    <div class="fcol"><h3>Oplossingen</h3><ul><li><a href="oplossingen.html">Alle oplossingen</a></li><li><a href="orion.html">Orion</a></li><li><a href="automatisering.html">Workflow-automatisering</a></li><li><a href="coherence.html">Bedrijfsontwikkeling</a></li><li><a href="training.html">Training</a></li></ul></div>
+    <div class="fcol"><h3>Strategy Execution Intelligence</h3><ul><li><a href="oplossingen.html">Diagnose</a></li><li><a href="sei-aanpak.html">Aanpak</a></li><li><a href="voor-wie.html">Voor wie</a></li><li><a href="insights.html">Inzichten</a></li><li><a href="journal.html">Maandelijks Magazine</a></li></ul></div>
     <div class="fcol"><h3>Vertrouwen</h3><ul><li><a href="privacy.html">Privacybeleid</a></li><li><a href="terms.html">Gebruiksvoorwaarden</a></li><li><a href="accessibility.html">Toegankelijkheid</a></li><li><button type="button" class="linkbtn open-consent">Cookie-instellingen</button></li></ul></div>
-    <div class="fcol"><h3>Contact</h3><ul><li><a href="afspraak.html">Plan een pilotgesprek</a></li><li><a href="about.html">Over Erlend Hollebosch</a></li><li><a href="https://www.linkedin.com/in/erlend-hollebosch-053361181/" target="_blank" rel="noopener" data-notr>LinkedIn</a></li></ul></div>
+    <div class="fcol"><h3>Contact</h3><ul><li><a href="afspraak.html">Bespreek uw doelstelling</a></li><li><a href="about.html">Over Erlend Hollebosch</a></li><li><a href="https://www.linkedin.com/in/erlend-hollebosch-053361181/" target="_blank" rel="noopener" data-notr>LinkedIn</a></li></ul></div>
   </div>
-  <div class="foot-base"><div class="wrap"><a class="footer-brand" href="index.html" aria-label="Grow Faster – home"><img src="img/grow-faster-logo-dark.svg" alt="Grow Faster" width="1920" height="320" loading="lazy"></a><p class="fb-l"><b data-notr>Grow Faster</b> · <span class="fb-tag">Sneller werken met AI en automatisering</span></p><p class="fb-l" data-notr>© 2026 · Erlend Hollebosch</p></div></div>
+  <div class="foot-base"><div class="wrap"><a class="footer-brand" href="index.html" aria-label="Grow Faster – home"><img src="img/grow-faster-logo-dark.svg" alt="Grow Faster" width="1920" height="320" loading="lazy"></a><p class="fb-l"><b data-notr>Grow Faster</b> · <span class="fb-tag">Strategy Execution Intelligence</span></p><p class="fb-l" data-notr>© 2026 · Erlend Hollebosch</p></div></div>
 </footer>
 
 <div class="cmodal" id="consent" role="dialog" aria-modal="true" aria-labelledby="c-title" hidden>
@@ -245,7 +247,7 @@
     <div class="c-head">
       <div class="c-top"><span class="c-logo" data-notr><img class="logo" src="img/grow-faster-logo-light.svg" alt="Grow Faster" loading="lazy" decoding="async" fetchpriority="low" width="1920" height="320"><span class="sr">grow-faster.be</span></span><div class="lang lang-modal" data-notr>
       <button type="button" class="lang-btn" id="lang-btn-modal" aria-haspopup="true" aria-expanded="false" aria-label="Language"><span class="lang-cur">Nederlands (BE)</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>
-      <ul class="lang-menu" role="menu" hidden><li><button type="button" role="menuitemradio" aria-checked="false" data-lang="nl" lang="nl" aria-label="Nederlands (BE)" title="Nederlands (BE)"><span class="ln">Nederlands (BE)</span></button></li><li><button type="button" role="menuitemradio" aria-checked="false" data-lang="fr" lang="fr" aria-label="Français (BE)" title="Français (BE)"><span class="ln">Français (BE)</span></button></li><li></li></ul>
+      <ul class="lang-menu" role="menu" hidden><li><button type="button" role="menuitemradio" aria-checked="false" data-lang="nl" lang="nl" aria-label="Nederlands (BE)" title="Nederlands (BE)"><span class="ln">Nederlands (BE)</span></button></li><li><button type="button" role="menuitemradio" aria-checked="false" data-lang="fr" lang="fr" aria-label="Français (BE)" title="Français (BE)"><span class="ln">Français (BE)</span></button></li><li><button type="button" role="menuitemradio" aria-checked="false" data-lang="en" lang="en" aria-label="English" title="English"><span class="ln">English</span></button></li></ul>
     </div></div>
       <h2 id="c-title">Cookies on this website</h2>
       <p data-ih="cintro">This website uses as few cookies and similar techniques as possible. <b>Necessary</b> storage remembers your cookie choice and language, and cannot be refused. Only with your consent are typefaces loaded from <b>Google Fonts</b>, which then receives your IP address. Also only with your consent, we count visits anonymously with <b>GoatCounter</b>, without cookies. If you refuse, the website works fully and uses the fonts on your device. You can change or withdraw your choice at any time via Cookie settings at the bottom of every page. Responsible: Erlend Hollebosch.</p>

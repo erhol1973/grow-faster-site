@@ -36,6 +36,13 @@ jobs:
       - run: npm run build
       - id: hash
         run: echo "dist_hash=$(node scripts/dist-hash.cjs)" >> "$GITHUB_OUTPUT"
+      - name: Save SEI sponsor preview
+        if: github.event_name == 'pull_request' && github.head_ref == 'concept/sei-repositionering-20261128'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sei-sponsor-preview
+          path: dist/
+          if-no-files-found: error
       - run: npm test
       - run: npm run security
       - name: Dependency vulnerabilities

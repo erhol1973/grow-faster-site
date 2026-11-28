@@ -3,7 +3,8 @@
 // at least 24 hours ahead, Belgian public holidays closed, blocked periods and existing appointments excluded.
 // The rules file is the same one the Edge Function deploys; fixtures below are hand-calculated.
 const {test}=require('node:test'),assert=require('node:assert/strict'),path=require('node:path');
-const load=()=>import(path.resolve(__dirname,'..','supabase','functions','booking','rules.js'));
+const {pathToFileURL}=require('node:url');
+const load=()=>import(pathToFileURL(path.resolve(__dirname,'..','supabase','functions','booking','rules.js')).href);
 
 test('Brussels wall-clock time converts correctly in winter and summer time',async()=>{
   const r=await load();

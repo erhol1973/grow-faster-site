@@ -27,9 +27,21 @@
       done: 'Votre entretien est prévu le {d} à {t}. Sujet : {o}.',
       free1: '1 heure libre', freeN: '{n} heures libres', back: 'Jours précédents', next: 'Jours suivants', noAm: 'Pas de créneau libre le matin.', noPm: 'Pas de créneau libre l’après-midi.',
     },
+    en: {
+      loading: 'Loading available times.', none: 'No times are available in the next few weeks. Email us at info@grow-faster.be.',
+      failed: 'We couldn’t load the calendar. Try again later or email us at info@grow-faster.be.',
+      pickDay: 'Choose a day, then a time.', at: 'at', pickFirst: 'Choose a day and time first.',
+      fields: 'Complete the highlighted fields.', taken: 'That time has just been booked. Choose another time.',
+      rate: 'Too many requests. Try again in an hour or email us.',
+      error: 'We couldn’t book the appointment. Try again or email us at info@grow-faster.be.', sending: 'Booking…',
+      done: 'Your conversation is on {d} at {t}. Topic: {o}.',
+      free1: '1 time available', freeN: '{n} times available', back: 'Previous days', next: 'Next days',
+      noAm: 'No times available in the morning.', noPm: 'No times available in the afternoon.',
+    },
   };
+  var locales = { nl: 'nl-BE', fr: 'fr-BE', en: 'en-GB' };
   var $ = function (id) { return document.getElementById(id); };
-  var lang = function () { return document.documentElement.lang === 'fr' ? 'fr' : 'nl'; };
+  var lang = function () { var code = document.documentElement.lang; return Object.hasOwn(T, code) ? code : 'nl'; };
   var t = function (k) { return T[lang()][k]; };
   var slots = [], day = null, chosen = null, opened = Date.now(), state = 'loading';
 
@@ -42,7 +54,7 @@
   function showTopic() { if (echo) echo.textContent = topicLabel(); showMoment(); }
 
   function dayLabel(date, style) {
-    return new Intl.DateTimeFormat(lang() === 'fr' ? 'fr-BE' : 'nl-BE', Object.assign({ timeZone: 'UTC' }, style)).format(new Date(date + 'T12:00:00Z'));
+    return new Intl.DateTimeFormat(locales[lang()], Object.assign({ timeZone: 'UTC' }, style)).format(new Date(date + 'T12:00:00Z'));
   }
   function longDay(date) { return dayLabel(date, { weekday: 'long', day: 'numeric', month: 'long' }); }
 

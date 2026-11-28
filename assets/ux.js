@@ -1,7 +1,7 @@
 /* Accessible names and metadata follow the existing three-language selector. */
 (function () {
   'use strict';
-  const languages = {nl: 'nl_BE', fr: 'fr_BE'};
+  const languages = {nl: 'nl_BE', fr: 'fr_BE', en: 'en_GB'};
   const names = {
   "Sections": [
     "Hoofdnavigatie",
@@ -68,7 +68,7 @@
     "Couverture de The Coherent Enterprise d’Erlend Hollebosch"
   ]
 };
-  const localeIndex = {nl: 0, fr: 1};
+  const localeIndex = {nl: 0, fr: 1, en: 2};
   const descriptions = {
   "books.html": ["Lees de executive preview van Turning AI Potential into Enterprise Value en bestel het volledige boek als hardcover, softcover of e-book. Ontdek ook The Coherent Enterprise en de werksessie.", "Lisez l’aperçu de Turning AI Potential into Enterprise Value et commandez le livre complet en version reliée, brochée ou numérique. Découvrez aussi The Coherent Enterprise et l’atelier."],
   "transformation.html": [
@@ -135,7 +135,7 @@
   const originalOgDescription = document.querySelector('meta[property="og:description"]')?.content || originalDescription;
   const pageName = location.pathname.split('/').pop() || 'index.html';
   function translated(value, language) {
-    const variants = names[value] || (window.I18N || {})[value];
+    const variants = window.GF_SEI_I18N?.[value] || names[value] || (window.I18N || {})[value];
     return variants?.[localeIndex[language]] || value;
   }
   function sync() {
@@ -151,7 +151,7 @@
     const ogTitle = document.querySelector('meta[property="og:title"]');
     if (ogTitle) ogTitle.content = ogTitle.dataset[language] || document.title;
     const description = document.querySelector('meta[name="description"]');
-    const localizedDescription = description?.dataset[language] || descriptions[pageName]?.[localeIndex[language]];
+    const localizedDescription = description?.dataset[language] || window.GF_SEI_I18N?.[originalDescription]?.[localeIndex[language]] || descriptions[pageName]?.[localeIndex[language]];
     if (description) description.content = localizedDescription || translated(originalDescription, language);
     const ogDescription = document.querySelector('meta[property="og:description"]');
     if (ogDescription) ogDescription.content = localizedDescription || translated(originalOgDescription, language);

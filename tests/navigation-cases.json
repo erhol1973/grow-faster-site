@@ -2,11 +2,9 @@
   "home": "index.html",
   "primary": [
     "index.html",
-    "orion.html",
-    "automatisering.html",
-    "coherence.html",
-    "training.html",
-    "journal.html",
+    "oplossingen.html",
+    "sei-aanpak.html",
+    "voor-wie.html",
     "insights.html"
   ],
   "action": "afspraak.html",
@@ -20,6 +18,11 @@
     ]
   },
   "retained": [
+    "orion.html",
+    "automatisering.html",
+    "coherence.html",
+    "training.html",
+    "journal.html",
     "executive-radar/",
     "transformation.html",
     "approach.html",
@@ -32,6 +35,8 @@
   ],
   "pages": [
     "index.html",
+    "sei-aanpak.html",
+    "voor-wie.html",
     "oplossingen.html",
     "orion.html",
     "automatisering.html",

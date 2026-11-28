@@ -137,10 +137,13 @@ html:not([lang="fr"]) .or-language {display:none}
 <script defer src="assets/models.js?v=20261029-quality"></script>
 <script defer src="assets/consent.js?v=20261029-quality"></script>
 <script defer src="assets/orion-locale.js?v=20261127-eindcontrole"></script>
-<script defer src="assets/site.js?v=20261127-orion-locale"></script><script defer src="assets/cms-config.js"></script><script defer src="assets/cms-client.js"></script><script defer src="assets/cms-public.js"></script>
+<script defer src="assets/i18n-sei.js?v=20261128"></script>
+<script defer src="assets/site.js?v=20261128-sei"></script><script defer src="assets/cms-config.js"></script><script defer src="assets/cms-client.js"></script><script defer src="assets/cms-public.js"></script>
 
 
 <style data-cms-media>[data-cms-video-section] video{display:block;width:100%;max-width:960px;height:auto;margin:0 auto 2rem}[data-cms-video-section][hidden]{display:none}</style>
+<link rel="stylesheet" href="assets/sei.css?v=20261128">
+<meta name="robots" content="noindex, follow">
 </head>
 <body data-cms-page="orion" class="editorial-home orion-apple">
 <a class="skip-link" href="#top">Naar de inhoud</a>
@@ -149,17 +152,15 @@ html:not([lang="fr"]) .or-language {display:none}
     <a tabindex="0" class="brand" href="index.html" aria-label="Grow Faster – startpagina"><picture><img class="logo gf-wordmark gf-wordmark-light" src="img/grow-faster-logo-light.svg" alt="Grow Faster" loading="lazy" decoding="async" fetchpriority="low" width="1920" height="320"><img class="logo gf-wordmark gf-wordmark-dark" src="img/grow-faster-logo-dark.svg" alt="" aria-hidden="true" loading="lazy" decoding="async" fetchpriority="low" width="1920" height="320"></picture></a>
     <ul id="navlist">
       <li><a tabindex="0" class="l" href="index.html">Home</a></li>
-      <li><a tabindex="0" class="l cur on" href="orion.html" aria-current="page">Orion</a></li>
-      <li><a tabindex="0" class="l" href="automatisering.html">Workflow-automatisering</a></li>
-      <li><a tabindex="0" class="l" href="coherence.html">Bedrijfsontwikkeling</a></li>
-      <li><a tabindex="0" class="l" href="training.html">Training</a></li>
-      <li><a tabindex="0" class="l" href="journal.html">Maandelijks Magazine</a></li>
-      <li><a tabindex="0" class="l" href="insights.html">Insights</a></li>
-      <li class="nav-action"><a tabindex="0" class="l nav-work" href="afspraak.html">Plan een pilotgesprek <span aria-hidden="true">→</span></a></li>
+      <li><a tabindex="0" class="l" href="oplossingen.html">Diagnose</a></li>
+      <li><a tabindex="0" class="l" href="sei-aanpak.html">Aanpak</a></li>
+      <li><a tabindex="0" class="l" href="voor-wie.html">Voor wie</a></li>
+      <li><a tabindex="0" class="l" href="insights.html">Inzichten</a></li>
+      <li class="nav-action"><a tabindex="0" class="l nav-work" href="afspraak.html">Bespreek uw doelstelling <span aria-hidden="true">→</span></a></li>
     </ul>
     <div class="lang lang-top" data-notr>
       <button type="button" class="lang-btn" id="lang-btn-top" aria-haspopup="true" aria-expanded="false" aria-label="Language"><span class="lang-cur">Nederlands (BE)</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>
-      <ul class="lang-menu" role="menu" hidden><li><button type="button" role="menuitemradio" aria-checked="false" data-lang="nl" lang="nl" aria-label="Nederlands (BE)" title="Nederlands (BE)"><span class="ln">Nederlands (BE)</span></button></li><li><button type="button" role="menuitemradio" aria-checked="false" data-lang="fr" lang="fr" aria-label="Français (BE)" title="Français (BE)"><span class="ln">Français (BE)</span></button></li><li></li></ul>
+      <ul class="lang-menu" role="menu" hidden><li><button type="button" role="menuitemradio" aria-checked="false" data-lang="nl" lang="nl" aria-label="Nederlands (BE)" title="Nederlands (BE)"><span class="ln">Nederlands (BE)</span></button></li><li><button type="button" role="menuitemradio" aria-checked="false" data-lang="fr" lang="fr" aria-label="Français (BE)" title="Français (BE)"><span class="ln">Français (BE)</span></button></li><li><button type="button" role="menuitemradio" aria-checked="false" data-lang="en" lang="en" aria-label="English" title="English"><span class="ln">English</span></button></li></ul>
     </div>
     <button type="button" class="burger" id="burger" aria-expanded="false" aria-controls="navlist" aria-label="Menu"><span></span><span></span><span></span></button>
   </div>
@@ -167,6 +168,7 @@ html:not([lang="fr"]) .or-language {display:none}
 </nav>
 
 <main id="top" tabindex="-1">
+<aside class="sei-page" aria-label="Grow Faster"><div class="wrap"><p>Dit is een archiefpagina. De huidige focus van Grow Faster is Strategy Execution Intelligence. <a href="oplossingen.html">Diagnose</a>.</p></div></aside>
 <header id="hero" class="or-opening">
 <div class="wrap or-split">
 <div class="hero-inner">
@@ -175,7 +177,7 @@ html:not([lang="fr"]) .or-language {display:none}
 <p class="or-promise">Geen bron, geen antwoord.</p>
 <p class="sub" data-cms="orion-food-intro">Een retailer vraagt hoe u allergenen beheert. Een afnemer wil uw certificaten en uw traceerprocedure. Orion zoekt in uw eigen documenten en toont bij elk voorstel de bron. Uw team controleert het antwoord en beslist wat het verstuurt.</p>
 <p class="or-language" lang="fr" data-notr>Aujourd’hui, Orion rédige ses réponses en néerlandais et l’accompagnement se fait en néerlandais.</p>
-<div class="ctas"><a href="afspraak.html?onderwerp=vragenlijsten" class="btn primary" id="hero-pilot">Plan een demo op uw eigen vragenlijst <span aria-hidden="true">→</span></a><a href="#voorbeeld" id="hero-how">Bekijk een voorbeeld <span aria-hidden="true">↓</span></a></div></div>
+<div class="ctas"><a href="afspraak.html" class="btn primary" id="hero-pilot">Bespreek uw doelstelling</a><a href="#voorbeeld" id="hero-how">Bekijk een voorbeeld <span aria-hidden="true">↓</span></a></div></div>
 <div>
 <figure><a class="or-screen" href="img/orion-demo-vragenlijsten.png"><img src="img/orion-demo-vragenlijsten-detail.webp" width="1280" height="540" alt="Orion-scherm met het overzicht van klantvragenlijsten van een fictieve bakkerij" fetchpriority="high" decoding="async"><span>Vergroot het vragenlijstoverzicht</span></a></figure>
 <p class="or-caption">Deze schermen tonen een fictieve bakkerij in de Orion-demo.</p></div></div></header>
@@ -306,7 +308,7 @@ html:not([lang="fr"]) .or-language {display:none}
 <dl class="or-pilot">
 <div><dt>Wat u meebrengt</dt><dd data-cms="orion-food-pilot-22">Een recente vragenlijst en de documenten waarin uw team de antwoorden zoekt.</dd></div>
 <div><dt>Wat uw team doet</dt><dd data-cms="orion-food-pilot-23">De voorstellen bekijken, de bronnen openen en corrigeren waar nodig.</dd></div>
-<div><dt>Wat we samen meten</dt><dd data-cms="orion-food-pilot-24">Hoeveel tijd het zoeken en nakijken kost, vandaag en met Orion, en hoeveel antwoorden uw team nog moet verbeteren.</dd></div></dl><a href="afspraak.html?onderwerp=vragenlijsten" class="btn primary" id="pilot-demo">Plan een demo op uw eigen vragenlijst <span aria-hidden="true">→</span></a></div></section>
+<div><dt>Wat we samen meten</dt><dd data-cms="orion-food-pilot-24">Hoeveel tijd het zoeken en nakijken kost, vandaag en met Orion, en hoeveel antwoorden uw team nog moet verbeteren.</dd></div></dl><a href="afspraak.html" class="btn primary" id="pilot-demo">Bespreek uw doelstelling</a></div></section>
 
 <section id="maker" aria-labelledby="maker-h">
 <div class="wrap or-maker"><img src="img/author-400.webp" srcset="img/author-400.webp 400w, img/author-720.webp 720w" sizes="(max-width:520px) 66vw, 280px" width="400" height="500" loading="lazy" alt="Erlend Hollebosch, maker van Orion">
@@ -336,17 +338,17 @@ html:not([lang="fr"]) .or-language {display:none}
 <section id="final" tabindex="-1" aria-labelledby="final-h" class="ap-cta">
 <div class="wrap">
 <h2 id="final-h" data-cms="orion-food-final-34">Stuur ons één vragenlijst</h2>
-<p class="lede" data-cms="orion-food-final-35">Kies een vragenlijst die u onlangs hebt ingevuld. We tonen u wat Orion ermee doet, met uw eigen documenten.</p><a href="afspraak.html?onderwerp=vragenlijsten" class="btn primary" id="final-pilot">Plan een demo op uw eigen vragenlijst <span aria-hidden="true">→</span></a></div></section>
+<p class="lede" data-cms="orion-food-final-35">Kies een vragenlijst die u onlangs hebt ingevuld. We tonen u wat Orion ermee doet, met uw eigen documenten.</p><a href="afspraak.html" class="btn primary" id="final-pilot">Bespreek uw doelstelling</a></div></section>
 <section class="wrap" hidden data-cms-video-section><video hidden controls preload="metadata" data-cms="cms-video-orion" aria-label="Video" width="960"></video></section>
 </main>
 
 <footer class="foot">
   <div class="wrap foot-grid foot-3">
-    <div class="fcol"><h3>Oplossingen</h3><ul><li><a href="oplossingen.html">Alle oplossingen</a></li><li><a href="orion.html">Orion</a></li><li><a href="automatisering.html">Workflow-automatisering</a></li><li><a href="coherence.html">Bedrijfsontwikkeling</a></li><li><a href="training.html">Training</a></li></ul></div>
+    <div class="fcol"><h3>Strategy Execution Intelligence</h3><ul><li><a href="oplossingen.html">Diagnose</a></li><li><a href="sei-aanpak.html">Aanpak</a></li><li><a href="voor-wie.html">Voor wie</a></li><li><a href="insights.html">Inzichten</a></li><li><a href="journal.html">Maandelijks Magazine</a></li></ul></div>
     <div class="fcol"><h3>Vertrouwen</h3><ul><li><a href="privacy.html">Privacybeleid</a></li><li><a href="terms.html">Gebruiksvoorwaarden</a></li><li><a href="accessibility.html">Toegankelijkheid</a></li><li><button type="button" class="linkbtn open-consent">Cookie-instellingen</button></li></ul></div>
-    <div class="fcol"><h3>Contact</h3><ul><li><a href="afspraak.html">Plan een pilotgesprek</a></li><li><a href="about.html">Over Erlend Hollebosch</a></li><li><a href="https://www.linkedin.com/in/erlend-hollebosch-053361181/" target="_blank" rel="noopener" data-notr>LinkedIn</a></li></ul></div>
+    <div class="fcol"><h3>Contact</h3><ul><li><a href="afspraak.html">Bespreek uw doelstelling</a></li><li><a href="about.html">Over Erlend Hollebosch</a></li><li><a href="https://www.linkedin.com/in/erlend-hollebosch-053361181/" target="_blank" rel="noopener" data-notr>LinkedIn</a></li></ul></div>
   </div>
-  <div class="foot-base"><div class="wrap"><a class="footer-brand" href="index.html" aria-label="Grow Faster – startpagina"><img src="img/grow-faster-logo-dark.svg" alt="Grow Faster" width="1920" height="320" loading="lazy"></a><p class="fb-l"><b data-notr>Grow Faster</b> · <span class="fb-tag">Sneller werken met AI en automatisering</span></p><p class="fb-l" data-notr>© 2026 · Erlend Hollebosch</p></div></div>
+  <div class="foot-base"><div class="wrap"><a class="footer-brand" href="index.html" aria-label="Grow Faster – startpagina"><img src="img/grow-faster-logo-dark.svg" alt="Grow Faster" width="1920" height="320" loading="lazy"></a><p class="fb-l"><b data-notr>Grow Faster</b> · <span class="fb-tag">Strategy Execution Intelligence</span></p><p class="fb-l" data-notr>© 2026 · Erlend Hollebosch</p></div></div>
 </footer>
 
 <div class="cmodal" id="consent" role="dialog" aria-modal="true" aria-labelledby="c-title" hidden>
@@ -354,7 +356,7 @@ html:not([lang="fr"]) .or-language {display:none}
     <div class="c-head">
       <div class="c-top"><span class="c-logo" data-notr><img class="logo" src="img/grow-faster-logo-light.svg" alt="Grow Faster" loading="lazy" decoding="async" fetchpriority="low" width="1920" height="320"><span class="sr">grow-faster.be</span></span><div class="lang lang-modal" data-notr>
       <button type="button" class="lang-btn" id="lang-btn-modal" aria-haspopup="true" aria-expanded="false" aria-label="Language"><span class="lang-cur">Nederlands (BE)</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>
-      <ul class="lang-menu" role="menu" hidden><li><button type="button" role="menuitemradio" aria-checked="false" data-lang="nl" lang="nl" aria-label="Nederlands (BE)" title="Nederlands (BE)"><span class="ln">Nederlands (BE)</span></button></li><li><button type="button" role="menuitemradio" aria-checked="false" data-lang="fr" lang="fr" aria-label="Français (BE)" title="Français (BE)"><span class="ln">Français (BE)</span></button></li><li></li></ul>
+      <ul class="lang-menu" role="menu" hidden><li><button type="button" role="menuitemradio" aria-checked="false" data-lang="nl" lang="nl" aria-label="Nederlands (BE)" title="Nederlands (BE)"><span class="ln">Nederlands (BE)</span></button></li><li><button type="button" role="menuitemradio" aria-checked="false" data-lang="fr" lang="fr" aria-label="Français (BE)" title="Français (BE)"><span class="ln">Français (BE)</span></button></li><li><button type="button" role="menuitemradio" aria-checked="false" data-lang="en" lang="en" aria-label="English" title="English"><span class="ln">English</span></button></li></ul>
     </div></div>
       <h2 id="c-title">Cookies on this website</h2>
       <p data-ih="cintro">This website uses as few cookies and similar techniques as possible. <b>Necessary</b> storage remembers your cookie choice and language, and cannot be refused. Only with your consent are typefaces loaded from <b>Google Fonts</b>, which then receives your IP address. Also only with your consent, we count visits anonymously with <b>GoatCounter</b>, without cookies. If you refuse, the website works fully and uses the fonts on your device. You can change or withdraw your choice at any time via Cookie settings at the bottom of every page. Responsible: Erlend Hollebosch.</p>

@@ -3,6 +3,8 @@
 // one hour, at least 24 hours ahead, Belgian public holidays closed, times in Europe/Brussels.
 export const TZ = 'Europe/Brussels';
 export const TOPICS = ['algemeen', 'vragenlijsten', 'workflow', 'organisatie', 'training'];
+const LOCALES = { nl: 'nl-BE', fr: 'fr-BE', en: 'en-GB' };
+const APPOINTMENT_LABELS = { nl: 'Gesprek Grow Faster', fr: 'Entretien Grow Faster', en: 'Grow Faster conversation' };
 export const START_HOURS = [9, 10, 11, 12, 13, 14, 15, 16];
 export const DURATION_MS = 3600000;
 export const NOTICE_MS = 24 * 3600000;
@@ -68,7 +70,7 @@ export function validate(input) {
   const s = v => (typeof v === 'string' ? v.trim() : '');
   const v = {
     topic: s(input.topic), start_at: s(input.start), full_name: s(input.name), email: s(input.email).toLowerCase(),
-    phone: s(input.phone), organisation: s(input.organisation), job_title: s(input.job_title), note: s(input.note), lang: input.lang === 'fr' ? 'fr' : 'nl',
+    phone: s(input.phone), organisation: s(input.organisation), job_title: s(input.job_title), note: s(input.note), lang: Object.hasOwn(LOCALES, input.lang) ? input.lang : 'nl',
   };
   const checks = {
     topic: TOPICS.includes(v.topic),
@@ -85,8 +87,9 @@ export function validate(input) {
 }
 
 export const LABELS = {
-  nl: { algemeen: 'Algemene vraag', vragenlijsten: 'Vragenlijsten automatisch invullen met AI', workflow: 'Workflow-automatisering', organisatie: 'Organisatieontwikkeling', training: 'Training' },
-  fr: { algemeen: 'Question générale', vragenlijsten: 'Remplir automatiquement des questionnaires avec l’IA', workflow: 'Automatisation des workflows', organisatie: 'Développement organisationnel', training: 'Formation' },
+  nl: { algemeen: 'Strategische doelstelling bespreken', vragenlijsten: 'Vragenlijsten automatisch invullen met AI', workflow: 'Workflow-automatisering', organisatie: 'Organisatieontwikkeling', training: 'Training' },
+  fr: { algemeen: 'Échanger sur un objectif stratégique', vragenlijsten: 'Remplir des questionnaires à l’aide de l’IA', workflow: 'Automatisation des processus', organisatie: 'Développement organisationnel', training: 'Formation' },
+  en: { algemeen: 'Discuss a strategic objective', vragenlijsten: 'AI-assisted questionnaire completion', workflow: 'Workflow automation', organisatie: 'Organisational development', training: 'Training' },
 };
 
 // Calendar invitation (RFC 5545) so the appointment lands in Outlook, Google, Apple or any other calendar.
@@ -95,7 +98,7 @@ export function invitation({ id, start_at, topic, lang, full_name, email }, orga
   const esc = t => String(t).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
   const fold = line => { const out = []; let rest = line; while (rest.length > 74) { out.push(rest.slice(0, 74)); rest = ' ' + rest.slice(74); } out.push(rest); return out.join('\r\n'); };
   const label = LABELS[lang][topic];
-  const summary = lang === 'fr' ? `Entretien Grow Faster : ${label}` : `Gesprek Grow Faster: ${label}`;
+  const summary = `${APPOINTMENT_LABELS[lang]}: ${label}`;
   const lines = [
     'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Grow Faster//Afspraken//NL', 'CALSCALE:GREGORIAN', 'METHOD:REQUEST',
     'BEGIN:VEVENT', `UID:${id}@grow-faster.be`, `DTSTAMP:${stamp(Date.now())}`, `DTSTART:${stamp(start_at)}`, `DTEND:${stamp(new Date(start_at).getTime() + DURATION_MS)}`,
@@ -109,7 +112,7 @@ export function invitation({ id, start_at, topic, lang, full_name, email }, orga
 
 export function when(start_at, lang) {
   const d = new Date(start_at);
-  const date = new Intl.DateTimeFormat(lang === 'fr' ? 'fr-BE' : 'nl-BE', { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(d);
+  const date = new Intl.DateTimeFormat(LOCALES[lang] || LOCALES.nl, { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(d);
   const p = parts(d), end = parts(new Date(d.getTime() + DURATION_MS)), hh = x => `${String(x.h).padStart(2, '0')}:${String(x.min).padStart(2, '0')}`;
   return { date, time: `${hh(p)} - ${hh(end)}` };
 }

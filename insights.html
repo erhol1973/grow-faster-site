@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preload" as="image" type="image/webp" href="img/hero-coherentie-samenwerking-1774.webp" imagesrcset="img/hero-coherentie-samenwerking-640.webp 640w, img/hero-coherentie-samenwerking-1280.webp 1280w, img/hero-coherentie-samenwerking-1774.webp 1774w" imagesizes="100vw" fetchpriority="high">
-<meta name="description" content="Korte artikels over AI, automatisering en samenhang, geschreven voor zaakvoerders van kmo’s.">
+<meta name="description" content="Inzichten over strategie-uitvoering, besluitvorming en samenwerking tussen afdelingen.">
 <link rel="canonical" href="https://grow-faster.be/insights.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Grow Faster">
-<meta property="og:title" content="Inzichten voor kmo’s over AI en automatisering | Grow Faster">
-<meta property="og:description" content="Korte artikels over AI, automatisering en samenhang, geschreven voor zaakvoerders van kmo’s.">
+<meta property="og:title" content="Inzichten over strategie-uitvoering | Grow Faster">
+<meta property="og:description" content="Inzichten over strategie-uitvoering, besluitvorming en samenwerking tussen afdelingen.">
 <meta property="og:url" content="https://grow-faster.be/insights.html">
 <meta property="og:image" content="https://grow-faster.be/img/og-image.jpg">
 <meta property="og:image:width" content="1200">
@@ -55,7 +55,8 @@
 <script defer src="assets/models.js?v=20261029-quality"></script>
 <script defer src="assets/consent.js?v=20261029-quality"></script>
 <script defer src="assets/i18n-sector-photos.js?v=20261126-aanbod"></script>
-<script defer src="assets/site.js?v=20261103-book-order"></script><script defer src="assets/cms-config.js"></script><script defer src="assets/cms-client.js"></script><script defer src="assets/cms-public.js"></script>
+<script defer src="assets/i18n-sei.js?v=20261128"></script>
+<script defer src="assets/site.js?v=20261128-sei"></script><script defer src="assets/cms-config.js"></script><script defer src="assets/cms-client.js"></script><script defer src="assets/cms-public.js?v=20261128-sei"></script>
 <style data-hero>.hero.hero-customer .hero-bg img{object-position:74% 35%}</style>
 <style data-artikels>
 .art-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:28px}
@@ -73,6 +74,7 @@
 </style>
 <style data-cms-media>[data-cms-video-section] video{display:block;width:100%;max-width:960px;height:auto;margin:0 auto 2rem}[data-cms-video-section][hidden]{display:none}</style>
 <link rel="stylesheet" href="assets/kleur.css?v=20261125-kleur">
+<link rel="stylesheet" href="assets/sei.css?v=20261128">
 </head>
 <body data-cms-page="insights" class="editorial-home">
 <a class="skip-link" href="#top">Naar de inhoud</a>
@@ -81,17 +83,15 @@
     <a tabindex="0" class="brand" href="index.html" aria-label="Grow Faster – home"><picture><img class="logo gf-wordmark gf-wordmark-light" src="img/grow-faster-logo-light.svg" alt="Grow Faster" loading="lazy" decoding="async" fetchpriority="low" width="1920" height="320"><img class="logo gf-wordmark gf-wordmark-dark" src="img/grow-faster-logo-dark.svg" alt="" aria-hidden="true" loading="lazy" decoding="async" fetchpriority="low" width="1920" height="320"></picture></a>
     <ul id="navlist">
       <li><a tabindex="0" class="l" href="index.html">Home</a></li>
-      <li><a tabindex="0" class="l" href="orion.html">Orion</a></li>
-      <li><a tabindex="0" class="l" href="automatisering.html">Workflow-automatisering</a></li>
-      <li><a tabindex="0" class="l" href="coherence.html">Bedrijfsontwikkeling</a></li>
-      <li><a tabindex="0" class="l" href="training.html">Training</a></li>
-      <li><a tabindex="0" class="l" href="journal.html">Maandelijks Magazine</a></li>
-      <li><a tabindex="0" class="l cur on" href="insights.html" aria-current="page">Insights</a></li>
-      <li class="nav-action"><a tabindex="0" class="l nav-work" href="afspraak.html">Plan een pilotgesprek <span aria-hidden="true">→</span></a></li>
+      <li><a tabindex="0" class="l" href="oplossingen.html">Diagnose</a></li>
+      <li><a tabindex="0" class="l" href="sei-aanpak.html">Aanpak</a></li>
+      <li><a tabindex="0" class="l" href="voor-wie.html">Voor wie</a></li>
+      <li><a tabindex="0" class="l cur on" href="insights.html" aria-current="page">Inzichten</a></li>
+      <li class="nav-action"><a tabindex="0" class="l nav-work" href="afspraak.html">Bespreek uw doelstelling <span aria-hidden="true">→</span></a></li>
     </ul>
     <div class="lang lang-top" data-notr>
       <button type="button" class="lang-btn" id="lang-btn-top" aria-haspopup="true" aria-expanded="false" aria-label="Language"><span class="lang-cur">Nederlands (BE)</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>
-      <ul class="lang-menu" role="menu" hidden><li><button type="button" role="menuitemradio" aria-checked="false" data-lang="nl" lang="nl" aria-label="Nederlands (BE)" title="Nederlands (BE)"><span class="ln">Nederlands (BE)</span></button></li><li><button type="button" role="menuitemradio" aria-checked="false" data-lang="fr" lang="fr" aria-label="Français (BE)" title="Français (BE)"><span class="ln">Français (BE)</span></button></li><li></li></ul>
+      <ul class="lang-menu" role="menu" hidden><li><button type="button" role="menuitemradio" aria-checked="false" data-lang="nl" lang="nl" aria-label="Nederlands (BE)" title="Nederlands (BE)"><span class="ln">Nederlands (BE)</span></button></li><li><button type="button" role="menuitemradio" aria-checked="false" data-lang="fr" lang="fr" aria-label="Français (BE)" title="Français (BE)"><span class="ln">Français (BE)</span></button></li><li><button type="button" role="menuitemradio" aria-checked="false" data-lang="en" lang="en" aria-label="English" title="English"><span class="ln">English</span></button></li></ul>
     </div>
     <button type="button" class="burger" id="burger" aria-expanded="false" aria-controls="navlist" aria-label="Menu"><span></span><span></span><span></span></button>
   </div>
@@ -100,7 +100,7 @@
 
 <main id="top" tabindex="-1">
 <header class="hero hero-minimal hero-customer" id="hero"><div class="hero-top"><div class="hero-bg" aria-hidden="true"><picture><source type="image/webp" srcset="img/hero-coherentie-samenwerking-640.webp 640w, img/hero-coherentie-samenwerking-1280.webp 1280w, img/hero-coherentie-samenwerking-1774.webp 1774w" sizes="100vw"><img src="img/hero-coherentie-samenwerking-1774.webp" alt="" width="1774" height="887" fetchpriority="high" decoding="async" data-cms="f5486cf989bc1-hero"></picture></div><div class="wrap hero-inner">
-  <h1 data-cms="ins-kmo-01">Inzichten voor kmo’s</h1>
+  <h1 data-cms="sei-insights-title">Inzichten over strategie-uitvoering</h1>
   <p class="sub" data-cms="ins-kmo-02">Korte artikels over AI, automatisering en samenhang, geschreven voor zaakvoerders.</p>
 </div></div></header>
 
@@ -145,18 +145,18 @@
 </div></section>
 
 <section id="contact" class="tinted" tabindex="-1" aria-labelledby="contact-h"><div class="wrap pilot-box"><div class="head"><h2 id="contact-h" data-cms="ins-kmo-63">Herkent u dit in uw bedrijf?</h2><p class="lede" data-cms="ins-kmo-64">Vertel ons waar het werk vandaag blijft liggen. In een eerste gesprek kijken we samen wat u terugwint.</p></div>
-  <div class="ctas"><a href="afspraak.html" class="btn primary" id="contact-pilot">Plan een pilotgesprek <span aria-hidden="true">→</span></a></div>
+  <div class="ctas"><a href="afspraak.html" class="btn primary" id="contact-pilot">Bespreek uw doelstelling <span aria-hidden="true">→</span></a></div>
 </div></section>
 <section class="wrap" hidden data-cms-video-section><video hidden controls preload="metadata" data-cms="cms-video-insights" aria-label="Video" width="960"></video></section>
 </main>
 
 <footer class="foot">
   <div class="wrap foot-grid foot-3">
-    <div class="fcol"><h3>Oplossingen</h3><ul><li><a href="oplossingen.html">Alle oplossingen</a></li><li><a href="orion.html">Orion</a></li><li><a href="automatisering.html">Workflow-automatisering</a></li><li><a href="coherence.html">Bedrijfsontwikkeling</a></li><li><a href="training.html">Training</a></li></ul></div>
+    <div class="fcol"><h3>Strategy Execution Intelligence</h3><ul><li><a href="oplossingen.html">Diagnose</a></li><li><a href="sei-aanpak.html">Aanpak</a></li><li><a href="voor-wie.html">Voor wie</a></li><li><a href="insights.html">Inzichten</a></li><li><a href="journal.html">Maandelijks Magazine</a></li></ul></div>
     <div class="fcol"><h3>Vertrouwen</h3><ul><li><a href="privacy.html">Privacybeleid</a></li><li><a href="terms.html">Gebruiksvoorwaarden</a></li><li><a href="accessibility.html">Toegankelijkheid</a></li><li><button type="button" class="linkbtn open-consent">Cookie-instellingen</button></li></ul></div>
-    <div class="fcol"><h3>Contact</h3><ul><li><a href="afspraak.html">Plan een pilotgesprek</a></li><li><a href="about.html">Over Erlend Hollebosch</a></li><li><a href="https://www.linkedin.com/in/erlend-hollebosch-053361181/" target="_blank" rel="noopener" data-notr>LinkedIn</a></li></ul></div>
+    <div class="fcol"><h3>Contact</h3><ul><li><a href="afspraak.html">Bespreek uw doelstelling</a></li><li><a href="about.html">Over Erlend Hollebosch</a></li><li><a href="https://www.linkedin.com/in/erlend-hollebosch-053361181/" target="_blank" rel="noopener" data-notr>LinkedIn</a></li></ul></div>
   </div>
-  <div class="foot-base"><div class="wrap"><a class="footer-brand" href="index.html" aria-label="Grow Faster – home"><img src="img/grow-faster-logo-dark.svg" alt="Grow Faster" width="1920" height="320" loading="lazy"></a><p class="fb-l"><b data-notr>Grow Faster</b> · <span class="fb-tag">Sneller werken met AI en automatisering</span></p><p class="fb-l" data-notr>© 2026 · Erlend Hollebosch</p></div></div>
+  <div class="foot-base"><div class="wrap"><a class="footer-brand" href="index.html" aria-label="Grow Faster – home"><img src="img/grow-faster-logo-dark.svg" alt="Grow Faster" width="1920" height="320" loading="lazy"></a><p class="fb-l"><b data-notr>Grow Faster</b> · <span class="fb-tag">Strategy Execution Intelligence</span></p><p class="fb-l" data-notr>© 2026 · Erlend Hollebosch</p></div></div>
 </footer>
 
 <div class="cmodal" id="consent" role="dialog" aria-modal="true" aria-labelledby="c-title" hidden>
@@ -164,7 +164,7 @@
     <div class="c-head">
       <div class="c-top"><span class="c-logo" data-notr><img class="logo" src="img/grow-faster-logo-light.svg" alt="Grow Faster" loading="lazy" decoding="async" fetchpriority="low" width="1920" height="320"><span class="sr">grow-faster.be</span></span><div class="lang lang-modal" data-notr>
       <button type="button" class="lang-btn" id="lang-btn-modal" aria-haspopup="true" aria-expanded="false" aria-label="Language"><span class="lang-cur">Nederlands (BE)</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>
-      <ul class="lang-menu" role="menu" hidden><li><button type="button" role="menuitemradio" aria-checked="false" data-lang="nl" lang="nl" aria-label="Nederlands (BE)" title="Nederlands (BE)"><span class="ln">Nederlands (BE)</span></button></li><li><button type="button" role="menuitemradio" aria-checked="false" data-lang="fr" lang="fr" aria-label="Français (BE)" title="Français (BE)"><span class="ln">Français (BE)</span></button></li><li></li></ul>
+      <ul class="lang-menu" role="menu" hidden><li><button type="button" role="menuitemradio" aria-checked="false" data-lang="nl" lang="nl" aria-label="Nederlands (BE)" title="Nederlands (BE)"><span class="ln">Nederlands (BE)</span></button></li><li><button type="button" role="menuitemradio" aria-checked="false" data-lang="fr" lang="fr" aria-label="Français (BE)" title="Français (BE)"><span class="ln">Français (BE)</span></button></li><li><button type="button" role="menuitemradio" aria-checked="false" data-lang="en" lang="en" aria-label="English" title="English"><span class="ln">English</span></button></li></ul>
     </div></div>
       <h2 id="c-title">Cookies on this website</h2>
       <p data-ih="cintro">This website uses as few cookies and similar techniques as possible. <b>Necessary</b> storage remembers your cookie choice and language, and cannot be refused. Only with your consent are typefaces loaded from <b>Google Fonts</b>, which then receives your IP address. Also only with your consent, we count visits anonymously with <b>GoatCounter</b>, without cookies. If you refuse, the website works fully and uses the fonts on your device. You can change or withdraw your choice at any time via Cookie settings at the bottom of every page. Responsible: Erlend Hollebosch.</p>

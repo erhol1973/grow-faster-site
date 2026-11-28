@@ -2,12 +2,14 @@
  'use strict';
  const $=id=>document.getElementById(id),client=window.GFCms.createClient(window.GF_CMS_CONFIG),catalog=window.GF_CMS_CATALOG;
  let records=[],selected=null,definition=null,dirty=false,busy=false,returnFocus=null,previewedRevision=null,previewedSection=null;
+ const languages=field=>field.en===undefined?['nl','fr']:['nl','fr','en'];
+ const languageNames={nl:'Nederlands',fr:'Français',en:'English'};
  const notify=text=>$('notice').textContent=text;
  const button=(text,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=text;b.addEventListener('click',()=>run(fn));return b;};
  function node(tag,text){const el=document.createElement(tag);if(text!==undefined)el.textContent=text;return el;}
  async function run(fn){if(busy)return;busy=true;document.querySelectorAll('button').forEach(b=>b.disabled=true);try{await fn();}catch(e){notify(e.message);}finally{busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false);}}
  function values(){const content={heading:selected.heading,body:selected.body,settings:{...selected.settings,fields:{...selected.settings?.fields}}};
-  for(const field of definition.fields){const saved=selected.settings?.fields?.[field.key];if(field.type==='text'){content.settings.fields[field.key]={type:'text',nl:$(field.key+'-nl').value,fr:$(field.key+'-fr').value};if(field.source)content[field.source]={nl:content.settings.fields[field.key].nl,fr:content.settings.fields[field.key].fr};}else if(saved?.path){content.settings.fields[field.key]={...saved,alt:{nl:$(field.key+'-nl').value,fr:$(field.key+'-fr').value}};}}
+  for(const field of definition.fields){const saved=selected.settings?.fields?.[field.key];if(field.type==='text'){content.settings.fields[field.key]={type:'text',...Object.fromEntries(languages(field).map(lang=>[lang,$(field.key+'-'+lang).value]))};if(field.source)content[field.source]={nl:content.settings.fields[field.key].nl,fr:content.settings.fields[field.key].fr};}else if(saved?.path){content.settings.fields[field.key]={...saved,alt:{nl:$(field.key+'-nl').value,fr:$(field.key+'-fr').value}};}}
   return content;
  }
  const homeGroups=[
@@ -38,7 +40,7 @@
   sectionOptions();
   $('page-name').textContent=definition.label;$('section-name').textContent='Teksten & media';$('state').textContent=dirty?'Niet opgeslagen':'Opgeslagen concept';$('fields').replaceChildren();
   for(const field of definition.fields){const saved=selected.settings?.fields?.[field.key]||(field.source?{...field,...Object.fromEntries(['nl','fr'].map(lang=>[lang,selected[field.source]?.[lang]?(field.source==='heading'?selected[field.source][lang].replace(/\. /,'.\n'):selected[field.source][lang]):field[lang]]))}:field),wrap=node('section');wrap.className='field';wrap.append(node('h3',field.label||'Afbeelding'));const langs=node('div');langs.className='languages';
-   for(const lang of ['nl','fr']){const label=node('label',(lang==='nl'?'Nederlands':'Français')+(field.type==='media'?' · beeldbeschrijving':''));const input=node(field.type==='text'?'textarea':'input');input.id=field.key+'-'+lang;input.value=field.type==='text'?(saved[lang]??(field.source&&selected[field.source]?.[lang]?selected[field.source][lang].replace(/\. /,'.\n'):field[lang])):(saved.alt?.[lang]||'');input.maxLength=12000;input.addEventListener('input',()=>{dirty=true;$('state').textContent='Niet opgeslagen';});label.append(input);langs.append(label);}
+   for(const lang of languages(field)){const label=node('label',languageNames[lang]+(field.type==='media'?' · beeldbeschrijving':''));const input=node(field.type==='text'?'textarea':'input');input.id=field.key+'-'+lang;input.value=field.type==='text'?(saved[lang]??(field.source&&selected[field.source]?.[lang]?selected[field.source][lang].replace(/\. /,'.\n'):field[lang])):(saved.alt?.[lang]||'');input.maxLength=12000;input.addEventListener('input',()=>{dirty=true;$('state').textContent='Niet opgeslagen';});label.append(input);langs.append(label);}
    wrap.append(langs);
    if(field.type==='media'){const label=node('label','Nieuwe foto of video · maximaal 25 MB');const input=node('input');input.type='file';input.accept=field.kind==='video'?'video/mp4':'image/jpeg,image/png,image/webp,image/avif';input.addEventListener('change',()=>run(async()=>{const file=input.files[0];if(!file)return;if((field.kind==='video')!==(file.type==='video/mp4'))throw Error('Kies het juiste bestandstype voor dit veld.');const path=await client.upload(file);selected.settings={...selected.settings,fields:{...selected.settings?.fields,[field.key]:{type:'media',path,alt:{nl:$(field.key+'-nl').value,fr:$(field.key+'-fr').value}}}};dirty=true;$('state').textContent='Niet opgeslagen';notify('Upload klaar. Sla het concept op om de verwijzing te bewaren.');}));label.append(input);wrap.append(label,node('p',saved.path?'Een nieuwe upload is gekoppeld.':'De bestaande website-afbeelding blijft behouden.'));}
    $('fields').append(wrap);
@@ -51,7 +53,7 @@
   let shown=0;
   for(const [index,field] of definition.fields.entries()){
    const section=$('fields').children[index];if(!section)continue;
-   const textMatch=!term||[field.label,field.nl,field.fr,field.src,field.type==='media'?'afbeelding foto video media':'tekst'].filter(Boolean).some(value=>String(value).toLocaleLowerCase('nl').includes(term));
+   const textMatch=!term||[field.label,field.nl,field.fr,field.en,field.src,field.type==='media'?'afbeelding foto video media':'tekst'].filter(Boolean).some(value=>String(value).toLocaleLowerCase('nl').includes(term));
    const groupMatch=activeGroup==='all'||fieldGroup(index,field)===activeGroup;
    const match=textMatch&&(term?true:groupMatch);
    section.hidden=!match;if(match)shown++;

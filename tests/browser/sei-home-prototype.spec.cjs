@@ -62,10 +62,13 @@ test('old homepage language parameters reach the canonical locale', async ({page
 });
 
 test('every published page offers five working primary destinations', async ({page}) => {
-  for (const route of ['/', '/framework/', '/diagnose/', '/over-grow-faster/', '/faq/', '/contact/', '/fr/', '/fr/framework/', '/en/', '/en/framework/', '/process-mining/', '/fr/process-mining/', '/en/process-mining/']) {
+  for (const route of ['/', '/framework/', '/diagnose/', '/over-grow-faster/', '/faq/', '/contact/', '/fr/', '/fr/framework/', '/en/', '/en/framework/', '/process-mining/', '/fr/process-mining/', '/en/process-mining/', '/executive-journal/', '/en/executive-journal/', '/fr/executive-journal/']) {
     await page.goto(new URL(route, baseURL).href);
     const links = page.locator('.sections a');
-    await expect(links).toHaveCount(5);
+    const french = route.startsWith('/fr/');
+    await expect(links).toHaveText([french ? 'Accueil' : 'Home', french ? 'Cadre SEI' : 'Framework',
+      french ? 'Diagnostic SEI' : route.startsWith('/en/') ? 'SEI diagnosis' : 'SEI-diagnose',
+      'Process mining','Executive Journal']);
     for (const href of await links.evaluateAll(nodes => nodes.map(node => node.href))) {
       const target = new URL(href);
       const response = await page.request.get(new URL(target.pathname, baseURL).href);

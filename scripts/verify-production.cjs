@@ -39,9 +39,9 @@ async function verifyRadarPublicSurface(page,origin='https://grow-faster.be'){
 async function verifySeiHomepage(page) {
   const site = 'https://grow-faster.be';
   const locales = [
-    { path: '/', lang: 'nl-BE', heading: 'Welke beslissingen brengen uw strategische doelen binnen bereik?', sources: 'Bronnen' },
-    { path: '/fr/', lang: 'fr-BE', heading: 'Quelles décisions vous rapprochent de vos objectifs stratégiques', sources: 'Sources' },
-    { path: '/en/', lang: 'en-GB', heading: 'Which decisions will move your strategic goals within reach?', sources: 'Evidence' },
+    { path: '/', lang: 'nl-BE', heading: 'Maak zichtbaar wat uw strategie blokkeert. Pak de oorzaak aan.', sources: 'Bronnen' },
+    { path: '/fr/', lang: 'fr-BE', heading: 'Identifiez ce qui freine votre stratégie. Agissez sur la cause.', sources: 'Sources' },
+    { path: '/en/', lang: 'en-GB', heading: 'Identify what holds your strategy back. Address the cause.', sources: 'Evidence' },
   ];
   const response = await page.goto(site + '/');
   if (response?.status() !== 200) throw Error('SEI homepage unavailable');

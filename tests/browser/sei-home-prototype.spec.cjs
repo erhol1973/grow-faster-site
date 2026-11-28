@@ -22,7 +22,11 @@ test('SEI homepage reveals evidence by keyboard in all three languages', async (
   ];
   await page.goto(new URL(locales[0][2], baseURL).href);
   for (const [language, docLang, url, label, evidence] of locales) {
-    if (language !== 'NL Nederlands') await page.getByRole('link', {name: language, exact: true}).click();
+    if (language !== 'NL Nederlands') {
+      const toggle = page.locator('.menu-toggle');
+      if (await toggle.isVisible()) await toggle.click();
+      await page.getByRole('link', {name: language, exact: true}).click();
+    }
     await expect(page).toHaveURL(new URL(url, baseURL).href);
     await expect(page.locator('html')).toHaveAttribute('lang', docLang);
     await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://grow-faster.be' + url);
@@ -68,4 +72,17 @@ test('each locale exposes all six working section links', async ({page}) => {
       await expect(page.locator(await link.getAttribute('href'))).toHaveCount(1);
     }
   }
+});
+
+test('compact menu returns keyboard focus on Escape and moves to the selected section', async ({page}) => {
+  await page.setViewportSize({width:390,height:844});
+  await page.goto(baseURL);
+  const toggle = page.locator('.menu-toggle');
+  await toggle.click();
+  await page.keyboard.press('Escape');
+  await expect(toggle).toBeFocused();
+  await expect(page.locator('#site-menu')).toBeHidden();
+  await toggle.click();
+  await page.locator('.sections a[href="#approach"]').click();
+  await expect(page.locator('#approach')).toBeFocused();
 });

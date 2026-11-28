@@ -143,3 +143,36 @@ html:lang(en) {--sei-hero:url('/img/sei-en-boardroom.webp')}
 .model-case {display:inline-flex;align-items:center;gap:.6rem;min-height:44px;margin-top:1rem;font-weight:700;text-underline-offset:.25em}
 #case h2,#questions h2,.model-head h2 {font-weight:620;letter-spacing:-.045em}
 @media(max-width:48rem){.model-head,.outcomes,.model-flow{grid-template-columns:1fr}.model-head{gap:1rem}.model-flow li{padding:0 0 1.4rem 3rem}.stage{position:absolute;left:0;top:0}.model-flow li:not(:last-child)::before{left:1rem;top:2.25rem;bottom:.25rem;width:1px;height:auto}.model-flow{margin-bottom:0}}
+
+/* Shared navigation: inline on wide screens, one disclosure on small screens. */
+.top [hidden] {display:none!important}
+#site-menu {display:flex;gap:clamp(.8rem,1.8vw,2rem);align-items:center}
+.top .locales {order:2;gap:0}
+.locales a {border-radius:.5rem}
+.menu-toggle {display:inline-flex;align-items:center;gap:.6rem;min-height:44px;padding:.4rem 1rem;border:1px solid var(--line);border-radius:2rem;background:white;color:var(--ink);font:inherit;font-weight:650;cursor:pointer}
+.menu-symbol {display:inline-block;width:1rem;height:.52rem;border-block:2px solid currentColor}
+.menu-toggle[aria-expanded="true"] .menu-symbol {height:0;border-bottom:0}
+.sections a:last-child {border-radius:2rem;background:var(--ink);color:white;padding-inline:1rem}
+.hero .action,.audience .action {letter-spacing:-.015em}
+.contact-address {margin:1rem 0 0;font-size:.98rem}
+.contact-address span {color:var(--ink);font-weight:650;user-select:all}
+.darkband summary {padding-right:2.5rem;position:relative;list-style:none}
+.darkband summary::-webkit-details-marker {display:none}
+.darkband summary::after {content:"+";position:absolute;right:.5rem;top:50%;transform:translateY(-50%);font-size:1.5rem;color:#b9dfff}
+.darkband details[open] summary::after {content:"−"}
+.hero :focus-visible,.darkband :focus-visible {outline-color:white}
+@media(max-width:75rem){
+  .top .shell {padding-block:.45rem}
+  #site-menu {width:100%;flex-flow:column;align-items:stretch;gap:.6rem;padding-bottom:.65rem}
+  #site-menu .sections {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));order:0;gap:.25rem .75rem}
+  #site-menu .sections a {padding:.4rem .6rem}
+  #site-menu .sections a:last-child {padding-inline:.85rem}
+  #site-menu .locales {border-top:1px solid var(--line);padding-top:.35rem}
+}
+@media(max-width:48rem){
+  .hero-grid {padding-block:clamp(2.8rem,9vw,4rem)}
+  .hero h1 {font-size:clamp(2.2rem,8.9vw,3.9rem);line-height:1.06}
+  .hero .product {margin-bottom:.85rem}
+  .hero .lead {margin-bottom:1.25rem}
+}
+@media(prefers-reduced-transparency:reduce){.top{background:white;backdrop-filter:none}}

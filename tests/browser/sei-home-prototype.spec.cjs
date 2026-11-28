@@ -66,7 +66,7 @@ test('old homepage language parameters reach the canonical locale', async ({page
 test('each locale exposes all six working section links', async ({page}) => {
   for (const route of ['/', '/fr/', '/en/']) {
     await page.goto(new URL(route, baseURL).href);
-    const links = page.locator('.sections a');
+    const links = page.locator('.sections a[href^="#"]');
     await expect(links).toHaveCount(6);
     for (const link of await links.all()) {
       await expect(page.locator(await link.getAttribute('href'))).toHaveCount(1);

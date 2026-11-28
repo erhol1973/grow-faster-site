@@ -10,7 +10,7 @@ test('the publication artifact only carries SEI routes and assets', () => {
   assertSeiPublicSurface(artifact);
   const sitemap = fs.readFileSync(path.join(artifact, 'sitemap.xml'), 'utf8');
   assert.deepEqual([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]),
-    ['https://grow-faster.be/', 'https://grow-faster.be/fr/', 'https://grow-faster.be/en/']);
+    ['https://grow-faster.be/', 'https://grow-faster.be/fr/', 'https://grow-faster.be/en/', 'https://grow-faster.be/framework/', 'https://grow-faster.be/fr/framework/', 'https://grow-faster.be/en/framework/']);
   for (const file of ['index.html', 'fr/index.html', 'en/index.html']) {
     const page = fs.readFileSync(path.join(artifact, file), 'utf8');
     assert.doesNotMatch(page, /href="\/(?:about|privacy|orion|coherence|insights|afspraak|journal|training|automatisering)\.html/);

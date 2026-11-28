@@ -61,11 +61,11 @@ test('old homepage language parameters reach the canonical locale', async ({page
   }
 });
 
-test('every published page offers four working primary destinations', async ({page}) => {
-  for (const route of ['/', '/framework/', '/diagnose/', '/over-grow-faster/', '/faq/', '/contact/', '/fr/', '/fr/framework/', '/en/', '/en/framework/']) {
+test('every published page offers five working primary destinations', async ({page}) => {
+  for (const route of ['/', '/framework/', '/diagnose/', '/over-grow-faster/', '/faq/', '/contact/', '/fr/', '/fr/framework/', '/en/', '/en/framework/', '/process-mining/', '/fr/process-mining/', '/en/process-mining/']) {
     await page.goto(new URL(route, baseURL).href);
     const links = page.locator('.sections a');
-    await expect(links).toHaveCount(4);
+    await expect(links).toHaveCount(5);
     for (const href of await links.evaluateAll(nodes => nodes.map(node => node.href))) {
       const target = new URL(href);
       const response = await page.request.get(target.pathname);
@@ -119,7 +119,7 @@ test('the compact language selector sits to the left of the closed mobile menu',
   }
 });
 
-test('mobile menu shows four full-width rows and a close icon', async ({page}) => {
+test('mobile menu shows five full-width rows and a close icon', async ({page}) => {
   for (const width of [320,390]) {
     await page.setViewportSize({width,height:844});
     await page.goto(baseURL);
@@ -128,7 +128,7 @@ test('mobile menu shows four full-width rows and a close icon', async ({page}) =
     await expect(toggle.locator('span')).toBeVisible();
     const rows = await page.locator('.sections a').evaluateAll(links =>
       links.map(link => link.getBoundingClientRect().toJSON()));
-    expect(rows).toHaveLength(4);
+    expect(rows).toHaveLength(5);
     rows.forEach((row,i) => {
       expect(row.x).toBe(rows[0].x);
       expect(row.width).toBe(rows[0].width);
@@ -151,4 +151,22 @@ test('language links reach the translated framework without JavaScript', async (
   } finally {
     await context.close();
   }
+});
+
+test('process mining keeps its context across languages and displays distinct photographs', async ({page}) => {
+  await page.goto(new URL('/process-mining/',baseURL).href);
+  const sources = new Set();
+  for (const route of ['/process-mining/','/fr/process-mining/','/en/process-mining/']) {
+    if (new URL(page.url()).pathname !== route) await page.getByRole('combobox').selectOption(route);
+    await expect(page).toHaveURL(new URL(route,baseURL).href);
+    await expect(page.locator('.sections [aria-current="page"]')).toHaveText('Process mining');
+    const photos = page.locator('main img');
+    await expect(photos).toHaveCount(3);
+    for (const photo of await photos.all()) {
+      await photo.scrollIntoViewIfNeeded();
+      await expect.poll(() => photo.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+      sources.add(await photo.getAttribute('src'));
+    }
+  }
+  expect(sources.size).toBe(9);
 });

@@ -213,3 +213,19 @@ test('Home is the first destination and the hero photo covers the header', async
     }
   }
 });
+
+test('the navigation scrolls out of view with the page', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'reduce'});
+  for (const width of [390,1440]) {
+    await page.setViewportSize({width,height:800});
+    for (const path of ['/','/framework/','/process-mining/']) {
+      await page.goto(new URL(path,baseURL).href);
+      const header = page.locator('.top');
+      await expect(header).toBeInViewport();
+      await page.evaluate(() => window.scrollTo(0,innerHeight));
+      await expect(header).not.toBeInViewport();
+      await page.evaluate(() => window.scrollTo(0,0));
+      await expect(header).toBeInViewport();
+    }
+  }
+});

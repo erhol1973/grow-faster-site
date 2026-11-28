@@ -5,7 +5,7 @@ const path=require('node:path');
 const dom=require('./support/mini-dom.cjs');
 const {i18nFor}=require('./support/i18n.cjs');
 
-const dist=path.resolve(__dirname,'../dist');
+const dist=path.resolve(__dirname,'../dist-reference');
 const pages=['home-archief.html','automatisering.html','insights.html'];
 
 test('customer pages with sector photography show three sector examples within the photo range',()=>{

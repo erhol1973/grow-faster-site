@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
-const root=path.resolve(__dirname,'..','dist');
+const root=path.resolve(__dirname,'..','dist-reference');
 const pages=fs.readdirSync(root).filter(p=>p.endsWith('.html'));
 test('all documents have unique IDs and executable scripts parse',()=>{
  for(const page of pages){const html=fs.readFileSync(path.join(root,page),'utf8');const ids=[...html.matchAll(/\bid\s*=\s*["']([^"']+)["']/g)].map(m=>m[1]);assert.equal(new Set(ids).size,ids.length,`${page}: duplicate ID`);

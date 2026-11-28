@@ -3,12 +3,15 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {readRegularFile}=require('./file-reader.cjs');
 const {assertPublicArtifact}=require('./baies-dev-public-policy.cjs');
+const {publicFiles,assertSeiPublicSurface}=require('./sei-public-surface.cjs');
 const root = path.resolve(__dirname, '..');
-const destination = path.join(root, 'dist');
-const out = path.join(root, '.dist-build-'+process.pid);
+const reference = process.argv.includes('--reference');
+const folder = reference ? 'dist-reference' : 'dist';
+const destination = path.join(root, folder);
+const out = path.join(root, '.'+folder+'-build-'+process.pid);
 const files = ['executive-radar/index.html', 'boek/the-coherent-enterprise/index.html', 'boek/index.html', 'boek/page-flip-LICENSE.txt', '.nojekyll', 'CNAME', '404.html', 'admin.html', 'admin-afspraken.html', 'about.html', 'books.html', 'accessibility.html', 'approach.html', 'coherence-sim.html', 'coherence.html', 'eca.html', 'favicon.ico', 'index.html', 'home-archief.html', 'fr/index.html', 'en/index.html', 'sei-preview/index.html', 'fr/sei-preview/index.html', 'en/sei-preview/index.html', 'assets/fonts/hanken-grotesk-latin.woff2', 'assets/fonts/hanken-grotesk-OFL.txt', 'oplossingen.html', 'orion.html', 'automatisering.html', 'training.html', 'afspraak.html', 'insights-ai-pilot.html', 'insights.html', 'journal.html', 'operating-model.html', 'privacy.html', 'process.html', 'robots.txt', 'sitemap.xml', 'terms.html', 'value.html', 'transformation.html', 'workshop.html', ...require('../tests/legacy-redirects.json').map(r=>r.file)];
 const extensions = { media: new Set(['.mp4', '.vtt']), boek: new Set(['.pdf']), assets: new Set(['.js', '.css']), img: new Set(['.jpg', '.jpeg', '.png', '.webp', '.avif', '.svg', '.ico']), books: new Set(['.pdf', '.jpg', '.jpeg', '.png', '.webp']) };
-if (destination !== path.join(root,'dist') || path.dirname(out)!==root || path.basename(out)!=='.dist-build-'+process.pid) throw new Error('Unsafe output directory');
+if (path.dirname(destination)!==root || path.dirname(out)!==root || path.basename(out)!=='.'+folder+'-build-'+process.pid) throw new Error('Unsafe output directory');
 // No partially written or policy-rejected dist can become a deployable artifact.
 try {
 fs.rmSync(destination, { recursive: true, force: true });
@@ -27,9 +30,7 @@ function copy(source, relative) {
     fs.writeFileSync(target,'window.I18N='+JSON.stringify(active(dictionary))+';\nwindow.I18N_HTML='+JSON.stringify(active(html))+';\n');
   }else fs.writeFileSync(target,data);count++;
 }
-for (const file of files) copy(path.join(root, file), file);
-// One maintained product document; preserve existing NL/FR and hash links on the old route.
-copy(path.join(root,'executive-radar/index.html'),'baies-dev/index.html');
+for (const file of reference ? files : publicFiles) copy(path.join(root, file), file);
 function walk(folder, relative, allowed) {
   for (const item of fs.readdirSync(folder, { withFileTypes: true })) {
     const source = path.join(folder, item.name), rel = path.join(relative, item.name);
@@ -38,11 +39,18 @@ function walk(folder, relative, allowed) {
     else if (allowed.has(path.extname(item.name).toLowerCase())) copy(source, rel);
   }
 }
-for (const [dir, allowed] of Object.entries(extensions)) walk(path.join(root, dir), dir, allowed);
-require('./orion-french.cjs').writeFrenchOrion(out);
+if (reference) {
+  // Historical regressions use an isolated fixture that never goes into the production package.
+  copy(path.join(root,'executive-radar/index.html'),'baies-dev/index.html');
+  for (const [dir, allowed] of Object.entries(extensions)) walk(path.join(root, dir), dir, allowed);
+  require('./orion-french.cjs').writeFrenchOrion(out);
+} else {
+  fs.writeFileSync(path.join(out,'404.html'),readRegularFile(path.join(root,'sei-not-found.html')));
+  assertSeiPublicSurface(out);
+}
 assertPublicArtifact(out);
 fs.renameSync(out,destination);
-console.log(`Built ${count} website files in dist/ (public-content policy passed)`);
+console.log(`Built ${count} website files in ${folder}/ (public-content policy passed)`);
 } catch(error) {
   fs.rmSync(out,{recursive:true,force:true});
   throw error;

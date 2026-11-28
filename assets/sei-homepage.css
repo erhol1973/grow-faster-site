@@ -31,8 +31,8 @@ a:hover { text-decoration-thickness: .15em; }
 .top { border-bottom: 1px solid var(--line); }
 .top .shell, .bottom .shell { display: flex; flex-wrap: wrap; gap: .5rem 1.75rem; justify-content: space-between; align-items: center; padding-block: .9rem; }
 .brand { display: grid; place-content: center; min-height: 44px; max-width: 10rem; }
-.locales, .footer-links { display: flex; flex-wrap: wrap; gap: 0 .5rem; align-items: center; }
-.locales a, .footer-links a { display: inline-flex; align-items: center; min-height: 44px; padding: .25rem .45rem; }
+.locales { display: flex; flex-wrap: wrap; gap: 0 .5rem; align-items: center; }
+.locales a { display: inline-flex; align-items: center; min-height: 44px; padding: .25rem .45rem; }
 .locales a { min-width: 44px; justify-content: center; font-weight: 700; }
 .locales [aria-current] { color: var(--ink); background: var(--paper); text-decoration: none; }
 .hero { background: var(--paper); border-bottom: 1px solid var(--line); }

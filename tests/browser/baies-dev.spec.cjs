@@ -324,5 +324,5 @@ for(const lang of ['nl','fr'])test('Executive Radar: '+lang+' legacy deep link a
   await expect(home).toHaveAttribute('href','../index.html?lang='+lang);
   await home.click();
   await expect(page).toHaveURL(lang==='fr'?/\/fr\/$/:/\/index\.html[?]lang=nl$/);
-  await expect(page.locator('html')).toHaveAttribute('lang',lang);
+  await expect(page.locator('html')).toHaveAttribute('lang',lang+'-BE');
 });

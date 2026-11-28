@@ -1,5 +1,5 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
-const root=path.resolve(__dirname,'../dist'),manifest=require('./coherent-preview.json');
+const root=path.resolve(__dirname,'../dist-reference'),manifest=require('./coherent-preview.json');
 test('The Coherent Enterprise serves its 12-page HTML flipbook, the flipbook PDFs and the supplied original PDF',()=>{
  const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
  const pdf=fs.readFileSync(path.join(root,manifest.file));assert.equal(pdf.length,manifest.bytes);assert.equal(hash(pdf),manifest.sha256);
@@ -13,5 +13,5 @@ test('The Coherent Enterprise serves its 12-page HTML flipbook, the flipbook PDF
  // manuscript link now opens the e-book order on Books.
  for(const name of ['books.html']){const text=fs.readFileSync(path.join(root,name),'utf8');assert.match(text,/href="boek\/the-coherent-enterprise\/index.html"/);assert.match(text,/12-page preview/);assert.doesNotMatch(text,/href="books\/the-coherent-enterprise-executive-preview.pdf"/)}
  assert.doesNotMatch(fs.readFileSync(path.join(root,'about.html'),'utf8'),/class="au-reads"|boek\/the-coherent-enterprise/);
- const {routes}=require('../scripts/load.cjs');for(const route of ['/'+manifest.file,'/boek/the-coherent-enterprise/index.html','/boek/the-coherent-enterprise/pdf/the-coherent-enterprise-executive-preview.pdf'])assert.ok(routes.some(r=>r.route===route));
+ for(const file of [manifest.file,'boek/the-coherent-enterprise/index.html','boek/the-coherent-enterprise/pdf/the-coherent-enterprise-executive-preview.pdf'])assert.equal(fs.existsSync(path.resolve('dist',file)),false,file);
 });

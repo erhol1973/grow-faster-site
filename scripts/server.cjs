@@ -3,8 +3,12 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..', 'dist');
+const referenceRoot = path.resolve(__dirname, '..', 'dist-reference');
 const types = { '.mp4':'video/mp4', '.vtt':'text/vtt; charset=utf-8', '.woff2':'font/woff2', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.avif': 'image/avif', '.ico': 'image/x-icon', '.pdf': 'application/pdf', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml' };
 function createServer(options={}) {
+  const artifact = options.reference || options.cmsTestMode ? referenceRoot : root;
+  const notFoundPath = path.join(artifact, '404.html');
+  const notFoundBody = fs.existsSync(notFoundPath) ? fs.readFileSync(notFoundPath) : 'Not found';
   return http.createServer((req, res) => {
     if (!['GET', 'HEAD'].includes(req.method)) { res.writeHead(405, { Allow: 'GET, HEAD' }); return res.end(); }
     let pathname;
@@ -14,9 +18,12 @@ function createServer(options={}) {
       return res.end(req.method==='HEAD'?'':"window.GF_CMS_CONFIG=Object.freeze({url:'https://dbooobckaqbkrmkpcuem.supabase.co',key:''});window.GF_SUPABASE_PROJECTS=Object.freeze({prod:Object.freeze({url:'https://dbooobckaqbkrmkpcuem.supabase.co',key:'local-test-only'}),test:Object.freeze({url:'https://gqsvoioccvklzfmdmexy.supabase.co',key:'local-test-only'})});");
     }
     if (pathname.includes('\0') || pathname.includes('\\')) { res.writeHead(400); return res.end(); }
-    const target = path.resolve(root, '.' + pathname + (pathname.endsWith('/') ? 'index.html' : ''));
-    if (!target.startsWith(root + path.sep)) { res.writeHead(403); return res.end(); }
-    const notFound=()=>{res.writeHead(404);res.end('Not found')};
+    const target = path.resolve(artifact, '.' + pathname + (pathname.endsWith('/') ? 'index.html' : ''));
+    if (!target.startsWith(artifact + path.sep)) { res.writeHead(403); return res.end(); }
+    const notFound=()=>{
+      res.writeHead(404,{'Content-Type':types['.html'],'Cache-Control':'no-store'});
+      res.end(req.method==='HEAD'?undefined:notFoundBody);
+    };
     const send=file=>{
       if(path.extname(file).toLowerCase()==='.mp4'){
         const size=fs.statSync(file).size,range=req.headers.range;
@@ -51,5 +58,5 @@ module.exports = { createServer, root };
 if (require.main === module) {
   const port = Number(process.env.PORT || 4173);
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Invalid PORT');
-  createServer({cmsTestMode:process.argv.includes('--cms-test')}).listen(port, '127.0.0.1', () => console.log(`Preview: http://127.0.0.1:${port}`));
+  createServer({reference:process.argv.includes('--reference'),cmsTestMode:process.argv.includes('--cms-test')}).listen(port, '127.0.0.1', () => console.log(`Preview: http://127.0.0.1:${port}`));
 }

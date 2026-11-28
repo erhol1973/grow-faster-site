@@ -1,7 +1,7 @@
 // Customer site sprint 1 (22 Nov 2026): Orion entry product, Automatisering stub, customer homepage, Oplossingen overview with the pyramid.
 // The Veiligheid page is deliberately excluded from this release (branch feature/veiligheid-pagina).
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const root=path.resolve(__dirname,'..','dist');const read=f=>fs.readFileSync(path.join(root,f),'utf8');
+const root=path.resolve(__dirname,'..','dist-reference');const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 // Translations are loaded per page exactly as the built HTML references them (tests/support/i18n.cjs): assets/i18n.js first,
 // then that page's own dictionary. New page dictionaries need no edit here.
 const {i18nFor,i18nAll}=require('./support/i18n.cjs');
@@ -61,7 +61,7 @@ test('customer pages carry title, description, canonical, og tags and NL/FR lang
     assert.match(html,/<script defer src="assets\/i18n\.js\?v=20261123-release2"><\/script>[\s\S]*<script defer src="assets\/site\.js/);
     assert.ok(JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'].some(x=>x['@type']==='WebSite'),file);
   }
-  for(const file of ['oplossingen.html','orion.html','automatisering.html'])assert.match(read('sitemap.xml'),new RegExp(`<loc>https://grow-faster\\.be/${file.replace('.','\\.')}</loc>`));
+  for(const file of ['oplossingen.html','orion.html','automatisering.html'])assert.doesNotMatch(read('sitemap.xml'),new RegExp(`<loc>https://grow-faster\\.be/${file.replace('.','\\.')}</loc>`));
 });
 // Release 2 (23 Nov 2026): each offer page has its own conversation mail so requests can be told apart; the menu keeps the pilot mail.
 const OWN={'automatisering.html':'afspraak.html?onderwerp=workflow'};

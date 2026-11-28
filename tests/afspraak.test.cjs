@@ -2,7 +2,7 @@
 // Appointment page. 23 Nov 2026, owner decisions: topic first, no address asked. Later the same day the Google booking page was
 // replaced by our own planner (Supabase function, mails from info@ with a calendar invitation), because Google mails came from Gmail.
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const root=path.resolve(__dirname,'..','dist');const read=f=>fs.readFileSync(path.join(root,f),'utf8');
+const root=path.resolve(__dirname,'..','dist-reference');const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 test('afspraak.html: five topics, own planner and form, no third-party booking page',()=>{
   const html=read('afspraak.html'),main=html.match(/<main[\s\S]*?<\/main>/)[0];
   assert.deepEqual([...main.matchAll(/<input type="radio" name="onderwerp" value="([^"]+)"/g)].map(m=>m[1]),['algemeen','vragenlijsten','workflow','organisatie','training']);

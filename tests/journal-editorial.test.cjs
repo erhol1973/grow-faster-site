@@ -4,7 +4,7 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const {i18nFor}=require('./support/i18n.cjs');
-const root=path.resolve(__dirname,'../dist');
+const root=path.resolve(__dirname,'../dist-reference');
 const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 const I18N=()=>{const ctx={window:{}};vm.runInNewContext(read('assets/i18n.js'),ctx);return ctx.window.I18N};
 // Release 2 (23 Nov 2026, owner decision): Insights is rewritten for kmo's. The six Executive Journal panels (three English

@@ -2,7 +2,7 @@
 // The workflow example, sector photographs and booking route are tested on the built website.
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const dom = require('./support/mini-dom.cjs');
-const root=path.resolve(__dirname,'..','dist');const read=f=>fs.readFileSync(path.join(root,f),'utf8');
+const root=path.resolve(__dirname,'..','dist-reference');const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 const html=()=>read('automatisering.html');const main=()=>html().match(/<main[\s\S]*?<\/main>/)[0];
 const section=id=>main().match(new RegExp(`<section id="${id}"[\\s\\S]*?</section>`))[0];
 

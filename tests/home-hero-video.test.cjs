@@ -1,7 +1,7 @@
 'use strict';
 // The homepage pairs a responsive photograph with a silent, pausable loop of the same scene.
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const root=path.resolve(__dirname,'..','dist');const read=f=>fs.readFileSync(path.join(root,f),'utf8');
+const root=path.resolve(__dirname,'..','dist-reference');const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 
 test('hero video variants (1280, 1920 and a premium 4K) and still images stay within their budgets',()=>{
   for(const [file,max] of [['media/hero-toepassingen-1280.mp4',800*1024],['media/hero-toepassingen-1920.mp4',1536*1024],['media/hero-toepassingen-4k.mp4',5*1024*1024],['img/hero-toepassingen-1774.webp',120*1024]]){

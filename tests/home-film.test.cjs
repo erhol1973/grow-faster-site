@@ -1,4 +1,4 @@
-const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');const root=path.join(__dirname,'..','dist');
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');const root=path.join(__dirname,'..','dist-reference');
 const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 // Sprint 1 (22 Nov 2026): the approved customer homepage no longer embeds the film. Release 1 places the same blue
 // "Enterprise Coherence essentie" film, NL and FR (from closed PR #84), on coherence.html, with the player script from #84.

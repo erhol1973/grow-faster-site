@@ -2,7 +2,7 @@
 // Release 2 (23 Nov 2026, owner decisions): Training page, the four approved research blocks with checked sources, and the
 // "adaptief bedrijf" block on Bedrijfsontwikkeling (coherence.html).
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const root=path.resolve(__dirname,'..','dist');const read=f=>fs.readFileSync(path.join(root,f),'utf8');
+const root=path.resolve(__dirname,'..','dist-reference');const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 // Translations are loaded per page exactly as the built HTML references them (tests/support/i18n.cjs): assets/i18n.js first,
 // then that page's own dictionary (i18n-home, -orion, -automatisering, -training, -coherence, ...). New dictionaries need no edit here.
 const {i18nFor}=require('./support/i18n.cjs');
@@ -23,7 +23,7 @@ test('Training offers three trainings on site or online, price on request, with 
   assert.doesNotMatch(m,/href="mailto:/);assert.match(m,/href="#trainingen" class="btn primary" id="hero-trainingen"/);assert.match(m,/href="afspraak\.html\?onderwerp=training" class="btn ghost" id="hero-gesprek"/);assert.match(m,/href="afspraak\.html\?onderwerp=training" class="btn primary" id="contact-gesprek"/);
   assert.doesNotMatch(m,/<form\b/);
   assert.match(html,/<img src="img\/hero-training-workshop-1536\.webp"/);for(const w of [640,800,1200,1536])assert.ok(fs.statSync(path.join(root,`img/hero-training-workshop-${w}.webp`)).size<60000,w);
-  assert.match(read('sitemap.xml'),/<loc>https:\/\/grow-faster\.be\/training\.html<\/loc>/);
+  assert.doesNotMatch(read('sitemap.xml'),/<loc>https:\/\/grow-faster\.be\/training\.html<\/loc>/);
   translated('training.html',i18nFor('training.html').I18N);
 });
 test('research blocks name a checked source for every figure and carry no supplier statistics',()=>{

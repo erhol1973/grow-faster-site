@@ -9,7 +9,7 @@ const ENGINE_VERSION='6.6';
 function inlineScripts(html){return [...new DOMParser().parseFromString(html,'text/html').querySelectorAll('script')].map(el=>el.textContent).join('\n').replaceAll('\r\n','\n');}
 async function inlineSources(){
   const {chromium}=require('playwright');const browser=await chromium.launch({executablePath:process.env.TEST_BROWSER_EXECUTABLE||undefined});
-  try{const page=await browser.newPage();await page.route('**/*',route=>route.abort());const result=[];for(const file of files(path.join(root,'dist')).filter(f=>f.endsWith('.html')))result.push({file,sha256:hash(await page.evaluate(inlineScripts,fs.readFileSync(path.join(root,'dist',file),'utf8')))});return result;}finally{await browser.close();}
+  try{const page=await browser.newPage();await page.route('**/*',route=>route.abort());const result=[];for(const file of files(path.join(root,'dist-reference')).filter(f=>f.endsWith('.html')))result.push({file,sha256:hash(await page.evaluate(inlineScripts,fs.readFileSync(path.join(root,'dist-reference',file),'utf8')))});return result;}finally{await browser.close();}
 }
 const git=(...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8'}).trim();
 const json=file=>JSON.parse(fs.readFileSync(path.join(root,file),'utf8'));
@@ -20,7 +20,7 @@ function files(dir,prefix='',io=fs) {return io.readdirSync(dir,{withFileTypes:tr
   const name=prefix+e.name;if(stat.isDirectory())return files(path.join(dir,e.name),name+'/',io);
   if(!stat.isFile())throw Error('Non-regular entry in scan scope: '+name);return [name];
 }).sort();}
-function sources(){return files(path.join(root,'dist')).filter(f=>f.endsWith('.js')).map(f=>({file:f,sha256:hash(fs.readFileSync(path.join(root,'dist',f),'utf8').replaceAll('\r\n','\n'))}));}
+function sources(){return files(path.join(root,'dist-reference')).filter(f=>f.endsWith('.js')).map(f=>({file:f,sha256:hash(fs.readFileSync(path.join(root,'dist-reference',f),'utf8').replaceAll('\r\n','\n'))}));}
 function allowLocalRequest(url,method,origin){try{return ['GET','HEAD'].includes(method)&&new URL(url).origin===origin;}catch{return false;}}
 // The catalog is a committed JSON data assignment, not an admin session or a live publication.
 function catalogBlocks(source){
@@ -156,11 +156,11 @@ function domBlocks(){
 }
 async function inventory(){
   const {chromium}=require('playwright');const {createServer}=require('./server.cjs');
-  const server=createServer();await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  const server=createServer({reference:true});await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   let browser;const blocks=[],coverage=[];
   try{
-    const builtPages=files(path.join(root,'dist')).filter(f=>f.endsWith('.html'));
-    const catalogFile=path.join(root,'dist/assets/cms-catalog.js');
+    const builtPages=files(path.join(root,'dist-reference')).filter(f=>f.endsWith('.html'));
+    const catalogFile=path.join(root,'dist-reference/assets/cms-catalog.js');
     const catalog=fs.existsSync(catalogFile)?catalogBlocks(fs.readFileSync(catalogFile,'utf8')):[];
     if(catalog.some(b=>!builtPages.includes(b.page)))throw Error('Static CMS catalog references an unbuilt page');
     blocks.push(...catalog);
@@ -184,7 +184,7 @@ async function inventory(){
       await page.evaluate(()=>{document.querySelectorAll('[style*="content-visibility"]').forEach(e=>e.style.contentVisibility='visible');window.scrollTo(0,document.body.scrollHeight)});
       const lang=await page.getAttribute('html','lang');
       if(!/^nl(?:-BE)?$/i.test(lang||'')){
-        const html=fs.readFileSync(path.join(root,'dist',file),'utf8');
+        const html=fs.readFileSync(path.join(root,'dist-reference',file),'utf8');
         if(/http-equiv=["']refresh/i.test(html)){coverage.push({file,status:'excluded',reason:'Legacy redirect'});await context.close();continue;}
         throw Error('Dutch language not selected: '+file+' ('+lang+')');
       }

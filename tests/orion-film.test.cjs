@@ -2,7 +2,7 @@
 // Orion film (owner request, 24 Nov 2026, moved from the homepage the same day): on orion.html under the four steps of
 // "Zo werkt Orion" and the memory line, Dutch edition by default and the French edition (own voice-over) when the visitor reads in French. Click to play like the Coherence film, with the on-screen text as a text alternative.
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const root=path.resolve(__dirname,'..','dist');const read=f=>fs.readFileSync(path.join(root,f),'utf8');
+const root=path.resolve(__dirname,'..','dist-reference');const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 
 test('Orion film sits under the four steps on orion.html, plays only on request and names both editions',()=>{
   const orion=read('orion.html');const sec=orion.match(/<section id="werking"[\s\S]*?<\/section>/)[0];

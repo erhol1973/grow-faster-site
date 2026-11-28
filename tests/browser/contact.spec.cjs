@@ -1,5 +1,5 @@
 const {test,expect}=require('playwright/test');
-const navigation=require('../navigation-cases.json'),routes=navigation.pages;
+const navigation=require('../navigation-cases.json'),routes=navigation.pages.map(route=>route===navigation.home?navigation.homeArchive:route);
 // Release 2 (23 Nov 2026): flat menu without dropdowns; Over (About) moved to the footer. Menu pages are opened via the menu,
 // other pages directly; every page still returns to About at the top through its footer Contact link.
 async function open(page,route){if(navigation.primary.includes(route))return clickMenu(page,route);if(route===navigation.home)return page.locator('.nav .brand').click();await page.goto('/'+route);}

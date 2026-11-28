@@ -1,15 +1,28 @@
 const { test, expect } = require('playwright/test');
 const AxeBuilder = require('@axe-core/playwright').default;
+const { createServer } = require('../../scripts/server.cjs');
 
-test('SEI homepage reveals evidence by keyboard in all three languages', async ({page, baseURL}) => {
+let server;
+let baseURL;
+test.beforeAll(async () => {
+  server = createServer();
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  baseURL = 'http://127.0.0.1:' + server.address().port;
+});
+test.afterAll(async () => {
+  server.closeAllConnections();
+  await new Promise(resolve => server.close(resolve));
+});
+
+test('SEI homepage reveals evidence by keyboard in all three languages', async ({page}) => {
   const locales = [
-    ['Nederlands', 'nl-BE', '/', 'Bekijk wat we onderzoeken', 'Bronnen'],
-    ['Français', 'fr-BE', '/fr/', 'Voir ce que nous examinons', 'Sources'],
-    ['English', 'en-GB', '/en/', 'See what we examine', 'Evidence'],
+    ['NL Nederlands', 'nl-BE', '/', 'Bekijk wat we onderzoeken', 'Bronnen'],
+    ['FR Français', 'fr-BE', '/fr/', 'Voir ce que nous examinons', 'Sources'],
+    ['EN English', 'en-GB', '/en/', 'See what we examine', 'Evidence'],
   ];
-  await page.goto(locales[0][2]);
+  await page.goto(new URL(locales[0][2], baseURL).href);
   for (const [language, docLang, url, label, evidence] of locales) {
-    if (language !== 'Nederlands') await page.getByRole('link', {name: language, exact: true}).click();
+    if (language !== 'NL Nederlands') await page.getByRole('link', {name: language, exact: true}).click();
     await expect(page).toHaveURL(new URL(url, baseURL).href);
     await expect(page.locator('html')).toHaveAttribute('lang', docLang);
     await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://grow-faster.be' + url);
@@ -37,11 +50,11 @@ test('SEI homepage reveals evidence by keyboard in all three languages', async (
   }
 });
 
-test('old homepage language and review links reach the canonical locale', async ({page, baseURL}) => {
+test('old homepage language and review links reach the canonical locale', async ({page}) => {
   const aliases = [['/index.html?lang=fr', '/fr/'], ['/index.html?lang=en', '/en/'],
     ['/sei-preview/', '/'], ['/fr/sei-preview/', '/fr/'], ['/en/sei-preview/', '/en/']];
   for (const [legacy, locale] of aliases) {
-    await page.goto(legacy);
+    await page.goto(new URL(legacy, baseURL).href);
     await expect(page).toHaveURL(new URL(locale, baseURL).href);
     await expect(page.getByRole('heading', {level: 1})).toBeVisible();
   }

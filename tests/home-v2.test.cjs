@@ -4,7 +4,7 @@
 // are added to the "approved Dutch texts" list in tests/klantsite.test.cjs once COPY.md is final.
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const D=require('./support/mini-dom.cjs');
-const root=path.resolve(__dirname,'..','dist');const read=f=>fs.readFileSync(path.join(root,f),'utf8');
+const root=path.resolve(__dirname,'..','dist-reference');const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 const html=()=>read('home-archief.html');const doc=()=>D.parse(html());const main=d=>D.all(d,e=>e.tag==='main')[0];
 // Runtime translations exactly as the homepage loads them: assets/i18n.js, then the page-specific assets/i18n-home.js
 // (Object.assign onto window.I18N), executed in one context in script order.

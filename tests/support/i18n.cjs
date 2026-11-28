@@ -7,7 +7,7 @@
 //   (for example forbidden claims), where more keys only make the check stricter.
 // New page dictionaries need no test edit: they are discovered from the built HTML or the assets folder.
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const DIST=path.resolve(__dirname,'..','..','dist');
+const DIST=path.resolve(__dirname,'..','..','dist-reference');
 const SRC=/<script\b[^>]*\bsrc="(assets\/i18n(?:-[a-z0-9-]+)?\.js)(?:\?[^"]*)?"/g;
 function run(files,root){const c={window:{}};for(const f of files)vm.runInNewContext(fs.readFileSync(path.join(root,f),'utf8'),c,{filename:f});return c.window}
 function scriptsOf(page,root=DIST){return [...fs.readFileSync(path.join(root,page),'utf8').matchAll(SRC)].map(m=>m[1])}

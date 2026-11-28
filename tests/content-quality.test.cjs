@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
-const root=path.resolve(__dirname,'..','dist');
+const root=path.resolve(__dirname,'..','dist-reference');
 const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 const dict=()=>{const ctx={window:{}};for(const f of ['i18n.js','content.js'])vm.runInNewContext(read('assets/'+f),ctx);return ctx.window.I18N;};
 const decode=s=>s.replaceAll('&amp;','&');

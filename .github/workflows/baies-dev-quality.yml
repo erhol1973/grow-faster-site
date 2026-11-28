@@ -30,7 +30,7 @@ jobs:
           node-version: '24.21.0'
       - run: npm install --global pnpm@11.25.0
       - run: pnpm install --frozen-lockfile --ignore-scripts
-      - run: npm run build
+      - run: node scripts/build.cjs --reference
       - run: node --test tests/baies-dev.test.cjs
       - run: npx playwright test --config=playwright.baies-dev.config.cjs
         env:

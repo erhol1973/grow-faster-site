@@ -4,8 +4,8 @@ const fs=require('node:fs'),path=require('node:path');
 const {createServer}=require('../scripts/server.cjs');
 const navigation=require('./navigation-cases.json');
 const routes=[navigation.home,...navigation.primary.flatMap(route=>[route,...(navigation.groups[route]||[])]),navigation.action];
-const root=path.resolve(__dirname,'../dist');let server,base;
-before(async()=>{server=createServer();await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));base=`http://127.0.0.1:${server.address().port}`});
+const root=path.resolve(__dirname,'../dist-reference');let server,base;
+before(async()=>{server=createServer({reference:true});await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));base=`http://127.0.0.1:${server.address().port}`});
 after(async()=>{server.closeIdleConnections();await new Promise(resolve=>server.close(resolve))});
 // Release 2 (23 Nov 2026, owner decision): one flat menu without dropdowns: Home · Orion · Workflow-automatisering ·
 // Bedrijfsontwikkeling · Training · Maandelijks Magazine · Insights, plus the pilot mailto action. Over moved to the footer.

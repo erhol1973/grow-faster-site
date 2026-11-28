@@ -8,8 +8,8 @@
   "scripts": {
     "build": "node scripts/build.cjs",
     "serve": "node scripts/server.cjs",
-    "test": "node scripts/test.cjs",
-    "test:e2e": "playwright test",
+    "test": "node scripts/build.cjs --reference && node scripts/test.cjs",
+    "test:e2e": "node scripts/build.cjs --reference && playwright test",
     "test:load": "node scripts/load.cjs",
     "test:performance": "node scripts/performance.cjs",
     "verify:production": "node scripts/verify-production.cjs",

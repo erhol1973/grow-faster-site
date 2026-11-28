@@ -1,7 +1,7 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const vm=require('node:vm');
-const root=path.resolve(__dirname,'../dist');
+const root=path.resolve(__dirname,'../dist-reference');
 function dictionary(){
   const source=fs.readFileSync(path.join(root,'assets/i18n.js'),'utf8');
   const match=source.match(/^window\.I18N\s*=\s*(\{[\s\S]*\});\s*window\.I18N_HTML\s*=\s*(\{[\s\S]*\});?\s*$/);

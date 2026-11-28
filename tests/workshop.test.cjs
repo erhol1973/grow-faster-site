@@ -1,5 +1,5 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const root=path.resolve(__dirname,'../dist');
+const root=path.resolve(__dirname,'../dist-reference');
 test('workshop publishes only public content and keeps the approved commercial facts',()=>{
  const html=fs.readFileSync(path.join(root,'workshop.html'),'utf8');
  assert.match(html,/canonical" href="https:\/\/grow-faster\.be\/workshop\.html/);assert.doesNotMatch(html,/noindex|Voorvertoning|content\.json|aanbod-en-prijskeuze/);
@@ -12,6 +12,6 @@ test('every workshop reading phrase has Dutch and French copy',()=>{
  const proper=new Set(['Erlend Hollebosch','The Coherent Enterprise','info@grow-faster.be','· PDF']);
  for(const m of html.matchAll(/>([^<>]+)</g)){const text=m[1].trim().replace(/\s+/g,' ').replaceAll('&amp;','&').replaceAll('&lt;','<').replaceAll('&gt;','>');if(!/[a-zA-Z]/.test(text)||proper.has(text))continue;const pair=context.window.I18N[text];assert.ok(pair,text);assert.equal(pair.length,2,text);assert.ok(pair.every(s=>typeof s==='string'&&s.trim()),text);}
 });
-test('workshop and its public resources are included in local load coverage',()=>{
- const {routes}=require('../scripts/load.cjs');for(const file of ['workshop.html','assets/workshop.css','assets/workshop.js'])assert.ok(routes.some(r=>r.route==='/'+file&&r.status===200),file);
+test('workshop material is preserved outside the public package',()=>{
+ for(const file of ['workshop.html','assets/workshop.css','assets/workshop.js']){assert.ok(fs.existsSync(path.resolve('dist-reference',file)),file);assert.equal(fs.existsSync(path.resolve('dist',file)),false,file);}
 });

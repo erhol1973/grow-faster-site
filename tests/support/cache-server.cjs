@@ -1,5 +1,5 @@
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
-const root=path.resolve(__dirname,'../../dist');
+const root=path.resolve(__dirname,'../../dist-reference');
 const legacyNavigation=fs.readFileSync(path.join(__dirname,'legacy-navigation.html'),'utf8');
 function oldMarkup(text){return text.replace(/<script\b[^>]*\bsrc=["']assets\/(?:models|consent)\.js[^"']*["'][^>]*>\s*<\/script>\s*/gi,'').replace('class="nav nav-executive"','class="nav"').replace(/<ul id="navlist">[\s\S]*?<\/ul>(\s*<div class="lang lang-top")/,legacyNavigation+'$1').replaceAll('href="about.html">Contact</a>','href="about.html#contact">Contact</a>')}
 function createCacheServer(){

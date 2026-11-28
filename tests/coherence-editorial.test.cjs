@@ -3,7 +3,7 @@
 // (section order, numbered steps, FAQ, dark closing call to action). All approved texts, the film and the
 // appointment buttons stay; only the site's existing colour tokens are used.
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const root=path.resolve(__dirname,'..','dist');const read=f=>fs.readFileSync(path.join(root,f),'utf8');
+const root=path.resolve(__dirname,'..','dist-reference');const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 const html=()=>read('coherence.html');const main=()=>html().match(/<main[\s\S]*?<\/main>/)[0];
 const section=id=>main().match(new RegExp(`<section id="${id}"[\\s\\S]*?</section>`))[0];
 const text=s=>s.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();

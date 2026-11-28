@@ -6,7 +6,7 @@ async function main(){
   const production=false,baseline=false;
   const {default:lighthouse}=await import('lighthouse'),launcher=await import('chrome-launcher');
   let server,base='https://grow-faster.be';
-  if(!production){server=createServer({compress:true});await new Promise(r=>server.listen(0,'127.0.0.1',r));base='http://127.0.0.1:'+server.address().port}
+  if(!production){server=createServer({compress:true,reference:true});await new Promise(r=>server.listen(0,'127.0.0.1',r));base='http://127.0.0.1:'+server.address().port}
   const routes=['overview','dashboard','radar','evidence'].flatMap(view=>['nl','fr'].map(lang=>'/executive-radar/?lang='+lang+'#'+view));
   let modes=production?['mobile']:['mobile','desktop'];if(process.argv.includes('--mobile-only'))modes=['mobile'];
   if(process.argv.includes('--home-only'))routes.splice(1);
@@ -17,7 +17,7 @@ async function main(){
   try{
     for(const mode of modes)for(const route of routes){const samples=[];working={mode,route,samples};
       for(let i=0;i<runs;i++){
-        const socket=require('node:net').createServer();await new Promise(r=>socket.listen(0,'127.0.0.1',r));const port=socket.address().port;await new Promise(r=>socket.close(r));
+        const socket=require('node:net').createServer({reference:true});await new Promise(r=>socket.listen(0,'127.0.0.1',r));const port=socket.address().port;await new Promise(r=>socket.close(r));
         const chrome=await launcher.launch({port,chromePath:process.env.TEST_BROWSER_EXECUTABLE||chromium.executablePath(),chromeFlags:['--headless=new','--no-sandbox','--disable-dev-shm-usage']});
         try{
           const flags={port:chrome.port,onlyCategories:['performance'],output:['json','html'],logLevel:'error',formFactor:mode};

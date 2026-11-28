@@ -1,6 +1,6 @@
 // Release 1.1 (22 Nov 2026): About for customers (approved NL text, Belgian French with formal "vous").
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const root=path.resolve(__dirname,'..','dist');const read=f=>fs.readFileSync(path.join(root,f),'utf8');
+const root=path.resolve(__dirname,'..','dist-reference');const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 const I18N=()=>{const c={window:{}};vm.runInNewContext(read('assets/i18n.js'),c);return c.window.I18N};
 // Appointment page (23 Nov 2026, owner decision): conversation buttons open afspraak.html with the topic preselected
 // instead of a mail; the Google booking page sends the confirmations.

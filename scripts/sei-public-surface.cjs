@@ -69,6 +69,7 @@ const publicFiles = [
   'faq/index.html',
   'contact/index.html',
   'assets/sei-content.css',
+  'assets/sei-process-map.css',
   'assets/sei-contact.js',
   'img/sei-diagnose-1.webp',
   'img/sei-diagnose-2.webp',

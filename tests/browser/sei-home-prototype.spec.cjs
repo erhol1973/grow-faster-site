@@ -180,12 +180,31 @@ test('process mining is reachable from techniques and the framework in each lang
   for (const [home, language] of [['/', 'nl-BE'], ['/fr/', 'fr-BE'], ['/en/', 'en-GB']]) {
     const destination = home + 'process-mining/';
     await page.goto(new URL(home, baseURL).href);
-    const technique = page.locator('#techniques details').filter({has: page.locator('a[href="' + destination + '"]')});
+    const diagramsUrl = destination + '#procesbeeld';
+    const technique = page.locator('#techniques details').filter({has: page.locator('a[href="' + diagramsUrl + '"]')});
     await technique.locator('summary').click();
     await technique.getByRole('link').click();
-    await expect(page).toHaveURL(new URL(destination, baseURL).href);
+    await expect(page).toHaveURL(new URL(diagramsUrl, baseURL).href);
     await expect(page.locator('html')).toHaveAttribute('lang', language);
     const main = page.getByRole('main');
+    const section = main.locator('#procesbeeld');
+    await expect(section).toBeInViewport();
+    const diagrams = section.getByRole('figure');
+    const labels = {
+      'nl-BE': ['1. Op papier', '2. Volgens het team', '3. Volgens de registraties'],
+      'fr-BE': ['1. Sur le papier', '2. Selon l’équipe', '3. Selon les enregistrements'],
+      'en-GB': ['1. On paper', '2. According to the team', '3. In the records'],
+    };
+    await expect(diagrams).toHaveCount(3);
+    await expect(diagrams.getByRole('heading', {level:3})).toHaveText(labels[language]);
+    for (const diagram of await diagrams.all()) {
+      await expect(diagram.locator('svg')).toHaveAttribute('aria-hidden', 'true');
+      await expect(diagram.locator('figcaption')).toContainText(/\S/);
+      await expect(diagram.locator('figcaption')).toBeVisible();
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => innerWidth));
+    await expect(section.locator('a[href^="https://www.mckinsey.com/"]')).toHaveAttribute('href',
+      'https://www.mckinsey.com/about-us/new-at-mckinsey-blog/mckinsey-and-celonis-bring-power-of-process-mining-technology-to-transformations');
     await main.locator('a[href="#example"]').click();
     await expect(page.locator('#example')).toBeInViewport();
     await expect(main.locator('a.action').last()).toHaveAttribute('href',

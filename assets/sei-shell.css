@@ -19,7 +19,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-padding-block-start: 1rem; }
+html { scroll-padding-block-start: 4.5rem; }
 body { margin: 0; color: var(--ink); background: var(--white); line-height: 1.55; }
 img { display: block; width: auto; max-width: 100%; height: auto; }
 a { color: var(--blue); text-underline-offset: .19em; }
@@ -52,22 +52,19 @@ p { margin-block: 0 1rem; }
 .sections a:hover,.sections [aria-current] {text-decoration:underline;text-underline-offset:.35em}
 .editorial {display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(2rem,7vw,8rem);padding-block:clamp(3rem,7vw,7rem);border-bottom:1px solid var(--line)}
 .editorial img {width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:1rem}
-section[id] {scroll-margin-top:8rem}
+section[id] {scroll-margin-top:1rem}
 .top [hidden] {display:none!important}
 #site-menu {margin-left:auto}
 .menu-toggle {display:inline-grid;place-items:center;width:48px;height:48px;padding:0;border:0;background:transparent;color:var(--ink);cursor:pointer}
 .menu-toggle[aria-expanded=true] svg {display:none}
 .menu-toggle[aria-expanded=true] span[hidden] {display:block!important;font-size:2rem}
-.sections a:last-child {border-radius:2rem;background:var(--ink);color:white;padding-inline:1rem}
 .contact-address {margin:1rem 0 0;font-size:.98rem}
 .contact-address span {color:var(--ink);font-weight:650;user-select:all}
 @media(max-width:75rem){
-  .top {position:relative}
   
-  section[id] {scroll-margin-top:1rem}
   .top .shell {display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:.25rem}
   .top .locales {order:0}
-  #site-menu {grid-column:1/-1;margin:0;padding-bottom:.65rem}
+  #site-menu {max-height:calc(100dvh - 4rem);overflow:auto;grid-column:1/-1;margin:0;padding-bottom:.65rem}
   #site-menu .sections {display:grid;gap:0}
   #site-menu .sections a::after {content:"›" / "";font-size:1.6rem}
   #site-menu .sections a {padding:.6rem 0;min-height:60px;justify-content:space-between;color:var(--ink);background:white;font-size:1.16rem}

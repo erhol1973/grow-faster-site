@@ -61,14 +61,19 @@ test('old homepage language parameters reach the canonical locale', async ({page
   }
 });
 
-test('every published page offers four working primary destinations', async ({page}) => {
-  for (const route of ['/', '/framework/', '/diagnose/', '/over-grow-faster/', '/faq/', '/contact/', '/fr/', '/fr/framework/', '/en/', '/en/framework/']) {
+test('every published page offers six working primary destinations', async ({page}) => {
+  for (const route of ['/', '/framework/', '/diagnose/', '/over-grow-faster/', '/faq/', '/contact/', '/fr/', '/fr/framework/', '/en/', '/en/framework/', '/process-mining/', '/fr/process-mining/', '/en/process-mining/', '/executive-journal/', '/en/executive-journal/', '/fr/executive-journal/', '/uitvoering-resultaat/', '/fr/uitvoering-resultaat/', '/en/uitvoering-resultaat/']) {
     await page.goto(new URL(route, baseURL).href);
     const links = page.locator('.sections a');
-    await expect(links).toHaveCount(4);
+    const labels = {
+      nl: ['Home', 'SEI-framework', 'Strategische diagnose', 'Process mining', 'Uitvoering & resultaat', 'Executive Journal'],
+      fr: ['Accueil', 'Cadre SEI', 'Diagnostic stratégique', 'Process mining', 'Exécution et résultats', 'Executive Journal'],
+      en: ['Home', 'SEI framework', 'Strategic diagnosis', 'Process mining', 'Execution and results', 'Executive Journal'],
+    };
+    await expect(links).toHaveText(labels[route.split('/')[1]] || labels.nl);
     for (const href of await links.evaluateAll(nodes => nodes.map(node => node.href))) {
       const target = new URL(href);
-      const response = await page.request.get(target.pathname);
+      const response = await page.request.get(new URL(target.pathname, baseURL).href);
       expect(response.ok()).toBeTruthy();
       if (target.hash) expect(await response.text()).toContain('id="' + target.hash.slice(1) + '"');
     }
@@ -119,7 +124,7 @@ test('the compact language selector sits to the left of the closed mobile menu',
   }
 });
 
-test('mobile menu shows four full-width rows and a close icon', async ({page}) => {
+test('mobile menu shows six full-width rows and a close icon', async ({page}) => {
   for (const width of [320,390]) {
     await page.setViewportSize({width,height:844});
     await page.goto(baseURL);
@@ -128,7 +133,7 @@ test('mobile menu shows four full-width rows and a close icon', async ({page}) =
     await expect(toggle.locator('span')).toBeVisible();
     const rows = await page.locator('.sections a').evaluateAll(links =>
       links.map(link => link.getBoundingClientRect().toJSON()));
-    expect(rows).toHaveLength(4);
+    expect(rows).toHaveLength(6);
     rows.forEach((row,i) => {
       expect(row.x).toBe(rows[0].x);
       expect(row.width).toBe(rows[0].width);
@@ -150,5 +155,111 @@ test('language links reach the translated framework without JavaScript', async (
     await expect(page).toHaveURL(new URL('/fr/framework/',baseURL).href);
   } finally {
     await context.close();
+  }
+});
+
+test('process mining keeps its context across languages and displays distinct photographs', async ({page}) => {
+  await page.goto(new URL('/process-mining/',baseURL).href);
+  const sources = new Set();
+  for (const route of ['/process-mining/','/fr/process-mining/','/en/process-mining/']) {
+    if (new URL(page.url()).pathname !== route) await page.getByRole('combobox').selectOption(route);
+    await expect(page).toHaveURL(new URL(route,baseURL).href);
+    await expect(page.locator('.sections [aria-current="page"]')).toHaveText('Process mining');
+    const photos = page.locator('main img');
+    await expect(photos).toHaveCount(3);
+    for (const photo of await photos.all()) {
+      await photo.scrollIntoViewIfNeeded();
+      await expect.poll(() => photo.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+      sources.add(await photo.getAttribute('src'));
+    }
+  }
+  expect(sources.size).toBe(9);
+});
+
+test('process mining is reachable from techniques and the framework in each language', async ({page}) => {
+  for (const [home, language] of [['/', 'nl-BE'], ['/fr/', 'fr-BE'], ['/en/', 'en-GB']]) {
+    const destination = home + 'process-mining/';
+    await page.goto(new URL(home, baseURL).href);
+    const technique = page.locator('#techniques details').filter({has: page.locator('a[href="' + destination + '"]')});
+    await technique.locator('summary').click();
+    await technique.getByRole('link').click();
+    await expect(page).toHaveURL(new URL(destination, baseURL).href);
+    await expect(page.locator('html')).toHaveAttribute('lang', language);
+    const main = page.getByRole('main');
+    await main.locator('a[href="#example"]').click();
+    await expect(page.locator('#example')).toBeInViewport();
+    await expect(main.locator('a.action').last()).toHaveAttribute('href',
+      home === '/' ? '/contact/' : /^mailto:info@grow-faster\.be\?subject=.+/);
+    await main.locator('a[href="' + home + 'framework/"]').click();
+    await page.locator('article a[href="' + destination + '"]').click();
+    await expect(page).toHaveURL(new URL(destination, baseURL).href);
+  }
+});
+
+test('Home is the first destination and the hero photo covers the header', async ({page}) => {
+  for (const width of [390,1440]) {
+    await page.setViewportSize({width,height:844});
+    for (const prefix of ['/','/fr/','/en/']) {
+      await page.goto(new URL(prefix+'framework/',baseURL).href);
+      const menu = page.locator('.menu-toggle');
+      if (await menu.isVisible()) await menu.click();
+      const home = page.locator('.sections a').first();
+      await expect(home).toHaveText(prefix === '/fr/' ? 'Accueil' : 'Home');
+      await home.click();
+      await expect(page).toHaveURL(new URL(prefix,baseURL).href);
+      await expect(home).toHaveAttribute('aria-current','page');
+      const layers = await page.evaluate(() => {
+        const header = document.querySelector('.top');
+        const hero = document.querySelector('.hero');
+        return [header.offsetTop, hero.offsetTop, getComputedStyle(header).backgroundColor, getComputedStyle(hero).backgroundImage];
+      });
+      expect(layers.slice(0,3)).toEqual([0,0,'rgba(0, 0, 0, 0)']);
+      expect(layers[3]).toContain('boardroom.webp');
+    }
+  }
+});
+
+test('the navigation stays at the top while the page scrolls', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'reduce'});
+  for (const width of [390,1440]) {
+    await page.setViewportSize({width,height:800});
+    for (const path of ['/','/framework/','/process-mining/']) {
+      await page.goto(new URL(path,baseURL).href);
+      const header = page.locator('.top');
+      await expect(header).toBeInViewport();
+      await page.evaluate(() => window.scrollTo(0,innerHeight));
+      await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
+      await expect(header).toBeInViewport();
+      expect(Math.abs((await header.boundingBox()).y)).toBeLessThan(1);
+      if (width === 390) {
+        await page.locator('.menu-toggle').click();
+        await expect(page.locator('.sections a').last()).toBeInViewport();
+        await page.locator('.menu-toggle').click();
+      }
+      await page.evaluate(() => window.scrollTo(0,0));
+      await expect(header).toBeInViewport();
+    }
+  }
+});
+
+
+test('execution and results opens from the menu and has three distinct photographs per language', async ({page}) => {
+  for (const home of ['/', '/fr/', '/en/']) {
+    await page.goto(new URL(home, baseURL).href);
+    const toggle = page.locator('.menu-toggle');
+    if (await toggle.isVisible()) await toggle.click();
+    const route = home + 'uitvoering-resultaat/';
+    await page.locator('.sections a[href="' + route + '"]').click();
+    await expect(page).toHaveURL(new URL(route, baseURL).href);
+    await expect(page.locator('.sections [aria-current="page"]')).toHaveAttribute('href', route);
+    const photos = page.locator('main img');
+    await expect(photos).toHaveCount(3);
+    const sources = new Set();
+    for (const photo of await photos.all()) {
+      await photo.scrollIntoViewIfNeeded();
+      await expect.poll(() => photo.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+      sources.add(await photo.getAttribute('src'));
+    }
+    expect(sources.size).toBe(3);
   }
 });

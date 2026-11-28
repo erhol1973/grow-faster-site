@@ -8,7 +8,7 @@ const publicFiles = [
   'favicon.ico', 'img/favicon.svg', 'img/grow-faster-logo-light.svg',
   'assets/sei-homepage.css', 'assets/sei-home-language.js',
   'assets/fonts/hanken-grotesk-latin.woff2', 'assets/fonts/hanken-grotesk-OFL.txt',
-  'img/hero-coherentie-samenwerking-1280.webp', 'img/magazine-editie-1-overleg-700.webp', 'img/magazine-editie-1-kantoor-700.webp',
+  'img/sei-boardroom.webp', 'img/sei-review.webp', 'img/sei-discussion.webp',
   'robots.txt', 'sitemap.xml',
 ];
 

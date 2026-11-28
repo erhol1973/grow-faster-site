@@ -84,7 +84,7 @@ p { margin-block: 0 1rem; }
 .sections a {display:flex;align-items:center;min-height:44px;font-weight:650;text-decoration:none;font-size:.94rem}
 .sections a:hover {text-decoration:underline;text-underline-offset:.35em}
 .locales {order:2}
-.hero {background:linear-gradient(90deg,#071b32 4%,rgba(8,30,54,.94) 37%,rgba(8,30,54,.27)),url('/img/hero-coherentie-samenwerking-1280.webp') center/cover;color:white}
+.hero {background:linear-gradient(90deg,#071b32 4%,rgba(8,30,54,.94) 37%,rgba(8,30,54,.27)),url('/img/sei-boardroom.webp') center/cover;color:white}
 .hero-grid {display:block;padding-block:clamp(5rem,10vw,10rem)}
 .hero .product {color:#a8dbff}
 .hero .lead {color:#eef6ff;max-width:44ch}
@@ -103,7 +103,7 @@ section[id] {scroll-margin-top:8rem}
 
 /* Executive homepage: editorial type and a continuous photographic hero. */
 .hero {position:relative;isolation:isolate;background:#081e36;overflow:hidden}
-.hero::before {content:"";position:absolute;inset:0 0 0 32%;z-index:-1;background:linear-gradient(90deg,#081e36,rgba(8,30,54,.55) 45%,rgba(8,30,54,.12)),url('/img/hero-coherentie-samenwerking-1280.webp') center/cover}
+.hero::before {content:"";position:absolute;inset:0 0 0 32%;z-index:-1;background:linear-gradient(90deg,#081e36,rgba(8,30,54,.55) 45%,rgba(8,30,54,.12)),url('/img/sei-boardroom.webp') center/cover}
 .hero-grid {padding-block:clamp(4rem,7.5vw,7.8rem)}
 .hero h1 {font-size:clamp(2.65rem,5.1vw,5.6rem);line-height:1.01;max-width:18ch;letter-spacing:-.045em}
 .hero .product {font-size:.89rem;letter-spacing:.075em;font-weight:700}
@@ -115,4 +115,7 @@ section[id] {scroll-margin-top:8rem}
 .sample {border-radius:.85rem;box-shadow:0 1rem 3rem rgba(11,37,69,.08)}
 .scan::before,.scan::after {border-radius:.85rem}
 .audience {background:linear-gradient(120deg,#e2edf7,#f5f9fc)}
-@media(max-width:48rem){.hero::before{inset:0;background-image:linear-gradient(90deg,rgba(8,30,54,.98),rgba(8,30,54,.82)),url('/img/hero-coherentie-samenwerking-1280.webp')}.hero .lead{padding:0;background:none}.case-link{margin:.55rem 0 0;display:flex;width:fit-content}.hero-grid{padding-block:3rem}}
+@media(max-width:48rem){.hero::before{inset:0;background-image:linear-gradient(90deg,rgba(8,30,54,.98),rgba(8,30,54,.82)),url('/img/sei-boardroom.webp')}.hero .lead{padding:0;background:none}.case-link{margin:.55rem 0 0;display:flex;width:fit-content}.hero-grid{padding-block:3rem}}
+#case img,#about img {aspect-ratio:2.45;object-fit:cover}
+.hero::before {background-position:74% center}
+@media(max-width:48rem){.hero::before{background-position:78% center}}

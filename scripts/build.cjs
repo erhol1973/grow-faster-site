@@ -1,6 +1,7 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
+const {createHash} = require('node:crypto');
 const {readRegularFile}=require('./file-reader.cjs');
 const {assertPublicArtifact}=require('./baies-dev-public-policy.cjs');
 const {publicFiles,assertSeiPublicSurface}=require('./sei-public-surface.cjs');
@@ -46,6 +47,20 @@ if (reference) {
   require('./orion-french.cjs').writeFrenchOrion(out);
 } else {
   fs.writeFileSync(path.join(out,'404.html'),readRegularFile(path.join(root,'sei-not-found.html')));
+  const navigationVersions = new Map(
+    ['assets/sei-shell.css', 'assets/sei-route-actions.css', 'assets/sei-homepage.css'].map(file => [
+      file, createHash('sha256').update(readRegularFile(path.join(out, file))).digest('hex').slice(0, 12)
+    ])
+  );
+  for (const file of publicFiles.filter(file => file.endsWith('.html'))) {
+    const target = path.join(out, file);
+    const html = readRegularFile(target).toString('utf8');
+    const versioned = html.replace(/(<link\b[^>]*\bhref="\/)(assets\/[^"?]+\.css)(?:\?[^"]*)?(")/g,
+      (link, prefix, asset, quote) => navigationVersions.has(asset)
+        ? prefix + asset + '?v=' + navigationVersions.get(asset) + quote
+        : link);
+    if (versioned !== html) fs.writeFileSync(target, versioned);
+  }
   assertSeiPublicSurface(out);
 }
 assertPublicArtifact(out);

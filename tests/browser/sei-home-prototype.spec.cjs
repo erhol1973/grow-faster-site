@@ -61,14 +61,14 @@ test('old homepage language parameters reach the canonical locale', async ({page
   }
 });
 
-test('every published page offers six working primary destinations', async ({page}) => {
-  for (const route of ['/', '/framework/', '/diagnose/', '/over-grow-faster/', '/faq/', '/contact/', '/fr/', '/fr/framework/', '/en/', '/en/framework/', '/process-mining/', '/fr/process-mining/', '/en/process-mining/', '/executive-journal/', '/en/executive-journal/', '/fr/executive-journal/', '/uitvoering-resultaat/', '/fr/uitvoering-resultaat/', '/en/uitvoering-resultaat/']) {
+test('every published page offers seven working primary destinations', async ({page}) => {
+  for (const route of ['/', '/framework/', '/diagnose/', '/over-grow-faster/', '/faq/', '/contact/', '/fr/', '/fr/framework/', '/en/', '/en/framework/', '/process-mining/', '/fr/process-mining/', '/en/process-mining/', '/executive-journal/', '/en/executive-journal/', '/fr/executive-journal/', '/uitvoering-resultaat/', '/fr/uitvoering-resultaat/', '/en/uitvoering-resultaat/', '/uitdagingen/', '/fr/defis/', '/en/challenges/']) {
     await page.goto(new URL(route, baseURL).href);
     const links = page.locator('.sections a');
     const labels = {
-      nl: ['Home', 'SEI-framework', 'Strategische diagnose', 'Process mining', 'Uitvoering & resultaat', 'Executive Journal'],
-      fr: ['Accueil', 'Cadre SEI', 'Diagnostic stratégique', 'Process mining', 'Exécution et résultats', 'Executive Journal'],
-      en: ['Home', 'SEI framework', 'Strategic diagnosis', 'Process mining', 'Execution and results', 'Executive Journal'],
+      nl: ['Home', 'SEI-framework', 'Strategische diagnose', 'Process mining', 'Uitvoering & resultaat', 'Uitdagingen', 'Executive Journal'],
+      fr: ['Accueil', 'Cadre SEI', 'Diagnostic stratégique', 'Process mining', 'Exécution et résultats', 'Défis', 'Executive Journal'],
+      en: ['Home', 'SEI framework', 'Strategic diagnosis', 'Process mining', 'Execution and results', 'Challenges', 'Executive Journal'],
     };
     await expect(links).toHaveText(labels[route.split('/')[1]] || labels.nl);
     for (const href of await links.evaluateAll(nodes => nodes.map(node => node.href))) {
@@ -124,7 +124,7 @@ test('the compact language selector sits to the left of the closed mobile menu',
   }
 });
 
-test('mobile menu shows six inset rows, the active page and a close icon', async ({page}) => {
+test('mobile menu shows seven inset rows, the active page and a close icon', async ({page}) => {
   for (const width of [320,390]) {
     await page.setViewportSize({width,height:844});
     for (const route of ['/','/fr/framework/','/en/executive-journal/']) {
@@ -139,7 +139,7 @@ test('mobile menu shows six inset rows, the active page and a close icon', async
       const bounds = await panel.boundingBox();
       const rows = await panel.locator('a').evaluateAll(links =>
         links.map(link => link.getBoundingClientRect().toJSON()));
-      expect(rows).toHaveLength(6);
+      expect(rows).toHaveLength(7);
       rows.forEach((row,i) => {
         expect(row.x).toBe(rows[0].x);
         expect(row.width).toBe(rows[0].width);
@@ -152,6 +152,25 @@ test('mobile menu shows six inset rows, the active page and a close icon', async
       await expect(page.locator('#site-menu')).toBeHidden();
     }
   }
+});
+
+test('portfolio challenges open from the main menu in all three languages', async ({page}) => {
+  await page.setViewportSize({width:320,height:740});
+  for (const [home, route] of [['/', '/uitdagingen/'], ['/fr/', '/fr/defis/'], ['/en/', '/en/challenges/']]) {
+    await page.goto(new URL(home,baseURL).href);
+    await page.locator('.menu-toggle').click();
+    await page.locator('.sections a[href="' + route + '"]').click();
+    await expect(page).toHaveURL(new URL(route,baseURL).href);
+    const sections = page.locator('main .challenge');
+    await expect(sections).toHaveCount(6);
+    for (const section of await sections.all()) await expect(section.locator('dl dt')).toHaveCount(3);
+    await page.locator('.sei-topics a[href="#opschalen"]').click();
+    await expect(page).toHaveURL(new URL(route+'#opschalen',baseURL).href);
+    await expect(page.locator('#opschalen table')).toContainText(/92\s*%.*78\s*%/s);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  }
+  await page.getByRole('combobox').selectOption('/fr/defis/');
+  await expect(page).toHaveURL(new URL('/fr/defis/',baseURL).href);
 });
 
 test('language links reach the translated framework without JavaScript', async ({browser}) => {

@@ -5,9 +5,9 @@ const {readRegularFile} = require('./file-reader.cjs');
 const productionOrigin = 'https://grow-faster.be';
 const journalIssuePath = '/executive-journal/issue-2026-11.html';
 const seiLocales = [
-  { route: '/', lang: 'nl-BE', sources: 'Bronnen' },
-  { route: '/fr/', lang: 'fr-BE', sources: 'Sources' },
-  { route: '/en/', lang: 'en-GB', sources: 'Evidence' },
+  { route: '/', lang: 'nl-BE', sources: 'Bronnen', challenges: '/uitdagingen/' },
+  { route: '/fr/', lang: 'fr-BE', sources: 'Sources', challenges: '/fr/defis/' },
+  { route: '/en/', lang: 'en-GB', sources: 'Evidence', challenges: '/en/challenges/' },
 ];
 
 async function readReleaseHeadings(page, sourceRoot = path.resolve(__dirname, '..')) {
@@ -70,7 +70,7 @@ async function verifySeiHomepage(page) {
   const response = await page.goto(site + '/');
   if (response?.status() !== 200) throw Error('SEI homepage unavailable');
   const results = [];
-  for (const { route: path, lang, sources } of seiLocales) {
+  for (const { route: path, lang, sources, challenges } of seiLocales) {
     if (new URL(page.url()).pathname !== path) {
       await page.getByRole('combobox').selectOption(path);
     }
@@ -101,16 +101,18 @@ async function verifySeiHomepage(page) {
       throw Error('Missing SEI contact action in ' + lang);
     }
     const links = page.locator('.sections a');
-    if (await links.count() !== 6) throw Error('Unexpected navigation at ' + path);
-    for (const [index, slug] of [[3, 'process-mining/'], [4, 'uitvoering-resultaat/'], [5, 'executive-journal/']]) {
-      const route = path + slug;
+    if (await links.count() !== 7) throw Error('Unexpected navigation at ' + path);
+    for (const [index, route] of [[3, path + 'process-mining/'], [4, path + 'uitvoering-resultaat/'], [5, challenges], [6, path + 'executive-journal/']]) {
       if (await links.nth(index).getAttribute('href') !== route) throw Error('Missing menu destination ' + route);
       const destination = await page.goto(site + route);
       if (destination?.status() !== 200 || await page.locator('html').getAttribute('lang') !== lang ||
           await page.locator('link[rel=canonical]').getAttribute('href') !== site + route) {
         throw Error('Unexpected published page at ' + route);
       }
-      if (slug === 'executive-journal/' &&
+      if (route === challenges && await page.locator('main .challenge h2').count() !== 6) {
+        throw Error('Expected six portfolio challenges in ' + lang);
+      }
+      if (route === path + 'executive-journal/' &&
           !await page.locator(`main a[href="${journalIssuePath}#pagina-1"]`).count()) {
         throw Error('Missing direct link to the Executive Journal in ' + lang);
       }

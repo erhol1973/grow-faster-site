@@ -351,12 +351,30 @@ test('the Executive Journal opens all 33 pages without a reader account', async 
     expect(right.x).toBeGreaterThanOrEqual(front.x + front.width - 1);
   }
   await page.emulateMedia({reducedMotion:'no-preference'});
-  const turned = await next.evaluate(button => {
-    button.click();
-    const leaf = document.querySelector('.reader-turn-leaf');
-    return Boolean(leaf?.getAnimations().some(animation => animation.playState === 'running'));
+  const turn = await next.evaluate(button => {
+    const animate = Element.prototype.animate;
+    let leafAnimation;
+    // WebKit can leave a new animation pending until the next rendering frame.
+    Element.prototype.animate = function (...args) {
+      const animation = animate.apply(this, args);
+      if (this.matches('.reader-turn-leaf')) leafAnimation = animation;
+      return animation;
+    };
+    try {
+      button.click();
+    } finally {
+      Element.prototype.animate = animate;
+    }
+    return {
+      faces: document.querySelectorAll('.reader-turn-leaf .reader-turn-face').length,
+      transforms: leafAnimation?.effect.getKeyframes().map(frame => frame.transform),
+      duration: leafAnimation?.effect.getTiming().duration,
+    };
   });
-  expect(turned).toBe(true);
+  expect(turn.faces).toBe(2);
+  expect(turn.transforms).toHaveLength(2);
+  expect(turn.transforms[1]).toContain('rotateY(-180deg)');
+  expect(turn.duration).toBeGreaterThan(0);
   await expect(page.locator('.reader-turn')).toHaveCount(0);
   await page.emulateMedia({reducedMotion:'reduce'});
   await expect(page.locator('#pagina-2')).toBeVisible();

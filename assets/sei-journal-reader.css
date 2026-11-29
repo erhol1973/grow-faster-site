@@ -213,3 +213,59 @@
     break-inside:avoid; break-after:page; print-color-adjust:exact;
   }
 }
+
+/* Physical edition: artwork within the reader's shared A4 page box. */
+#ej-page-1[data-kind=cover] {
+  isolation:isolate;
+  background:#071a2c;
+  color:#fff;
+  --paper-line:#adc9d5;
+  --paper-accent:#b7efff;
+}
+#ej-page-1[data-kind=cover] > img {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  margin:0;
+  object-fit:cover;
+  object-position:22% center;
+  filter:saturate(.77);
+  z-index:-2;
+}
+#ej-page-1[data-kind=cover]::after {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:0;
+  pointer-events:none;
+  background:linear-gradient(180deg,rgba(3,17,31,.87),rgba(3,17,31,.48) 20%,transparent 40%,rgba(3,17,31,.08) 48%,rgba(3,17,31,.94) 74%,#061726 100%);
+}
+.print-cover-head, .print-cover-story { position:absolute; inset-inline:7.2cqw; }
+.print-cover-head { top:5.9cqw; }
+.print-edition, #ej-page-3 .print-toc-head {
+  display:flex; justify-content:space-between; align-items:center;
+  font:700 2.55cqw/1.25 Arial,sans-serif;
+  text-transform:uppercase; letter-spacing:.09em;
+}
+.print-edition { border-bottom:.37cqw solid #a5e8ff; padding-bottom:1.6cqw; color:#fff; }
+.print-name { margin-top:2cqw; font:600 8.7cqw/.98 Georgia,serif; color:white; letter-spacing:-.06em; }
+.print-cover-story { bottom:12cqw; }
+.print-cover-story::before { content:""; display:block; width:9cqw; height:.75cqw; background:#6fd9ff; margin-bottom:2.7cqw; }
+#ej-page-1 .print-cover-story h2 { margin:0; font:600 8.25cqw/1.03 Georgia,serif; letter-spacing:-.045em; color:white; }
+#ej-page-1 .print-cover-story h2 em { display:block; color:#aee9ff; font-weight:400; }
+#ej-page-1 .print-cover-story p { margin:3.5cqw 0 0; max-width:74cqw; color:white; font:500 3.45cqw/1.32 Arial,sans-serif; }
+#ej-page-3[data-kind=contents] { background:#f8f7f2; color:#101f30; --paper-accent:#065793; --paper-line:#9eacb6; }
+#ej-page-3 .print-toc-head { margin:6cqw 7.5cqw 0; padding-top:1.55cqw; border-top:.65cqw solid #102f48; color:#153753; }
+#ej-page-3[data-kind=contents] > h2 { font:500 9cqw/1 Georgia,serif; letter-spacing:-.055em; margin-block:5cqw 2.6cqw; }
+#ej-page-3[data-kind=contents] > p { font-size:3.35cqw; line-height:1.3; max-width:77cqw; }
+#ej-page-3 .ej-index { margin-block:4.7cqw 0; }
+#ej-page-3 .ej-index li a { grid-template-columns:23cqw 1fr; gap:2cqw; align-items:center; min-height:15cqw; padding:1.8cqw 0; }
+#ej-page-3 .ej-index-range { display:flex; align-items:baseline; color:#075780; font:450 7.5cqw/1 Georgia,serif; letter-spacing:-.065em; }
+#ej-page-3 .ej-index-range small { font:500 2.6cqw/1 Arial,sans-serif; margin-left:.65cqw; letter-spacing:0; }
+#ej-page-3 .ej-index-title { color:#112a3c; font:600 4.45cqw/1.08 Georgia,serif; letter-spacing:-.03em; }
+#ej-page-3 .ej-index-title small { display:block; color:#09597e; font:700 2.3cqw/1.3 Arial,sans-serif; letter-spacing:.07em; text-transform:uppercase; margin-bottom:.65cqw; }
+#ej-page-3 .ej-index a:focus-visible { outline:2px solid #005989; outline-offset:2px; }
+/* The review issue overrides the generic excerpt styles on these two sheets. */
+[data-journal-reader] #ej-page-1[data-kind=cover] > img {width:100%;height:100%;margin:0;object-position:76% 50%;}
+[data-journal-reader] #ej-page-3[data-kind=contents] > .ej-running.print-toc-head {display:flex;justify-content:space-between;gap:1em;}

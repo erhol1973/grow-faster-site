@@ -182,3 +182,108 @@
 }
 
 .ej-edition [data-journal-providers] button:disabled { color:#526474; background:#f3f5f6; cursor:default; }
+
+/* Executive Journal — issue cover */
+.ej-cover.ej-front {
+  position:relative; isolation:isolate; overflow:hidden; display:grid;
+  grid-template-rows:auto 1fr auto; min-height:clamp(32rem,55vw,40rem);
+  padding:0 clamp(1.15rem,4.5vw,3.5rem); background:#092e50; color:#fff;
+}
+.ej-front > .ej-front-image,.ej-front::before {position:absolute;inset:0;width:100%;height:100%;z-index:-2;}
+.ej-front > .ej-front-image {object-fit:cover;object-position:center 35%;filter:saturate(.62);}
+.ej-front::before {content:"";z-index:-1;background:linear-gradient(0deg,rgba(3,24,46,.97),transparent 49%),linear-gradient(90deg,rgba(4,30,58,.98) 0%,rgba(5,37,70,.94) 29%,rgba(5,41,81,.48) 60%,rgba(4,34,69,.1)),linear-gradient(180deg,rgba(2,23,46,.64),transparent 26%);}
+.ej-front .ej-front-mast {display:flex;align-items:end;justify-content:space-between;gap:.75rem;border-bottom:1px solid #b8d4e397;padding:clamp(1.15rem,2.8vw,2rem) 0 1rem;}
+.ej-front-brand,.ej-front-date,.ej-front-topic,.ej-front-lines strong {font:650 .73rem/1.4 'Hanken Grotesk',sans-serif;letter-spacing:.08em;text-transform:uppercase;}
+.ej-front .ej-front-mast p {margin:.13em 0 0;color:white;font:650 clamp(1.38rem,2.65vw,2.15rem)/1.05 'Hanken Grotesk',sans-serif;letter-spacing:-.045em;}
+.ej-front-date {display:grid;gap:.18em;text-align:end;font-size:.7rem;}
+.ej-front-story {align-self:end;padding:clamp(2.5rem,7vw,6.25rem) 0 clamp(1.3rem,3vw,2.35rem);max-width:34rem;}
+.ej-front .ej-front-topic {display:flex;align-items:center;gap:.65rem;color:#cdeaf6;margin:0 0 .65rem;}
+.ej-front-topic::before {content:"";width:1.9rem;border-top:2px solid #a4d7ee;}
+.ej-cover.ej-front h1 {font:500 clamp(2.05rem,4.65vw,3.85rem)/1.03 Georgia,serif;letter-spacing:-.045em;margin:0;color:white;max-width:16ch;text-wrap:balance;}
+.ej-front h1 em {display:block;color:#c6e5f3;font-weight:400;}
+.ej-front .ej-front-lead {max-width:39ch;margin:.85rem 0 1.05rem;color:white;font:450 clamp(.98rem,1.5vw,1.09rem)/1.45 'Hanken Grotesk',sans-serif;}
+.ej-front .ej-front-read {display:inline-flex;align-items:center;justify-content:space-between;gap:1.7rem;min-height:44px;padding:.6rem 1.15rem;background:white;color:#102f50;text-decoration:none;font-weight:700;}
+.ej-front-read span {font-size:1.2em;}
+.ej-front .ej-front-lines {display:flex;align-items:center;flex-wrap:wrap;gap:.2rem 1.55rem;border-top:1px solid #b8d4e397;padding:.55rem 0;}
+.ej-front-lines strong {color:#cdeaf6;}
+.ej-front .ej-front-lines a {display:inline-flex;min-height:44px;align-items:center;gap:.5rem;color:white;font-size:.9rem;text-decoration:none;}
+.ej-front-lines a span {color:#cdeaf6;font:italic 1.15em Georgia,serif;}
+.ej-front a:hover {text-decoration:underline;text-underline-offset:.2em;}
+.ej-edition .ej-front a:focus-visible {outline:3px solid #9bdfff;outline-offset:3px;}
+@media(max-width:620px){
+ .ej-cover.ej-front {min-height:0;}
+ .ej-front::before {background:linear-gradient(0deg,#072a48 3%,rgba(3,28,53,.93) 35%,rgba(4,29,53,.07) 83%),linear-gradient(180deg,rgba(3,23,45,.79),transparent 25%);}
+ .ej-front > .ej-front-image {object-position:57% 26%;}
+ .ej-front-story {padding:clamp(5.3rem,21vw,8.7rem) 0 1.15rem;}
+ .ej-front .ej-front-mast {padding:.88rem 0 .65rem;}
+ .ej-front .ej-front-lines {display:grid;gap:0; padding:.65rem 0;}
+ .ej-front .ej-front-lines a {min-height:44px;}
+}
+
+.ej-letter-opening::first-letter {
+  float:left;
+  margin:.08em .1em 0 0;
+  color:#125986;
+  font:500 2.95em/.8 Georgia,serif;
+}
+.ej-editorial .ej-letter-quote,
+#ej-page-2 > .ej-letter-quote {
+  border:0;
+  border-inline-start:3px solid #2582bc;
+  color:#163d60;
+  font-family:Georgia,serif;
+  font-weight:400;
+  font-style:italic;
+}
+.ej-editorial .ej-letter-quote { margin:1em 0 .7em; padding:0 0 0 .85em; font-size:1.13rem; line-height:1.38; }
+.ej-editorial .ej-letter-signature { margin:1em 0 1.4em; font-size:.92rem; font-weight:650; }
+#ej-page-2 > .ej-letter-quote { clear:both; margin:2.5cqw 7.5cqw; padding:0 0 0 2.5cqw; font-size:4.2cqw; line-height:1.2; }
+#ej-page-2 > .ej-letter-signature { margin-top:2.5cqw; font-size:2.9cqw; line-height:1.35; font-weight:650; }
+
+.ej-layout>.ej-portal {grid-column:1/-1; min-width:0; border-color:#123c42}
+.ej-portal-head {display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:.4rem 1.3rem}
+.ej-portal-head h2 {margin:0; font-size:clamp(1.65rem,3.7vw,2.55rem); line-height:1.08; letter-spacing:-.04em}
+.ej-portal-head>span,.ej-portal-tag,.ej-portal-desk small {font:650 .8rem/1.45 'Hanken Grotesk',sans-serif;color:#365b5b}
+.ej-portal-nav {display:flex; flex-wrap:wrap; gap:0 1.1rem; border-block:1px solid #a9bab6; margin:.9rem 0 1.35rem}
+.ej-portal-nav>a {display:inline-flex; align-items:center; min-height:44px; font-size:.88rem; font-weight:650; color:#194643; text-decoration:none}
+.ej-portal-nav>a:hover,.ej-portal-nav>a:focus-visible {text-decoration:underline; text-underline-offset:.22em}
+.ej-portal-grid {display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:1.25rem 2rem}
+.ej-portal-card {min-width:0; scroll-margin-top:11rem; border-top:1px solid #bbc7c4; padding-top:.85rem}
+.ej-portal-story {display:grid; grid-template-columns:minmax(90px,.7fr) minmax(0,1.2fr); gap:1rem; text-decoration:none; color:#172d30; align-items:start}
+.ej-portal-story>img {width:100%; height:auto; aspect-ratio:4/3; object-fit:cover; margin:0}
+.ej-portal-card:first-child {grid-row:span 2; border:0; padding:0; background:#113a3c}
+.ej-portal-card:first-child .ej-portal-story {display:block;color:#fff}
+.ej-portal-card:first-child img {aspect-ratio:1.95;display:block}
+.ej-portal-card:first-child .ej-portal-story-copy {padding:1rem clamp(1.1rem,2vw,1.7rem) 1.5rem}
+.ej-portal .ej-portal-tag {margin:0 0 .45rem; color:#216459; font-size:.78rem; font-weight:750; line-height:1.4}
+.ej-portal .ej-portal-tag span {font-weight:500; white-space:nowrap}
+.ej-portal .ej-portal-story h3 {margin:0; font:600 clamp(1.15rem,2.1vw,1.55rem)/1.13 Georgia,serif; color:inherit; letter-spacing:-.035em}
+.ej-portal .ej-portal-card:first-child h3 {font-size:clamp(1.55rem,3.4vw,2.4rem)}
+.ej-portal .ej-portal-deck {margin:.45rem 0 0; color:#334747; font-size:1rem; line-height:1.45}
+.ej-portal .ej-portal-card:first-child .ej-portal-tag {color:#b0e0cf}
+.ej-portal .ej-portal-card:first-child .ej-portal-deck {color:#e2efeb}
+.ej-portal-story:hover h3,.ej-portal-story:focus-visible h3 {text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.17em}
+.ej-portal-desk {background:#f0f3ef; padding:1rem 1.2rem; margin-top:1.5rem; border-left:4px solid #347760}
+.ej-portal-desk h3 {margin:0 0 .5rem; font:650 1.1rem/1.3 'Hanken Grotesk',sans-serif; color:#193c37}
+.ej-portal-desk ul {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; margin:0; padding:0; list-style:none}
+.ej-portal-desk li a {min-height:44px; display:flex; align-items:center; justify-content:space-between; gap:.5rem; border-top:1px solid #a5b5aa; font-weight:650; color:#213d38; text-decoration:none}
+.ej-portal-desk li a:hover span {text-decoration:underline}
+.ej-portal-desk small {white-space:nowrap}
+.ej-portal a:focus-visible {outline:3px solid #0b6cb2; outline-offset:3px}
+@media(max-width:760px){
+  .ej-portal-grid {grid-template-columns:minmax(0,1fr); gap:1.1rem}
+  .ej-portal-card:first-child {grid-row:auto}
+  .ej-portal-story {grid-template-columns:minmax(72px,.52fr) minmax(0,1.1fr); gap:.8rem}
+  .ej-portal-desk ul {grid-template-columns:1fr; gap:0}
+  .ej-portal-nav {column-gap:.9rem}
+}
+
+.ej-layout {grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:start;}
+.ej-layout>.ej-editorial {grid-column:1;}
+.ej-layout>.ej-signal {grid-column:2;background:#eaf3fa;padding:clamp(1.2rem,3vw,2.25rem);border-top:3px solid #156ea5;scroll-margin-top:9rem;}
+.ej-signal h2 {font:650 clamp(1.3rem,2.4vw,1.85rem)/1.1 'Hanken Grotesk',sans-serif;letter-spacing:-.035em;margin:.5rem 0;}
+.ej-signal .ej-stat {color:#125787;font:650 clamp(3.1rem,7vw,5.5rem)/1 'Hanken Grotesk',sans-serif;letter-spacing:-.075em;margin:.45rem 0;}
+.ej-signal p {max-width:42ch;}
+.ej-signal a {display:inline-flex;align-items:center;min-height:44px;color:#164b72;font-weight:650;}
+@media(max-width:48rem){.ej-layout {grid-template-columns:minmax(0,1fr);}.ej-layout>.ej-signal {grid-column:1;}}
+@media(max-width:620px){.ej-front > .ej-front-image {object-position:82% 24%;}}

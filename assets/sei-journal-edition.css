@@ -45,9 +45,7 @@
 .ej-imprint { color:#b3d9f2; }
 .ej-edition-mark { display:grid; gap:.15rem; color:#c4deee; text-align:right; }
 .ej-cover-feature { display:grid; grid-template-columns:minmax(0, .78fr) minmax(0,1.1fr); }
-.ej-cover-photo { margin:0; grid-area:1/2; align-self:stretch; position:relative; min-height:clamp(19rem,26vw,22rem); overflow:hidden; background:linear-gradient(135deg,#0b2545 0%,#174b6e 54%,#75bae1 100%); }
-.ej-cover-photo::before { content:""; position:absolute; inset:20% 14% 26%; border:1px solid rgba(255,255,255,.34); transform:skewY(-12deg); background:repeating-linear-gradient(90deg,transparent 0 17%,rgba(255,255,255,.12) 17.2% 17.6%,transparent 17.8% 26%); }
-.ej-cover-photo::after { content:""; position:absolute; left:14%; right:14%; bottom:18%; height:1px; background:rgba(255,255,255,.55); box-shadow:0 -2.2rem 0 rgba(255,255,255,.26),0 -4.4rem 0 rgba(255,255,255,.18); }
+.ej-cover-photo { margin:0; grid-area:1/2; align-self:stretch; position:relative; min-height:clamp(19rem,26vw,22rem); overflow:hidden; background:#0b2640; }
 .ej-cover-photo img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 39%; }
 .ej-cover-copy {
   grid-area:1/1; align-self:center; min-width:0;
@@ -163,7 +161,7 @@
 }
 @media (max-width:38rem) {
   .ej-cover-feature { grid-template-columns:1fr; }
-  .ej-cover-photo { grid-area:auto; min-height:0; aspect-ratio:2.1; }
+  .ej-cover-photo { grid-area:auto; min-height:0; aspect-ratio:3/2; }
   .ej-cover-copy { grid-area:auto; padding:1.2rem 1.15rem; }
   .ej-cover-foot { margin-top:.75rem; }
   .ej-cover-head { padding:.7rem 1rem; }

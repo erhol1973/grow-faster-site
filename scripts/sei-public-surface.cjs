@@ -8,6 +8,7 @@ const publicFiles = [
   'favicon.ico', 'img/favicon.svg', 'img/grow-faster-logo-light.svg', 'img/grow-faster-logo-dark.svg',
   'assets/sei-route-actions.css', 'assets/sei-shell.css', 'assets/sei-navigation.js', 'assets/sei-homepage.css', 'assets/sei-home-language.js',
   'assets/fonts/hanken-grotesk-latin.woff2', 'assets/fonts/hanken-grotesk-OFL.txt',
+  'img/sei-strategie-atomium.webp', 'img/sei-strategie-atomium-760.webp',
   'img/sei-boardroom.webp', 'img/sei-review.webp', 'img/sei-discussion.webp',
   'img/sei-fr-boardroom.webp',
   'img/sei-fr-review.webp',

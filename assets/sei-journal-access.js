@@ -76,6 +76,7 @@
   const publicReader = reader.cloneNode(true);
   const newsstand = cover.closest('.ej-layout') || cover;
   let activeReader = reader;
+  let requestedIndex = 0;
   let token;
   let secondStep = false;
   let expiryTimer;
@@ -163,7 +164,7 @@
     if (dialog.open) dialog.close();
     newsstand.hidden = panel.hidden = true;
     next.hidden = false;
-    window.GrowFasterJournalReader.mount(next);
+    window.GrowFasterJournalReader.mount(next, newPages ? requestedIndex : 0);
     focus(next);
   }
 
@@ -258,7 +259,7 @@
     const verifier = base64url(crypto.getRandomValues(new Uint8Array(48)));
     const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
     // Email links can open in a new tab. Only the temporary PKCE verifier is stored.
-    localStorage.setItem(flowKey, JSON.stringify({mode, verifier, started: Date.now()}));
+    localStorage.setItem(flowKey, JSON.stringify({mode, verifier, requestedIndex, started: Date.now()}));
     return {code_challenge: base64url(new Uint8Array(digest)), code_challenge_method: 's256'};
   }
 
@@ -534,6 +535,7 @@
           !/^[\w-]{64}$/.test(flow.verifier)) throw new Error('flow');
       const session = await json('/auth/v1/token?grant_type=pkce', 'POST',
         {auth_code: code, code_verifier: flow.verifier}, null, signal);
+      requestedIndex = Number.isInteger(flow.requestedIndex) ? flow.requestedIndex : 0;
       await beginVerification(session, flow.mode, signal);
     }, t.expired);
   }
@@ -548,6 +550,7 @@
     }
     event.preventDefault();
     if (action.hasAttribute('data-journal-open')) {
+      requestedIndex = Number(action.dataset.journalStart || 1) - 1;
       showPanel();
       if (secondStep) { loadEdition(); return; }
       openingDialog = true;

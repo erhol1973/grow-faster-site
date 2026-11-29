@@ -302,7 +302,14 @@ test('the Executive Journal identifies the issue and its monthly publication', a
       images.map(image => image.getAttribute('src')).filter(Boolean));
     expect(new Set(sources).size).toBeGreaterThanOrEqual(3);
     await expect(page.locator('main [data-journal-open]').first()).toBeVisible();
-    await expect(page.locator('[data-journal-reader] [data-journal-page]')).toHaveCount(5);
+    await expect(page.locator('[data-journal-reader] [data-journal-page]')).toHaveCount(7);
+    await expect(page.locator('#editorial .ej-editorial-title')).toBeVisible();
+    const contents = page.locator('#inhoud .ej-toc');
+    expect(await contents.locator('[data-ej-chapter-start]').evaluateAll(items =>
+      items.map(item => Number(item.dataset.ejChapterStart)))).toEqual([1, 8, 14, 21, 28]);
+    const ranges = await contents.locator('.ej-range').allTextContents();
+    expect(ranges.map(range => range.match(/\d+/g)?.map(Number))).toEqual(
+      [[1, 7], [8, 13], [14, 20], [21, 27], [28, 30]]);
     const graph = await page.locator('script[type="application/ld+json"]').evaluate(el => JSON.parse(el.textContent)['@graph']);
     const issue = graph.find(node => node['@type'] === 'PublicationIssue');
     const magazine = graph.find(node => node['@type'] === 'Periodical');
@@ -360,7 +367,8 @@ test('sample pages turn in both directions on mobile and in desktop spreads', as
     const reader = page.locator('[data-journal-reader]:visible');
     const pages = reader.locator('[data-journal-page]');
     const total = await pages.count();
-    expect(total).toBe(5);
+    expect(total).toBe(7);
+    await expect(reader.locator('[data-journal-chapter]')).toBeHidden();
     const previous = reader.locator('.ej-previous');
     const next = reader.locator('.ej-next');
     await expect(previous).toBeVisible();
@@ -461,6 +469,11 @@ test('readers must complete a second factor before the full edition is requested
   await code.press('Enter');
   await expect(page.locator('[data-journal-reader]:visible [data-journal-page]')).toHaveCount(30);
   await expect(page.getByRole('heading', {name:'Private test page 1', exact:true})).toBeVisible();
+  const chapters = page.locator('[data-journal-reader]:visible select[data-journal-chapter]');
+  await expect(chapters).toBeVisible();
+  await expect(chapters.locator('option')).toHaveCount(5);
+  await chapters.selectOption({index:4});
+  await expect(page.getByRole('heading', {name:'Private test page 28', exact:true})).toBeVisible();
   expect(privateReads).toBe(1);
 });
 
@@ -529,11 +542,15 @@ test('the issue contains a readable excerpt with JavaScript disabled', async ({b
   const context = await browser.newContext({javaScriptEnabled:false, viewport:{width:390, height:844}});
   try {
     const page = await context.newPage();
-    await page.goto(new URL('/executive-journal/', baseURL).href);
-    const excerpt = page.locator('#journal-excerpt');
-    await expect(excerpt.getByRole('heading', {level:2})).toBeVisible();
-    await expect(excerpt.locator('article')).toHaveCount(5);
-    await expect(excerpt.locator('p').first()).toContainText(/\S/);
+    for (const prefix of ['/', '/fr/', '/en/']) {
+      await page.goto(new URL(prefix + 'executive-journal/', baseURL).href);
+      const excerpt = page.locator('#journal-excerpt');
+      await expect(excerpt.getByRole('heading', {level:2})).toBeVisible();
+      await expect(excerpt.locator('article')).toHaveCount(7);
+      await expect(excerpt.locator('article').last()).toBeVisible();
+      const headings = await excerpt.locator('article h3').allTextContents();
+      expect(headings).toEqual(await page.locator('[data-journal-reader] [data-journal-page] h2').allTextContents());
+    }
   } finally {
     await context.close();
   }

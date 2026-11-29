@@ -13,10 +13,13 @@
   scroll-margin-top: 9rem;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-areas: 'prev status next' 'pages pages pages';
+  grid-template-areas:'back back back' 'chapters chapters chapters' 'prev status next' 'pages pages pages';
   align-items: center;
   gap: .75rem;
 }
+.ej-back { grid-area:back; }
+.ej-chapters { grid-area:chapters; display:flex; align-items:center; flex-wrap:wrap; gap:.6rem; min-width:0; color:#264e68; font-weight:650; }
+.ej-chapters select { max-width:100%; min-height:44px; padding:.45rem .65rem; color:#153c59; background:#fff; border:1px solid #7592a6; border-radius:.25rem; font:inherit; }
 [data-journal-reader]:focus-visible,
 [data-journal-reader] .ej-turn:focus-visible { outline: 3px solid #1766a2; outline-offset: 3px; }
 .ej-page-status {
@@ -73,7 +76,7 @@
 }
 @media (min-width: 66rem) {
   [data-journal-reader] {
-    grid-template-areas: '. status .' 'prev pages next';
+    grid-template-areas:'back back back' 'chapters chapters chapters' '. status .' 'prev pages next';
     column-gap: clamp(.75rem, 1.5vw, 1.4rem);
   }
   [data-journal-pages] { grid-template-columns: repeat(2, minmax(0, 1fr)); }

@@ -3,9 +3,9 @@
 
   const instances = new WeakMap();
   const labels = {
-    nl: { reader: 'Executive Journal lezen', previous: 'Vorige pagina', next: 'Volgende pagina', page: 'Pagina', of: 'van' },
-    fr: { reader: 'Lire l’Executive Journal', previous: 'Page précédente', next: 'Page suivante', page: 'Page', of: 'sur' },
-    en: { reader: 'Read the Executive Journal', previous: 'Previous page', next: 'Next page', page: 'Page', of: 'of' }
+    nl: { reader: 'Executive Journal lezen', chapter: 'Hoofdstuk', previous: 'Vorige pagina', next: 'Volgende pagina', page: 'Pagina', of: 'van' },
+    fr: { reader: 'Lire l’Executive Journal', chapter: 'Chapitre', previous: 'Page précédente', next: 'Page suivante', page: 'Page', of: 'sur' },
+    en: { reader: 'Read the Executive Journal', chapter: 'Chapter', previous: 'Previous page', next: 'Next page', page: 'Page', of: 'of' }
   };
 
   function mount(region, startPage) {
@@ -45,6 +45,22 @@
     }
     const previous = arrow('previous', words.previous, '‹');
     const next = arrow('next', words.next, '›');
+    const chapterSelect = document.createElement('select');
+    chapterSelect.dataset.journalChapter = '';
+    chapterSelect.setAttribute('aria-controls', pagesContainer.id);
+    for (const heading of document.querySelectorAll('[data-ej-chapter-start]')) {
+      const pageNumber = Number(heading.dataset.ejChapterStart);
+      if (pageNumber > 0 && pageNumber <= pages.length) {
+        chapterSelect.add(new Option(pageNumber + ' · ' + heading.textContent.trim(), String(pageNumber - 1)));
+      }
+    }
+    if (chapterSelect.length > 1) {
+      const label = document.createElement('label');
+      label.className = 'ej-chapters';
+      label.append(words.chapter, chapterSelect);
+      region.insertBefore(label, pagesContainer);
+      chapterSelect.addEventListener('change', () => render(Number(chapterSelect.value)));
+    }
     region.insertBefore(previous, pagesContainer);
     region.insertBefore(status, pagesContainer);
     region.insertBefore(next, pagesContainer);
@@ -65,6 +81,9 @@
       pages.forEach((page, index) => {
         page.hidden = index < cursor || index >= end;
       });
+      for (const option of chapterSelect.options) {
+        if (Number(option.value) < end) chapterSelect.value = option.value;
+      }
       previous.setAttribute('aria-disabled', String(cursor === 0));
       next.setAttribute('aria-disabled', String(end === pages.length));
       const range = end === cursor + 1 ? String(end) : (cursor + 1) + '–' + end;

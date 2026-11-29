@@ -297,13 +297,170 @@ test('process mining offers a decision check and a local diagnosis route', async
 test('the Executive Journal identifies the issue and its monthly publication', async ({page}) => {
   for (const prefix of ['/','/fr/','/en/']) {
     await page.goto(new URL(prefix + 'executive-journal/',baseURL).href);
-    await expect(page.getByRole('article')).toContainText(/novemb(?:er|re) 2026/i);
-    await expect(page.locator('article img')).toHaveCount(3);
+    await expect(page.locator('main')).toContainText(/novemb(?:er|re) 2026/i);
+    const sources = await page.locator('main img').evaluateAll(images =>
+      images.map(image => image.getAttribute('src')).filter(Boolean));
+    expect(new Set(sources).size).toBeGreaterThanOrEqual(3);
+    await expect(page.locator('main [data-journal-open]').first()).toBeVisible();
     const graph = await page.locator('script[type="application/ld+json"]').evaluate(el => JSON.parse(el.textContent)['@graph']);
     const issue = graph.find(node => node['@type'] === 'PublicationIssue');
     const magazine = graph.find(node => node['@type'] === 'Periodical');
     expect(magazine.name).toBe('Executive Journal');
     expect(issue.isPartOf['@id']).toBe(magazine['@id']);
     expect(graph.find(node => node['@type'] === 'Article').isPartOf['@id']).toBe(issue['@id']);
+  }
+});
+
+test('a cover opens the access dialog and dismissal displays the reading options', async ({page}) => {
+  for (const prefix of ['/', '/fr/', '/en/']) {
+    await page.goto(new URL(prefix + 'executive-journal/', baseURL).href);
+    const cover = page.locator('[data-journal-open]').first();
+    const dialog = page.locator('dialog[data-journal-dialog]');
+    const options = page.locator('[data-journal-access]');
+    await expect(dialog).toBeHidden();
+    await cover.focus();
+    await page.keyboard.press('Enter');
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toHaveAccessibleName(/\S/);
+    if (prefix === '/fr/') {
+      await dialog.locator('[data-journal-close]').click();
+    } else {
+      await page.keyboard.press('Escape');
+    }
+    await expect(dialog).toBeHidden();
+    await expect(options).toBeVisible();
+    await expect(options.locator('[data-journal-sample]')).toBeVisible();
+  }
+});
+
+test('the Journal topic row links to the cover and contents in every language', async ({page}) => {
+  for (const prefix of ['/', '/fr/', '/en/']) {
+    await page.goto(new URL(prefix + 'executive-journal/', baseURL).href);
+    const topics = page.locator('nav.sei-topics');
+    await expect(topics).toBeVisible();
+    await expect(topics).toHaveAccessibleName(/\S/);
+    for (const section of ['inhoud', 'cover']) {
+      const link = topics.locator('a[href$="#' + section + '"]');
+      await link.click();
+      await expect(page.locator('#' + section)).toBeInViewport();
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      await page.evaluate(() => innerWidth + 1));
+  }
+});
+
+test('sample pages turn in both directions on mobile and in desktop spreads', async ({page}) => {
+  for (const [width, stride] of [[390, 1], [1440, 2]]) {
+    await page.setViewportSize({width, height:860});
+    await page.goto(new URL('/executive-journal/', baseURL).href);
+    await page.locator('[data-journal-open]').first().click();
+    await page.keyboard.press('Escape');
+    await page.locator('[data-journal-access] [data-journal-sample]').click();
+    const reader = page.locator('[data-journal-reader]:visible');
+    const pages = reader.locator('[data-journal-page]');
+    const total = await pages.count();
+    expect(total).toBeGreaterThanOrEqual(2);
+    const previous = reader.locator('.ej-previous');
+    const next = reader.locator('.ej-next');
+    await expect(previous).toBeVisible();
+    await expect(next).toBeVisible();
+    await expect(previous).toBeDisabled();
+    for (let start = 0; start < total; start += stride) {
+      await expect(pages.nth(start)).toBeVisible();
+      await expect(reader.locator('[data-journal-page]:visible')).toHaveCount(Math.min(stride, total - start));
+      if (start + stride < total) await next.click();
+    }
+    await expect(next).toBeDisabled();
+    for (let start = Math.floor((total - 1) / stride) * stride; start > 0; start -= stride) {
+      await previous.focus();
+      await page.keyboard.press('ArrowLeft');
+      await expect(pages.nth(start - stride)).toBeVisible();
+    }
+    await expect(previous).toBeDisabled();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width + 1);
+  }
+});
+
+test('signed-in readers receive the private edition only after verification', async ({page}) => {
+  let validPassword = false;
+  const calls = [];
+  await page.route('https://*.supabase.co/**', async route => {
+    const request = route.request();
+    const path = new URL(request.url()).pathname;
+    const headers = {'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*',
+      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS'};
+    if (request.method() === 'OPTIONS') return route.fulfill({status: 204, headers});
+    calls.push(path);
+    let status = 200;
+    let json;
+    if (path === '/auth/v1/token') {
+      status = validPassword ? 200 : 400;
+      json = validPassword ? {access_token: 'test-session', expires_in: 3600} : {error: 'invalid_grant'};
+    } else if (path === '/auth/v1/user') {
+      expect(request.headers().authorization).toBe('Bearer test-session');
+      json = {id: 'journal-reader', email_confirmed_at: '2026-11-01', is_anonymous: false};
+    } else if (path === '/storage/v1/object/authenticated/member-content/journal/2026-11/en.json') {
+      expect(request.headers().authorization).toBe('Bearer test-session');
+      json = [{title: 'Private test edition', paragraphs: ['Only served with a verified test session.']}];
+    } else {
+      throw Error('Unexpected access request ' + path);
+    }
+    return route.fulfill({status, headers, json});
+  });
+
+  await page.goto(new URL('/en/executive-journal/', baseURL).href);
+  await page.locator('[data-journal-open]').first().click();
+  await page.locator('dialog [data-journal-login]').click();
+  const form = page.locator('[data-journal-form]');
+  await form.locator('[name=email]').fill('reader@example.invalid');
+  await form.locator('[name=password]').fill('incorrect-test-password');
+  await form.locator('[type=submit]').click();
+  await expect(page.locator('[data-journal-feedback]')).toContainText(/sign-in failed/i);
+  expect(calls).toEqual(['/auth/v1/token']);
+  await expect(page.locator('[data-journal-reader]')).toBeHidden();
+  validPassword = true;
+  await form.locator('[name=password]').fill('test-password-valid');
+  await form.locator('[type=submit]').click();
+  await expect(page.locator('[data-journal-reader]')).toBeVisible();
+  await expect(page.getByRole('heading', {name: 'Private test edition'})).toBeVisible();
+  expect(calls.slice(1)).toEqual(['/auth/v1/token', '/auth/v1/user',
+    '/storage/v1/object/authenticated/member-content/journal/2026-11/en.json']);
+});
+
+test('registration awaiting confirmation keeps the full edition closed', async ({page}) => {
+  const calls = [];
+  await page.route('https://*.supabase.co/**', async route => {
+    const request = route.request();
+    const headers = {'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*',
+      'Access-Control-Allow-Methods': 'POST, OPTIONS'};
+    if (request.method() === 'OPTIONS') return route.fulfill({status:204, headers});
+    const endpoint = new URL(request.url());
+    calls.push(endpoint.pathname);
+    expect(endpoint.pathname).toBe('/auth/v1/signup');
+    expect(endpoint.searchParams.get('redirect_to')).toBe(new URL('/en/executive-journal/', baseURL).href);
+    return route.fulfill({status:200, headers, json:{id:'reader-awaiting-confirmation'}});
+  });
+  await page.goto(new URL('/en/executive-journal/', baseURL).href);
+  await page.locator('[data-journal-open]').first().click();
+  await page.locator('dialog [data-journal-register]').click();
+  const form = page.locator('[data-journal-form]');
+  await form.locator('[name=email]').fill('reader@example.invalid');
+  await form.locator('[name=password]').fill('long-test-password');
+  await form.locator('[type=submit]').click();
+  await expect(page.locator('[data-journal-feedback]')).toContainText(/check your inbox/i);
+  await expect(page.locator('[data-journal-reader]')).toBeHidden();
+  expect(calls).toEqual(['/auth/v1/signup']);
+});
+
+test('the issue contains a readable excerpt with JavaScript disabled', async ({browser}) => {
+  const context = await browser.newContext({javaScriptEnabled:false, viewport:{width:390, height:844}});
+  try {
+    const page = await context.newPage();
+    await page.goto(new URL('/executive-journal/', baseURL).href);
+    const excerpt = page.locator('#journal-excerpt');
+    await expect(excerpt.getByRole('heading')).toBeVisible();
+    await expect(excerpt.locator('p').first()).toContainText(/\S/);
+  } finally {
+    await context.close();
   }
 });

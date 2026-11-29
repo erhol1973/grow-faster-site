@@ -124,24 +124,33 @@ test('the compact language selector sits to the left of the closed mobile menu',
   }
 });
 
-test('mobile menu shows six full-width rows and a close icon', async ({page}) => {
+test('mobile menu shows six inset rows, the active page and a close icon', async ({page}) => {
   for (const width of [320,390]) {
     await page.setViewportSize({width,height:844});
-    await page.goto(baseURL);
-    const toggle = page.locator('.menu-toggle');
-    await toggle.click();
-    await expect(toggle.locator('span')).toBeVisible();
-    const rows = await page.locator('.sections a').evaluateAll(links =>
-      links.map(link => link.getBoundingClientRect().toJSON()));
-    expect(rows).toHaveLength(6);
-    rows.forEach((row,i) => {
-      expect(row.x).toBe(rows[0].x);
-      expect(row.width).toBe(rows[0].width);
-      expect(row.height).toBeGreaterThanOrEqual(44);
-      if (i) expect(row.y).toBeGreaterThanOrEqual(rows[i-1].bottom);
-    });
-    await toggle.click();
-    await expect(page.locator('#site-menu')).toBeHidden();
+    for (const route of ['/','/fr/framework/','/en/executive-journal/']) {
+      await page.goto(new URL(route, baseURL).href);
+      const toggle = page.locator('.menu-toggle');
+      await toggle.click();
+      await expect(toggle.locator('span')).toBeVisible();
+      const panel = page.locator('#site-menu .sections');
+      const active = panel.locator('[aria-current="page"]');
+      await expect(active).toHaveCount(1);
+      await expect(active).toHaveCSS('box-shadow', /inset/);
+      const bounds = await panel.boundingBox();
+      const rows = await panel.locator('a').evaluateAll(links =>
+        links.map(link => link.getBoundingClientRect().toJSON()));
+      expect(rows).toHaveLength(6);
+      rows.forEach((row,i) => {
+        expect(row.x).toBe(rows[0].x);
+        expect(row.width).toBe(rows[0].width);
+        expect(row.x).toBeGreaterThan(bounds.x);
+        expect(row.right).toBeLessThan(bounds.x + bounds.width);
+        expect(row.height).toBeGreaterThanOrEqual(48);
+        if (i) expect(row.y).toBeGreaterThanOrEqual(rows[i-1].bottom);
+      });
+      await toggle.click();
+      await expect(page.locator('#site-menu')).toBeHidden();
+    }
   }
 });
 

@@ -158,7 +158,7 @@ test('the compact language selector sits to the left of the closed mobile menu',
     expect(languages.x + languages.width).toBeLessThanOrEqual(hamburger.x + 1);
     expect(Math.abs(languages.y + languages.height/2 - hamburger.y - hamburger.height/2)).toBeLessThan(2);
     expect(languages.width).toBeLessThanOrEqual(80);
-    expect(languages.height).toBeGreaterThanOrEqual(44);
+    await expect(choices).toHaveCSS('height','44px');
     await expect(choices).toHaveCSS('appearance','none');
     await expect(choices.locator('option')).toHaveText(['NL | BEL','FR | BEL','EN | GB']);
     await expect(choices.locator('option:checked')).toHaveText('NL | BEL');

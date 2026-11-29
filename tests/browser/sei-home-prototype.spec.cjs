@@ -146,7 +146,7 @@ test('mobile menu shows seven inset rows, the active page and a close icon', asy
         expect(row.x).toBeGreaterThan(bounds.x);
         expect(row.right).toBeLessThan(bounds.x + bounds.width);
         expect(row.height).toBeGreaterThanOrEqual(48);
-        if (i) expect(row.y).toBeGreaterThanOrEqual(rows[i-1].bottom);
+        if (i) expect(row.y).toBeGreaterThan(rows[i-1].bottom);
       });
       await toggle.click();
       await expect(page.locator('#site-menu')).toBeHidden();
@@ -175,17 +175,23 @@ test('portfolio challenges open from the main menu in all three languages', asyn
   await page.getByRole('combobox').selectOption('/fr/defis/');
   await expect(page).toHaveURL(new URL('/fr/defis/',baseURL).href);
 
-  await page.setViewportSize({width:1201,height:850});
-  for (const route of ['/uitdagingen/', '/fr/defis/', '/en/challenges/']) {
-    await page.goto(new URL(route,baseURL).href);
-    await page.evaluate(() => document.fonts.ready);
-    const controls = await page.locator('.top :is(.brand,#site-menu,select.locales)').evaluateAll(nodes =>
-      nodes.map(node => {
-        const box = node.getBoundingClientRect();
-        return box.top + box.height / 2;
-      }));
-    expect(controls).toHaveLength(3);
-    expect(Math.max(...controls) - Math.min(...controls)).toBeLessThan(2);
+  for (const [width, columnGap] of [[1201, '12px'], [1440, '20px']]) {
+    await page.setViewportSize({width,height:850});
+    for (const route of ['/uitdagingen/', '/fr/defis/', '/en/challenges/']) {
+      await page.goto(new URL(route,baseURL).href);
+      await page.evaluate(() => document.fonts.ready);
+      const controls = await page.locator('.top :is(.brand,#site-menu,select.locales)').evaluateAll(nodes =>
+        nodes.map(node => {
+          const box = node.getBoundingClientRect();
+          return box.top + box.height / 2;
+        }));
+      const menu = page.locator('#site-menu .sections');
+      await expect(menu).toHaveCSS('column-gap',columnGap);
+      const rows = await menu.locator('a').evaluateAll(links => links.map(link => link.offsetTop));
+      expect(new Set(rows).size).toBe(1);
+      expect(controls).toHaveLength(3);
+      expect(Math.max(...controls) - Math.min(...controls)).toBeLessThan(2);
+    }
   }
 });
 

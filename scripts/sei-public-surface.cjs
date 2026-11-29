@@ -87,7 +87,6 @@ const publicFiles = [
   'contact/index.html',
   'assets/sei-content.css',
   'assets/sei-challenges.css',
-  'img/de-zes-silent-killers.png',
   'uitdagingen/index.html', 'fr/defis/index.html', 'en/challenges/index.html',
   'assets/sei-process-map.css',
   'assets/sei-contact.js',

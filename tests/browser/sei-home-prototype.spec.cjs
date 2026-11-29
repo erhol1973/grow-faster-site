@@ -234,12 +234,6 @@ test('portfolio challenges open from the main menu in all three languages', asyn
     await page.keyboard.press('Enter');
     await expect(barriers.first()).toHaveAttribute('open','');
     await expect(barriers.first().getByRole('definition').first()).toBeVisible();
-    const infographic = killers.locator('.killer-graphic');
-    const image = infographic.getByRole('img');
-    await expect(image).toHaveAttribute('loading','lazy');
-    await image.scrollIntoViewIfNeeded();
-    await expect.poll(() => image.evaluate(img => [img.naturalWidth,img.naturalHeight])).toEqual([626,862]);
-    await expect(infographic.getByRole('link')).toHaveAttribute('href','/img/de-zes-silent-killers.png');
     await expect(killers.locator('.killer-figures a')).toHaveCount(4);
     await page.locator('.sei-topics a[href="#opschalen"]').click();
     await expect(page).toHaveURL(new URL(route+'#opschalen',baseURL).href);

@@ -16,7 +16,7 @@
 .darkband summary {cursor:pointer;padding:1rem 2.5rem 1rem 0;font-size:1.2rem;font-weight:650;list-style-position:inside}
 .top {position:fixed;inset:0 0 auto;background:linear-gradient(#0b2545bd,#0b2545bd);border:0;backdrop-filter:none}
 .top a,.top .menu-toggle {color:white}
-.hero {padding-top:4rem;color:white;background:linear-gradient(105deg,#081e36ed,#081e3699),var(--sei-hero) 68% center/cover #081e36}
+.hero {padding-top:7rem;color:white;background:linear-gradient(105deg,#081e36ed,#081e3699),var(--sei-hero) 68% center/cover #081e36}
 .hero-grid {padding-block:clamp(4rem,7.5vw,7.8rem)}
 .hero h1 {font-size:clamp(2.65rem,5.1vw,5.6rem);line-height:1.01;max-width:18ch;letter-spacing:-.045em}
 .hero .product {color:#a8dbff;font-size:.89rem;letter-spacing:.075em;font-weight:700}
@@ -64,3 +64,5 @@ html:lang(en) {--sei-hero:url('/img/sei-en-boardroom.webp')}
   .top:has(.menu-toggle[hidden]) {position:sticky;background:#102e50}
   .top:has(.menu-toggle[hidden]) + main .hero {padding-top:0}
 }
+
+.sei-topics { background:rgba(11,37,69,.76); border-block:1px solid rgba(211,229,248,.25); }

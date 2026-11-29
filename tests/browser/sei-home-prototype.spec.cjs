@@ -200,7 +200,7 @@ test('mobile menu shows five inset rows, the active page and a close icon', asyn
         expect(row.x).toBeGreaterThan(bounds.x);
         expect(row.right).toBeLessThan(bounds.x + bounds.width);
         expect(row.height).toBeGreaterThanOrEqual(48);
-        if (i) expect(row.y).toBeGreaterThanOrEqual(rows[i-1].bottom);
+        if (i) expect(row.y).toBeGreaterThan(rows[i-1].bottom);
       });
       await toggle.click();
       await expect(page.locator('#site-menu')).toBeHidden();
@@ -234,6 +234,12 @@ test('portfolio challenges open from the main menu in all three languages', asyn
     await page.keyboard.press('Enter');
     await expect(barriers.first()).toHaveAttribute('open','');
     await expect(barriers.first().getByRole('definition').first()).toBeVisible();
+    const infographic = killers.locator('.killer-graphic');
+    const image = infographic.getByRole('img');
+    await expect(image).toHaveAttribute('loading','lazy');
+    await image.scrollIntoViewIfNeeded();
+    await expect.poll(() => image.evaluate(img => [img.naturalWidth,img.naturalHeight])).toEqual([626,862]);
+    await expect(infographic.getByRole('link')).toHaveAttribute('href','/img/de-zes-silent-killers.png');
     await expect(killers.locator('.killer-figures a')).toHaveCount(4);
     await page.locator('.sei-topics a[href="#opschalen"]').click();
     await expect(page).toHaveURL(new URL(route+'#opschalen',baseURL).href);
@@ -252,6 +258,10 @@ test('portfolio challenges open from the main menu in all three languages', asyn
         const box = node.getBoundingClientRect();
         return box.top + box.height / 2;
       }));
+    const menu = page.locator('#site-menu .sections');
+    await expect(menu).toHaveCSS('column-gap','20px');
+    const rows = await menu.locator('a').evaluateAll(links => links.map(link => link.offsetTop));
+    expect(new Set(rows).size).toBe(1);
     expect(controls).toHaveLength(3);
     expect(Math.max(...controls) - Math.min(...controls)).toBeLessThan(2);
   }

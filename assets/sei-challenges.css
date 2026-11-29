@@ -50,3 +50,9 @@
 @media (min-width:48rem) {
   .killer-figures { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
+
+.killer-graphic { max-width:626px; margin:2rem 0 0; }
+.killer-graphic img { width:100%; height:auto; border:1px solid var(--line); }
+.killer-graphic figcaption { margin-top:.45rem; color:var(--muted); }
+.killer-graphic figcaption a { display:inline-flex; align-items:center; min-height:44px; font-weight:700; }
+.killer-graphic figcaption p { margin-bottom:0; }

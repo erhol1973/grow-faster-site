@@ -77,6 +77,7 @@
       const stride = wide.matches ? 2 : 1;
       const bounded = Math.min(pages.length - 1, Math.max(target, 0));
       cursor = bounded - bounded % stride;
+      history.replaceState(null, '', '#ej-page-' + (cursor + 1));
       const end = Math.min(cursor + stride, pages.length);
       pages.forEach((page, index) => {
         page.hidden = index < cursor || index >= end;

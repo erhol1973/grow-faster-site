@@ -162,8 +162,11 @@ test('portfolio challenges open from the main menu in all three languages', asyn
     await page.locator('.sections a[href="' + route + '"]').click();
     await expect(page).toHaveURL(new URL(route,baseURL).href);
     const sections = page.locator('main .challenge');
-    await expect(sections).toHaveCount(6);
+    await expect(sections).toHaveCount(7);
     for (const section of await sections.all()) await expect(section.locator('dl dt')).toHaveCount(3);
+    await page.locator('.sei-topics a[href="#haalbaarheid"]').click();
+    await expect(page).toHaveURL(new URL(route+'#haalbaarheid',baseURL).href);
+    await expect(page.locator('#haalbaarheid .challenge-example')).toContainText(/180[\s\S]*168[\s\S]*184/);
     await page.locator('.sei-topics a[href="#opschalen"]').click();
     await expect(page).toHaveURL(new URL(route+'#opschalen',baseURL).href);
     await expect(page.locator('#opschalen table')).toContainText(/92\s*%.*78\s*%/s);

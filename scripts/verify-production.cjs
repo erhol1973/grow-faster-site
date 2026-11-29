@@ -109,8 +109,9 @@ async function verifySeiHomepage(page) {
           await page.locator('link[rel=canonical]').getAttribute('href') !== site + route) {
         throw Error('Unexpected published page at ' + route);
       }
-      if (route === challenges && await page.locator('main .challenge h2').count() !== 6) {
-        throw Error('Expected six portfolio challenges in ' + lang);
+      if (route === challenges && (await page.locator('main .challenge h2').count() !== 7 ||
+          await page.locator('main #haalbaarheid h2').count() !== 1)) {
+        throw Error('Expected seven portfolio challenges, including target feasibility, in ' + lang);
       }
       if (route === path + 'executive-journal/' &&
           !await page.locator(`main a[href="${journalIssuePath}#pagina-1"]`).count()) {

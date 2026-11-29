@@ -316,7 +316,7 @@ test('process mining offers a decision check and a local diagnosis route', async
 });
 
 test('the Executive Journal opens all 33 pages without a reader account', async ({page, browser}) => {
-  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.emulateMedia({reducedMotion:'no-preference'});
   for (const prefix of ['/', '/fr/', '/en/']) {
     await page.goto(new URL(prefix + 'executive-journal/', baseURL).href);
     await expect(page.locator('main')).toContainText(/novemb(?:er|re) 2026/i);
@@ -350,7 +350,6 @@ test('the Executive Journal opens all 33 pages without a reader account', async 
     expect(left.x + left.width).toBeLessThanOrEqual(front.x + 1);
     expect(right.x).toBeGreaterThanOrEqual(front.x + front.width - 1);
   }
-  await page.emulateMedia({reducedMotion:'no-preference'});
   const turn = await next.evaluate(button => {
     const animate = Element.prototype.animate;
     let leafAnimation;

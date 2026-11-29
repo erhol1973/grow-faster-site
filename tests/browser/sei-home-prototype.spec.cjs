@@ -282,3 +282,14 @@ test('execution and results opens from the menu and has three distinct photograp
     expect(sources.size).toBe(3);
   }
 });
+
+test('process mining offers a decision check and a local diagnosis route', async ({page}) => {
+  for (const prefix of ['/','/fr/','/en/']) {
+    await page.goto(new URL(prefix + 'process-mining/#geschiktheid', baseURL).href);
+    const section = page.locator('#geschiktheid');
+    await expect(section.getByRole('heading', {level:2})).toBeInViewport();
+    await expect(section.getByRole('listitem')).toHaveCount(3);
+    await section.getByRole('link').click();
+    await expect(page).toHaveURL(new URL(prefix === '/' ? '/diagnose/' : prefix + '#approach',baseURL).href);
+  }
+});

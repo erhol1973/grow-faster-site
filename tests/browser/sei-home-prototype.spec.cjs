@@ -61,14 +61,14 @@ test('old homepage language parameters reach the canonical locale', async ({page
   }
 });
 
-test('every published page offers seven working primary destinations', async ({page}) => {
+test('every published page offers five working primary destinations', async ({page}) => {
   for (const route of ['/', '/framework/', '/diagnose/', '/over-grow-faster/', '/faq/', '/contact/', '/fr/', '/fr/framework/', '/en/', '/en/framework/', '/process-mining/', '/fr/process-mining/', '/en/process-mining/', '/executive-journal/', '/en/executive-journal/', '/fr/executive-journal/', '/uitvoering-resultaat/', '/fr/uitvoering-resultaat/', '/en/uitvoering-resultaat/', '/uitdagingen/', '/fr/defis/', '/en/challenges/']) {
     await page.goto(new URL(route, baseURL).href);
     const links = page.locator('.sections a');
     const labels = {
-      nl: ['Home', 'Aanpak', 'Strategische diagnose', 'Process mining', 'Uitvoering & resultaat', 'Uitdagingen', 'Executive Journal'],
-      fr: ['Accueil', 'Approche', 'Diagnostic stratégique', 'Process mining', 'Exécution et résultats', 'Défis', 'Executive Journal'],
-      en: ['Home', 'Approach', 'Strategic diagnosis', 'Process mining', 'Execution and results', 'Challenges', 'Executive Journal'],
+      nl: ['Home', 'Aanpak', 'Uitdagingen', 'Uitvoering & resultaat', 'Executive Journal'],
+      fr: ['Accueil', 'Approche', 'Défis', 'Exécution et résultats', 'Executive Journal'],
+      en: ['Home', 'Approach', 'Challenges', 'Execution and results', 'Executive Journal'],
     };
     await expect(links).toHaveText(labels[route.split('/')[1]] || labels.nl);
     const choices = page.locator('select.locales');
@@ -88,7 +88,7 @@ test('every published page offers seven working primary destinations', async ({p
   }
 });
 
-test('compact menu returns keyboard focus on Escape and moves to the selected section', async ({page}) => {
+test('compact menu returns keyboard focus on Escape and opens the selected page', async ({page}) => {
   await page.setViewportSize({width:390,height:844});
   await page.goto(new URL('/en/', baseURL).href);
   const toggle = page.locator('.menu-toggle');
@@ -97,8 +97,9 @@ test('compact menu returns keyboard focus on Escape and moves to the selected se
   await expect(toggle).toBeFocused();
   await expect(page.locator('#site-menu')).toBeHidden();
   await toggle.click();
-  await page.locator('.sections a[href="#approach"]').click();
-  await expect(page.locator('#approach')).toBeFocused();
+  await page.locator('.sections a[href="/en/framework/"]').click();
+  await expect(page).toHaveURL(new URL('/en/framework/',baseURL).href);
+  await expect(page.locator('#site-menu')).toBeHidden();
 });
 
 test('Dutch leadership journey reaches the diagnosis, questions and email contact', async ({page}) => {
@@ -140,6 +141,10 @@ test('the approach guides leaders from a target to a tested decision in all thre
       await expect(section).toBeFocused();
       await expect(section.getByRole('heading',{level:2})).toBeInViewport();
     }
+    const methods = page.locator('.sei-topics');
+    const diagnosis = prefix === '/' ? '/diagnose/' : prefix + '#approach';
+    await expect(methods.locator('a[href="' + diagnosis + '"]')).toHaveCount(1);
+    await expect(methods.getByRole('link',{name:'Process mining',exact:true})).toHaveAttribute('href',prefix + 'process-mining/');
     await expect(page.locator('.approach-steps > li')).toHaveCount(3);
     await expect(page.locator('#contact a.action')).toHaveAttribute('href',/^mailto:info@grow-faster\.be\?subject=/);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => innerWidth));
@@ -173,7 +178,7 @@ test('the compact language selector sits to the left of the closed mobile menu',
   }
 });
 
-test('mobile menu shows seven inset rows, the active page and a close icon', async ({page}) => {
+test('mobile menu shows five inset rows, the active page and a close icon', async ({page}) => {
   for (const width of [320,390]) {
     await page.setViewportSize({width,height:844});
     for (const route of ['/','/fr/framework/','/en/executive-journal/']) {
@@ -188,7 +193,7 @@ test('mobile menu shows seven inset rows, the active page and a close icon', asy
       const bounds = await panel.boundingBox();
       const rows = await panel.locator('a').evaluateAll(links =>
         links.map(link => link.getBoundingClientRect().toJSON()));
-      expect(rows).toHaveLength(7);
+      expect(rows).toHaveLength(5);
       rows.forEach((row,i) => {
         expect(row.x).toBe(rows[0].x);
         expect(row.width).toBe(rows[0].width);
@@ -210,12 +215,26 @@ test('portfolio challenges open from the main menu in all three languages', asyn
     await page.locator('.menu-toggle').click();
     await page.locator('.sections a[href="' + route + '"]').click();
     await expect(page).toHaveURL(new URL(route,baseURL).href);
-    const sections = page.locator('main .challenge');
-    await expect(sections).toHaveCount(7);
+    await expect(page.locator('main > .challenge')).toHaveCount(8);
+    const sections = page.locator('main > .challenge:not(#silent-killers)');
     for (const section of await sections.all()) await expect(section.locator('dl dt')).toHaveCount(3);
     await page.locator('.sei-topics a[href="#haalbaarheid"]').click();
     await expect(page).toHaveURL(new URL(route+'#haalbaarheid',baseURL).href);
     await expect(page.locator('#haalbaarheid .challenge-example')).toContainText(/180[\s\S]*168[\s\S]*184/);
+    const killersLink = page.locator('.sei-topics a[href="#silent-killers"]');
+    await killersLink.focus();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(new URL(route+'#silent-killers',baseURL).href);
+    const killers = page.locator('#silent-killers');
+    await expect(killers).toBeFocused();
+    const barriers = killers.locator('.killer-group details');
+    await expect(barriers).toHaveCount(6);
+    for (const barrier of await barriers.all()) await expect(barrier.locator('dt')).toHaveCount(3);
+    await barriers.first().locator('summary').focus();
+    await page.keyboard.press('Enter');
+    await expect(barriers.first()).toHaveAttribute('open','');
+    await expect(barriers.first().getByRole('definition').first()).toBeVisible();
+    await expect(killers.locator('.killer-figures a')).toHaveCount(4);
     await page.locator('.sei-topics a[href="#opschalen"]').click();
     await expect(page).toHaveURL(new URL(route+'#opschalen',baseURL).href);
     await expect(page.locator('#opschalen table')).toContainText(/92\s*%.*78\s*%/s);
@@ -258,7 +277,8 @@ test('process mining keeps its context across languages and displays distinct ph
   for (const route of ['/process-mining/','/fr/process-mining/','/en/process-mining/']) {
     if (new URL(page.url()).pathname !== route) await page.getByRole('combobox').selectOption(route);
     await expect(page).toHaveURL(new URL(route,baseURL).href);
-    await expect(page.locator('.sections [aria-current="page"]')).toHaveText('Process mining');
+    const parent = route.replace('process-mining/','framework/');
+    await expect(page.locator('.sections [aria-current="true"]')).toHaveAttribute('href',parent);
     const photos = page.locator('main img');
     await expect(photos).toHaveCount(3);
     for (const photo of await photos.all()) {

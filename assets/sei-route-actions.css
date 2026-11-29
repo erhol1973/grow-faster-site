@@ -9,10 +9,6 @@
 .sei-masthead .sections a, .sei-masthead .menu-toggle, .sei-masthead nav.locales a { color: #fff; }
 .sei-masthead :focus-visible { outline-color: #b8e3ff; }
 .sei-topics { background: #eef4fb; border-block: 1px solid #ccdaea; }
-@media(max-width:75rem) {
-  .top.sei-masthead #site-menu { background:white; }
-  .top.sei-masthead #site-menu a { padding-inline:.8rem; }
-}
 
 .top .sei-topics a {color:#173957}
 

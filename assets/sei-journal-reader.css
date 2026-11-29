@@ -88,7 +88,7 @@
   }
   [data-journal-reader][data-turn='back'] [data-journal-page] { transform-origin: right center; }
   @keyframes ej-page-in {
-    from { opacity: .75; transform: perspective(90rem) rotateY(var(--ej-start-angle, 6deg)); }
+    from { transform: perspective(90rem) rotateY(var(--ej-start-angle, 6deg)); }
   }
   [data-journal-reader][data-turn='back'] { --ej-start-angle: -6deg; }
 }

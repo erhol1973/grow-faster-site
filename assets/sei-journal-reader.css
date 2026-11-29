@@ -92,3 +92,15 @@
   }
   [data-journal-reader][data-turn='back'] { --ej-start-angle: -6deg; }
 }
+
+[data-journal-page] { background:white; }
+[data-journal-page] h2 {
+  color:#112e49; margin:.25rem 0 1rem; max-width:32ch;
+  font:650 clamp(1.35rem,2.05vw,1.85rem)/1.19 'Hanken Grotesk',sans-serif;
+  letter-spacing:-.025em;
+}
+[data-journal-page] img, #journal-excerpt article img {
+  width:100%; height:auto; max-height:24rem; object-fit:cover;
+  border-radius:.5rem; margin:1rem 0;
+}
+#journal-excerpt article { padding-block:1.4rem; border-top:1px solid #c6d5e0; max-width:65ch; }

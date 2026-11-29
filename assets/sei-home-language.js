@@ -1,9 +1,9 @@
-(function () {
-  'use strict';
-  const locales = { fr: '/fr/', en: '/en/' };
-  let preferred = new URLSearchParams(location.search).get('lang');
-  if (!preferred && location.pathname === '/index.html') {
-    try { preferred = localStorage.getItem('avs-lang'); } catch { preferred = null; }
+(() => {
+  let language = new URLSearchParams(location.search).get('lang');
+  if (!language && location.pathname === '/index.html') {
+    try { language = localStorage.getItem('avs-lang'); } catch { return; }
   }
-  if (Object.hasOwn(locales, preferred)) location.replace(locales[preferred] + location.hash);
+  if (language === 'fr' || language === 'en') {
+    location.replace('/' + language + '/' + location.hash);
+  }
 })();

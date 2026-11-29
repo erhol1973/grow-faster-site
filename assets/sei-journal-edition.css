@@ -1,55 +1,148 @@
-/* The issue is set like a printed cover, with its contents alongside it. */
-.ej-edition{--ink:#102b48;--blue:#12598c;--line:#aab8bd;--paper:#fbfaf5;--desk:#e9edef;background:var(--desk);color:var(--ink);padding:clamp(1.1rem,3.2vw,3.3rem) max(1rem,calc((100% - 77rem)/2)) clamp(2.8rem,6vw,6rem)}
-.ej-edition *{box-sizing:border-box}
-.ej-edition [hidden]{display:none!important}
-.ej-layout{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(16rem,.78fr);align-items:start;gap:clamp(2rem,6vw,6rem);max-width:77rem;margin:auto}
-.ej-cover{background:var(--paper);position:relative;margin:0;color:var(--ink);box-shadow:0 14px 36px -19px #243f55a1,0 0 0 1px #102b4821;padding:clamp(1rem,2.5vw,2.5rem);scroll-margin-top:9rem}
-.ej-cover:focus-within{outline:3px solid #146198;outline-offset:4px}
-.ej-cover .ej-kicker,.ej-contents .ej-kicker,.ej-dialog .ej-kicker,.ej-access .ej-kicker{font-family:inherit;font-size:.71rem;font-weight:700;letter-spacing:.11em;text-transform:uppercase;line-height:1.5;margin:0;color:#264c68}
-.ej-imprint{display:flex;gap:.8rem;justify-content:space-between;border-bottom:1px solid var(--ink);padding-bottom:.38rem}
-.ej-cover .ej-mast{font-family:Georgia,'Times New Roman',serif;font-size:clamp(2.65rem,5.6vw,5.25rem);font-weight:500;line-height:.96;letter-spacing:-.075em;margin:.16em 0 .17em;white-space:nowrap}
-.ej-issue-line{border-top:3px double var(--ink);display:flex;justify-content:space-between;gap:1rem;padding:.48rem 0 .57rem;font-size:clamp(.69rem,.85vw,.85rem);font-weight:600}
-.ej-cover img{display:block;width:100%;height:auto;aspect-ratio:1.9;object-fit:cover}
-.ej-cover h1{font-family:Georgia,'Times New Roman',serif;font-weight:500;font-size:clamp(2.15rem,4.15vw,4.4rem);line-height:1.01;letter-spacing:-.055em;color:var(--ink);margin:.15em 0 .21em;text-wrap:balance;max-width:none}
-.ej-cover-copy{padding:1rem 0 1.2rem;border-bottom:1px solid var(--ink)}
-.ej-cover-copy p:last-child{font-size:clamp(.94rem,1.2vw,1.15rem);margin:.5rem 0 0;line-height:1.45;max-width:53ch}
-.ej-cover-foot{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-top:.7rem;font-size:.82rem}
-.ej-contents{padding-top:clamp(.5rem,3.4vw,3rem);scroll-margin-top:9rem}
-.ej-contents h2,.ej-access h2,.ej-dialog h2{font:500 clamp(2.1rem,3.5vw,3.8rem)/1.03 Georgia,'Times New Roman',serif;letter-spacing:-.048em;margin:.23em 0 .35em;color:var(--ink);text-wrap:balance}
-.ej-contents>p:not(.ej-kicker){margin:0 0 1.35rem;line-height:1.55;max-width:43ch;font-size:1rem}
-.ej-toc{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
-.ej-toc li{display:grid;grid-template-columns:1fr auto;align-items:center;gap:1rem;padding:1rem 0;border-bottom:1px solid var(--line)}
-.ej-toc img{width:clamp(4.7rem,7.5vw,7.4rem);aspect-ratio:1.55;height:auto;object-fit:cover}
-.ej-toc strong{display:block;font-family:Georgia,'Times New Roman',serif;font-size:clamp(1.15rem,1.6vw,1.55rem);font-weight:500;line-height:1.15}
-.ej-toc small{display:block;margin-bottom:.4rem;font-weight:650;color:#3a566b}
-.ej-edition .ej-action{appearance:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px;background:#123d63;border:1px solid #123d63;color:white;padding:.7em 1.3em;border-radius:3px;font:inherit;font-weight:650;line-height:1.3;text-align:center;text-decoration:none;cursor:pointer}
-.ej-edition .ej-action:hover{background:#1c4e79;color:white}
-.ej-edition .ej-alt{min-height:44px;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:0;cursor:pointer;color:#155483;text-decoration:underline;text-underline-offset:3px;font:inherit;font-weight:650}
-.ej-dialog,.ej-access{--ink:#102b48;--blue:#12598c;color:var(--ink);background:#fff}
-.ej-dialog{padding:0;border:0;width:min(31rem,calc(100% - 2rem));max-height:calc(100dvh - 2rem);overflow:auto;border-radius:.4rem;box-shadow:0 30px 100px #091a3290}
-.ej-dialog::backdrop{background:#0f263b9e}
-.ej-dialog header{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.55rem 1rem .55rem 1.6rem;border-bottom:1px solid #d9dfe4}
-.ej-dialog [data-journal-close]{width:44px;height:44px;border:0;background:transparent;color:var(--ink);font:2rem/1 Georgia,serif;cursor:pointer}
-.ej-dialog-body{padding:clamp(1.2rem,4vw,2rem)}
-.ej-dialog-body>p,.ej-access p{line-height:1.55}
-.ej-dialog-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem}
-.ej-dialog-sample{border-top:1px solid #d9dfe4;margin-top:1rem;padding-top:.5rem}
-.ej-access{max-width:65rem;margin:clamp(2rem,5vw,5rem) auto 0;padding:clamp(1.4rem,4vw,3.5rem);scroll-margin-top:9rem}
-.ej-access h2{font-size:clamp(1.9rem,3vw,3rem)}
-.ej-access-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;border-top:1px solid #c6d2db;padding-top:1.5rem;margin-top:1.5rem}
-.ej-access h3{font-size:1.23rem;margin:0 0 .4rem;letter-spacing:normal;color:var(--ink)}
-.ej-access h3+p{margin:0 0 .8rem}
-.ej-access .ej-sample-row{margin-top:1.4rem;border-top:1px solid #d9dfe4;padding-top:.5rem}
-@media(max-width:700px){.ej-layout{grid-template-columns:1fr;gap:1.7rem}.ej-cover{max-width:33rem;width:100%;margin:auto}.ej-contents{padding:0}.ej-access-grid{grid-template-columns:1fr}.ej-cover .ej-mast{font-size:clamp(2.3rem,10.3vw,3.8rem)}.ej-issue-line,.ej-imprint,.ej-cover-foot{flex-wrap:wrap}.ej-toc img{width:5.8rem}}
-@media(max-width:330px){.ej-cover .ej-mast{white-space:normal}}
-.ej-back{grid-column:1/-1;justify-self:start}
-.ej-issue-line{align-items:center;padding-block:.15rem}
-.ej-issue-line a{color:#154f79;display:inline-flex;align-items:center;gap:.4rem;min-height:44px;font-size:.9rem;text-underline-offset:.18em}
-.ej-issue-line a::after{content:"";position:absolute;inset:0}
-.ej-access [data-journal-form]{display:grid;gap:.9rem;max-width:27rem;border-top:1px solid #c6d2db;padding-top:1.4rem;margin-top:1.5rem}
-.ej-access [data-journal-form] label{display:grid;gap:.2rem;font:inherit;font-weight:650}
-.ej-access [data-journal-form] input{width:100%;min-height:46px;padding:.6rem .75rem;border:1px solid #7890a2;border-radius:3px;color:#102b48;background:white;font:inherit}
-.ej-access [data-journal-form-slot] button{justify-self:start;min-height:44px;padding:.65rem 1rem;font:inherit;font-weight:650;border:1px solid #123d63;border-radius:3px;background:#123d63;color:white;cursor:pointer}
-.ej-access [data-journal-form-slot] button+button{margin-left:.6rem}
-.ej-access [data-journal-feedback]:not(:empty){margin:1rem 0;padding:.8rem 1rem;border-inline-start:3px solid #417599;background:#edf3f7}
-@media(scripting:none){.ej-issue-line a{display:none}}
+.ej-edition {
+  --ink: #112e49;
+  --blue: #155988;
+  --line: #c6d5e0;
+  --night: #102e48;
+  color: var(--ink);
+  background: linear-gradient(115deg, #e7eff5, #f6f9fb 64%, #fff);
+  padding: clamp(1.25rem, 4vw, 3.75rem) max(1rem, calc((100% - 69rem) / 2)) clamp(3rem, 7vw, 6rem);
+}
+.ej-edition *, .ej-edition *::before { box-sizing: border-box; }
+.ej-edition [hidden] { display: none !important; }
+.ej-edition :is(button,a,input):focus-visible {
+  outline: 3px solid #0875be;
+  outline-offset: 3px;
+}
+.ej-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.07fr) minmax(17rem, .93fr);
+  gap: clamp(2rem, 6vw, 5.8rem);
+  align-items: center;
+  max-width: 69rem;
+  margin: auto;
+}
+.ej-cover, .ej-contents, .ej-access { scroll-margin-top: 9rem; }
+.ej-cover {
+  --inset: clamp(1.2rem, 2.5vw, 2.15rem);
+  position: relative;
+  isolation: isolate;
+  color: white;
+  background: var(--night);
+  border-inline-start: .35rem solid #528fb4;
+  padding: var(--inset);
+  box-shadow: 0 1.6rem 2.5rem -1.8rem #294c6b99;
+}
+.ej-cover:focus-within { outline: 3px solid #0875be; outline-offset: 4px; }
+.ej-kicker, .ej-cover .ej-imprint, .ej-cover .ej-edition-mark {
+  font: 700 .72rem/1.45 'Hanken Grotesk',sans-serif;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+.ej-kicker { color:#365d78; margin:0; }
+.ej-cover .ej-kicker, .ej-cover .ej-edition-mark { color: #b7ddf3; }
+.ej-cover-head, .ej-cover-foot {
+  display: flex; gap: 1rem; justify-content: space-between; align-items: center;
+}
+.ej-imprint { margin:0; display:flex; align-items:center; gap:.55rem; }
+.ej-imprint::before {
+  content:""; display:block; inline-size:.75rem; block-size:.75rem;
+  border: 2px solid #9cd7f7; border-radius: 50% 50% 50% 0;
+}
+.ej-cover .ej-mast {
+  color: white; margin:.15rem 0 0;
+  font: 650 clamp(1.28rem,2.45vw,2rem)/1.12 'Hanken Grotesk',sans-serif;
+  letter-spacing:-.035em;
+}
+.ej-edition-mark { text-align: end; }
+.ej-edition-mark span { display:block; }
+.ej-cover-photo {
+  margin: clamp(1rem,2vw,1.65rem) calc(-1 * var(--inset)) 0 0;
+  padding-inline-start: 0;
+}
+.ej-cover-photo img {
+  display:block; inline-size:100%; block-size:auto; aspect-ratio:2.25;
+  object-fit:cover; object-position:50% 40%; border-start-start-radius:2.2rem;
+}
+.ej-cover-copy { padding-block: clamp(1.15rem,2vw,1.7rem) .95rem; }
+.ej-cover h1 {
+  color: white; max-width:25ch; margin:.35rem 0 .55rem;
+  font: 650 clamp(1.4rem,2.25vw,1.875rem)/1.15 'Hanken Grotesk',sans-serif;
+  letter-spacing:-.024em; text-wrap:balance;
+}
+.ej-cover-copy p:last-child { max-width:44ch; line-height:1.5; margin:0; color:#e1ebf1; font-size:.96rem; }
+.ej-cover-foot { border-top:1px solid #507087; padding-top:.66rem; }
+.ej-cover-foot time { font-size:.85rem; color:#d4e4ef; }
+.ej-cover-foot a {
+  display:inline-flex; align-items:center; justify-content:center; gap:.45rem; min-height:44px;
+  color:#102e48; background:#d9efff; font:650 .9rem/1.35 'Hanken Grotesk',sans-serif;
+  text-decoration:none; border-radius:2rem; text-align:center; padding:.5rem .95rem;
+}
+.ej-cover-foot a::after { content:""; position:absolute; inset:0; }
+.ej-cover:hover .ej-cover-foot a { background:white; }
+.ej-contents { max-width:36rem; }
+.ej-contents h2,.ej-access h2,.ej-dialog h2 {
+  font:650 clamp(1.5rem,2.5vw,2.2rem)/1.14 'Hanken Grotesk',sans-serif;
+  letter-spacing:-.035em; margin:.5rem 0 .75rem; color:var(--ink); text-wrap:balance;
+}
+.ej-contents>p:not(.ej-kicker) { margin:0 0 1rem; line-height:1.55; max-width:42ch; font-size:1rem; }
+.ej-toc { list-style:none; margin:0 0 1rem; padding:0; }
+.ej-toc li {
+  display:grid; grid-template-columns:1fr auto; align-items:center; gap:.8rem;
+  padding:.8rem 0; border-top:1px solid var(--line);
+}
+.ej-toc img { width:clamp(4.75rem,8vw,7rem); aspect-ratio:1.75; height:auto; object-fit:cover; border-radius:.2rem; }
+.ej-toc strong { display:block; font-size:clamp(1rem,1.4vw,1.25rem); font-weight:650; line-height:1.3; }
+.ej-toc small { color:#385d78; display:block; margin-bottom:.18rem; font-size:.79rem; }
+.ej-edition .ej-action,.ej-access [data-journal-form-slot] button {
+  appearance:none; display:inline-flex; align-items:center; justify-content:center;
+  min-height:44px; background:#123d63; border:1px solid #123d63; color:white;
+  padding:.65em 1.1em; border-radius:.55rem; font:inherit; font-weight:650;
+  line-height:1.35; text-align:center; text-decoration:none; cursor:pointer;
+}
+.ej-edition .ej-action:hover,.ej-access [data-journal-form-slot] button:hover { background:#1c4e79; color:white; }
+.ej-edition .ej-alt {
+  min-height:44px; display:inline-flex; align-items:center; justify-content:center;
+  background:transparent; border:0; cursor:pointer; color:#155483; text-decoration:underline;
+  text-underline-offset:3px; font:inherit; font-weight:650;
+}
+.ej-dialog,.ej-access { --ink:#102e48; color:var(--ink); background:#fff; }
+.ej-dialog {
+  padding:0; border:0; width:min(31rem,calc(100% - 2rem)); max-height:calc(100dvh - 2rem);
+  overflow:auto; border-radius:1rem; box-shadow:0 30px 100px #091a3290;
+}
+.ej-dialog::backdrop { background:#0f263b9e; }
+.ej-dialog header { display:flex; justify-content:space-between; align-items:center; gap:1rem; padding:.55rem 1rem .55rem 1.6rem; background:var(--night); }
+.ej-dialog header .ej-kicker { color:#d6efff; }
+.ej-dialog [data-journal-close] { width:44px; height:44px; border:0; background:transparent; color:white; font:2rem/1 sans-serif; cursor:pointer; }
+.ej-dialog-body { padding:clamp(1.2rem,4vw,2rem); }
+.ej-dialog-body>p,.ej-access p { line-height:1.55; }
+.ej-dialog-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.8rem; }
+.ej-dialog-sample,.ej-access .ej-sample-row { border-top:1px solid #d9dfe4; margin-top:1rem; padding-top:.5rem; }
+.ej-access { max-width:60rem; margin:0 auto; padding:clamp(1.15rem,4vw,3.5rem); border-radius:1rem; }
+.ej-access-grid { display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; border-top:1px solid var(--line); padding-top:1.5rem; margin-top:1.5rem; }
+.ej-access h3 { font-size:1.23rem; margin:0 0 .4rem; letter-spacing:normal; color:var(--ink); }
+.ej-access h3+p { margin:0 0 .8rem; }
+.ej-back { grid-column:1/-1; justify-self:start; }
+.ej-access [data-journal-form] { display:grid; gap:.8rem; max-width:29rem; border-top:1px solid var(--line); padding-top:1.4rem; margin-top:1.5rem; }
+.ej-access [data-journal-form] label { display:grid; gap:.3rem; font:inherit; font-weight:650; }
+.ej-access [data-journal-form] input { min-width:0; width:100%; min-height:46px; padding:.6rem .75rem; border:1px solid #7890a2; border-radius:.4rem; color:#102e48; background:white; font:inherit; }
+.ej-access [data-journal-form-slot] button { justify-self:start; }
+.ej-access [data-journal-form-slot] :is([data-journal-toggle-password],[data-journal-forgot]) {
+  border:0; color:#155483; background:transparent; text-decoration:underline; text-underline-offset:.18em; padding:.25rem;
+}
+.ej-access [data-journal-providers] { display:flex; flex-wrap:wrap; gap:.6rem; margin-block:1rem; }
+.ej-access [data-journal-provider] { border-color:#8da6b9!important; background:white!important; color:#133954!important; }
+.ej-access [data-journal-qr] { width:min(100%,180px); height:auto; }
+.ej-access [data-journal-secret] { overflow-wrap:anywhere; user-select:all; }
+.ej-access [data-journal-feedback]:not(:empty) { margin:1rem 0; padding:.8rem 1rem; border-inline-start:3px solid #417599; background:#edf3f7; }
+@media (max-width: 48rem) {
+  .ej-layout { grid-template-columns: minmax(0,1fr); gap:1.7rem; max-width:34rem; }
+  .ej-access-grid { grid-template-columns:1fr; }
+}
+@media (max-width: 23rem) {
+  .ej-cover-head,.ej-cover-foot { flex-wrap:wrap; gap:.55rem; }
+  .ej-edition-mark { text-align:start; }
+  .ej-edition-mark span { display:inline; }
+  .ej-access { padding:1rem; }
+}
+@media (scripting:none) { .ej-cover-foot a,.ej-contents [data-journal-sample] { display:none; } }

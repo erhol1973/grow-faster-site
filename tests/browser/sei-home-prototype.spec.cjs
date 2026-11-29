@@ -302,6 +302,7 @@ test('the Executive Journal identifies the issue and its monthly publication', a
       images.map(image => image.getAttribute('src')).filter(Boolean));
     expect(new Set(sources).size).toBeGreaterThanOrEqual(3);
     await expect(page.locator('main [data-journal-open]').first()).toBeVisible();
+    await expect(page.locator('[data-journal-reader] [data-journal-page]')).toHaveCount(5);
     const graph = await page.locator('script[type="application/ld+json"]').evaluate(el => JSON.parse(el.textContent)['@graph']);
     const issue = graph.find(node => node['@type'] === 'PublicationIssue');
     const magazine = graph.find(node => node['@type'] === 'Periodical');
@@ -359,7 +360,7 @@ test('sample pages turn in both directions on mobile and in desktop spreads', as
     const reader = page.locator('[data-journal-reader]:visible');
     const pages = reader.locator('[data-journal-page]');
     const total = await pages.count();
-    expect(total).toBeGreaterThanOrEqual(2);
+    expect(total).toBe(5);
     const previous = reader.locator('.ej-previous');
     const next = reader.locator('.ej-next');
     await expect(previous).toBeVisible();
@@ -381,50 +382,122 @@ test('sample pages turn in both directions on mobile and in desktop spreads', as
   }
 });
 
-test('signed-in readers receive the private edition only after verification', async ({page}) => {
-  let validPassword = false;
-  const calls = [];
-  await page.route('https://*.supabase.co/**', async route => {
-    const request = route.request();
-    const path = new URL(request.url()).pathname;
-    const headers = {'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*',
-      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS'};
-    if (request.method() === 'OPTIONS') return route.fulfill({status: 204, headers});
-    calls.push(path);
-    let status = 200;
-    let json;
-    if (path === '/auth/v1/token') {
-      status = validPassword ? 200 : 400;
-      json = validPassword ? {access_token: 'test-session', expires_in: 3600} : {error: 'invalid_grant'};
-    } else if (path === '/auth/v1/user') {
-      expect(request.headers().authorization).toBe('Bearer test-session');
-      json = {id: 'journal-reader', email_confirmed_at: '2026-11-01', is_anonymous: false};
-    } else if (path === '/storage/v1/object/authenticated/member-content/journal/2026-11/en.json') {
-      expect(request.headers().authorization).toBe('Bearer test-session');
-      json = [{title: 'Private test edition', paragraphs: ['Only served with a verified test session.']}];
-    } else {
-      throw Error('Unexpected access request ' + path);
-    }
-    return route.fulfill({status, headers, json});
-  });
-
+async function journalAuthForm(page, mode = 'login') {
   await page.goto(new URL('/en/executive-journal/', baseURL).href);
   await page.locator('[data-journal-open]').first().click();
-  await page.locator('dialog [data-journal-login]').click();
-  const form = page.locator('[data-journal-form]');
+  await page.locator('dialog [data-journal-' + mode + ']').click();
+  return page.locator('[data-journal-form]');
+}
+
+function journalToken(aal) {
+  const claim = Buffer.from(JSON.stringify({aal, exp: Math.floor(Date.now() / 1000) + 3600})).toString('base64url');
+  return 'eyJhbGciOiJIUzI1NiJ9.' + claim + '.test-signature';
+}
+
+async function interceptJournalApi(page, reply) {
+  await page.route('https://*.supabase.co/**', async route => {
+    const request = route.request();
+    const headers = {'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*',
+      'Access-Control-Allow-Methods': 'GET, PUT, POST, OPTIONS'};
+    if (request.method() === 'OPTIONS') return route.fulfill({status:204, headers});
+    const result = await reply(new URL(request.url()), request);
+    return route.fulfill({status:200, headers, ...result});
+  });
+}
+
+test('readers must complete a second factor before the full edition is requested', async ({page}) => {
+  const firstFactor = journalToken('aal1');
+  const secondFactor = journalToken('aal2');
+  const factorId = '37d463b2-ba89-4f9e-8bef-71e9c60c7efd';
+  let privateReads = 0;
+  let rejectedCodes = 0;
+  await interceptJournalApi(page, (url, request) => {
+    const path = url.pathname;
+    if (path === '/auth/v1/token') {
+      if (request.postDataJSON().password === 'incorrect-test-password')
+        return {status:400, json:{error:'invalid_grant'}};
+      return {json:{access_token:firstFactor, expires_in:3600}};
+    }
+    if (path === '/auth/v1/user') {
+      return {json:{id:'test-reader', email_confirmed_at:'2026-11-01', is_anonymous:false,
+        factors:[{id:factorId, factor_type:'totp', status:'verified'}]}};
+    }
+    if (path === '/auth/v1/factors/' + factorId + '/challenge') {
+      expect(request.headers().authorization).toBe('Bearer ' + firstFactor);
+      return {json:{id:'challenge-id'}};
+    }
+    if (path === '/auth/v1/factors/' + factorId + '/verify') {
+      if (request.postDataJSON().code !== '123456') {
+        rejectedCodes++;
+        return {status:422, json:{error:'invalid code'}};
+      }
+      return {json:{access_token:secondFactor, expires_in:3600}};
+    }
+    expect(path).toBe('/rest/v1/journal_editions');
+    expect(request.headers().authorization).toBe('Bearer ' + secondFactor);
+    expect(url.searchParams.get('locale')).toBe('eq.en');
+    expect(url.searchParams.get('issue')).toBe('eq.2026-11');
+    privateReads++;
+    const pages = Array.from({length:30}, (_, i) => ({title:'Private test page ' + (i + 1),
+      paragraphs:['Test content for page ' + (i + 1) + '.']}));
+    return {json:[{pages}]};
+  });
+
+  const form = await journalAuthForm(page);
   await form.locator('[name=email]').fill('reader@example.invalid');
   await form.locator('[name=password]').fill('incorrect-test-password');
   await form.locator('[type=submit]').click();
-  await expect(page.locator('[data-journal-feedback]')).toContainText(/sign-in failed/i);
-  expect(calls).toEqual(['/auth/v1/token']);
-  await expect(page.locator('[data-journal-reader]')).toBeHidden();
-  validPassword = true;
+  await expect(page.locator('[data-journal-feedback]')).toContainText(/sign.in failed/i);
   await form.locator('[name=password]').fill('test-password-valid');
   await form.locator('[type=submit]').click();
-  await expect(page.locator('[data-journal-reader]')).toBeVisible();
-  await expect(page.getByRole('heading', {name: 'Private test edition'})).toBeVisible();
-  expect(calls.slice(1)).toEqual(['/auth/v1/token', '/auth/v1/user',
-    '/storage/v1/object/authenticated/member-content/journal/2026-11/en.json']);
+  const code = page.locator('input[name=code]');
+  await expect(code).toBeVisible();
+  await code.fill('000000');
+  await code.press('Enter');
+  await expect.poll(() => rejectedCodes).toBe(1);
+  await expect(page.locator('[data-journal-reader]')).toBeHidden();
+  expect(privateReads).toBe(0);
+  await code.fill('123456');
+  await code.press('Enter');
+  await expect(page.locator('[data-journal-reader]:visible [data-journal-page]')).toHaveCount(30);
+  await expect(page.getByRole('heading', {name:'Private test page 1', exact:true})).toBeVisible();
+  expect(privateReads).toBe(1);
+});
+
+test('login and registration expose a reversible password toggle and both social providers', async ({page}) => {
+  for (const mode of ['login', 'register']) {
+    const form = await journalAuthForm(page, mode);
+    const input = form.locator('[name=password]');
+    const toggle = page.locator('[data-journal-toggle-password]:visible');
+    await input.fill('test-only-private-value');
+    await expect(input).toHaveAttribute('type','password');
+    await toggle.click();
+    await expect(input).toHaveAttribute('type','text');
+    await toggle.click();
+    await expect(input).toHaveAttribute('type','password');
+    await expect(input).toHaveValue('test-only-private-value');
+    for (const provider of ['google', 'linkedin_oidc'])
+      await expect(page.locator('[data-journal-provider="' + provider + '"]:visible')).toHaveCount(1);
+    await expect(page.locator('[data-journal-forgot]:visible')).toHaveCount(1);
+  }
+});
+
+test('password recovery requests a scoped email without opening the private edition', async ({page}) => {
+  let recovery;
+  await interceptJournalApi(page, (url, request) => {
+    expect(url.pathname).toBe('/auth/v1/recover');
+    recovery = request.postDataJSON();
+    expect(url.searchParams.get('redirect_to')).toContain('/en/executive-journal/');
+    return {json:{}};
+  });
+  await journalAuthForm(page);
+  await page.locator('[data-journal-forgot]:visible').click();
+  const email = page.locator('input[type=email]:visible');
+  await email.fill('reader@example.invalid');
+  await email.press('Enter');
+  await expect.poll(() => recovery?.email).toBe('reader@example.invalid');
+  expect(recovery.code_challenge).toBeTruthy();
+  await expect(page.locator('[data-journal-reader]')).toBeHidden();
 });
 
 test('registration awaiting confirmation keeps the full edition closed', async ({page}) => {
@@ -458,9 +531,97 @@ test('the issue contains a readable excerpt with JavaScript disabled', async ({b
     const page = await context.newPage();
     await page.goto(new URL('/executive-journal/', baseURL).href);
     const excerpt = page.locator('#journal-excerpt');
-    await expect(excerpt.getByRole('heading')).toBeVisible();
+    await expect(excerpt.getByRole('heading', {level:2})).toBeVisible();
+    await expect(excerpt.locator('article')).toHaveCount(5);
     await expect(excerpt.locator('p').first()).toContainText(/\S/);
   } finally {
     await context.close();
   }
+});
+
+test('social sign-in uses the selected provider with a verifier-bound return to the journal', async ({page}) => {
+  let authorize;
+  await page.route('https://*.supabase.co/auth/v1/settings', route =>
+    route.fulfill({headers:{'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*'},
+      json:{external:{google:true, linkedin_oidc:true}}}));
+  await page.route('https://*.supabase.co/auth/v1/authorize**', async route => {
+    authorize = new URL(route.request().url());
+    await route.fulfill({contentType:'text/html', body:'<title>Identity provider test</title>'});
+  });
+  for (const provider of ['google','linkedin_oidc']) {
+    authorize = null;
+    await journalAuthForm(page);
+    await page.locator('[data-journal-provider="' + provider + '"]:visible').click();
+    await expect.poll(() => authorize?.searchParams.get('provider')).toBe(provider);
+    expect(authorize.searchParams.get('code_challenge_method')?.toLowerCase()).toBe('s256');
+    expect(authorize.searchParams.get('code_challenge')).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    const callback = new URL(authorize.searchParams.get('redirect_to'));
+    expect(callback.origin + callback.pathname).toBe(new URL('/en/executive-journal/', baseURL).href);
+  }
+});
+
+test('a new reader enrolls an authenticator before reading and an incomplete issue stays closed', async ({page}) => {
+  const calls = [];
+  await interceptJournalApi(page, (url, request) => {
+    const path = url.pathname;
+    calls.push(path);
+    if (path === '/auth/v1/token') return {json:{access_token:journalToken('aal1'), expires_in:3600}};
+    if (path === '/auth/v1/user') return {json:{id:'new-reader', email_confirmed_at:'2026-11-02', factors:[]}};
+    if (path === '/auth/v1/factors') {
+      expect(request.postDataJSON().factor_type).toBe('totp');
+      return {json:{id:'new-factor',totp:{secret:'SAMPLESETUPKEY234'}}};
+    }
+    if (path.endsWith('/challenge')) return {json:{id:'new-challenge'}};
+    if (path.endsWith('/verify')) return {json:{access_token:journalToken('aal2'),expires_in:3600}};
+    expect(path).toBe('/rest/v1/journal_editions');
+    return {json:[{pages:Array.from({length:29},()=>({title:'Incomplete issue', paragraphs:['Fixture.']}))}]};
+  });
+  const form = await journalAuthForm(page);
+  await form.locator('[name=email]').fill('new@example.invalid');
+  await form.locator('[name=password]').fill('some-test-password');
+  await form.locator('[type=submit]').click();
+  await expect(page.locator('[data-journal-secret]')).toContainText('SAMPLESETUPKEY234');
+  expect(calls).not.toContain('/rest/v1/journal_editions');
+  await form.locator('[name=code]').fill('123456');
+  await form.locator('[type=submit]').click();
+  await expect(page.locator('[data-journal-feedback]')).toContainText(/full issue is currently unavailable/i);
+  await expect(page.locator('[data-journal-reader]')).toBeHidden();
+});
+
+test('a recovery link changes the password and requires the reader to sign in again', async ({page}) => {
+  const url = new URL('/en/executive-journal/', baseURL);
+  let savedPassword;
+  await interceptJournalApi(page, (endpoint, req) => {
+    if (endpoint.pathname === '/auth/v1/recover') return {json:{}};
+    if (endpoint.pathname === '/auth/v1/token') {
+      expect(endpoint.searchParams.get('grant_type')).toBe('pkce');
+      expect(req.postDataJSON().code_verifier).toMatch(/^[\w-]{64}$/);
+      return {json:{access_token:journalToken('aal1'), expires_in:3600}};
+    }
+    if (endpoint.pathname === '/auth/v1/user' && req.method() === 'GET')
+      return {json:{id:'reader',email_confirmed_at:'2026-11-01',factors:[]}};
+    if (endpoint.pathname === '/auth/v1/user' && req.method() === 'PUT') {
+      savedPassword = req.postDataJSON().password;
+      return {json:{id:'reader'}};
+    }
+    expect(endpoint.pathname).toBe('/auth/v1/logout');
+    return {json:{}};
+  });
+  await journalAuthForm(page);
+  await page.locator('[data-journal-forgot]').click();
+  await page.locator('input[type=email]:visible').fill('reader@example.invalid');
+  await page.locator('[data-journal-form] [type=submit]').click();
+  await expect(page.locator('[data-journal-feedback]')).toContainText(/reset link/i);
+  url.searchParams.set('code','test-email-code');
+  await page.goto(url.href);
+  const change = page.locator('[data-journal-form]');
+  await expect(change.getByRole('heading')).toContainText(/set a new password/i);
+  const input = change.locator('[name=password]');
+  await input.fill('new-test-password!');
+  await change.locator('[data-journal-toggle-password]').click();
+  await expect(input).toHaveAttribute('type','text');
+  await change.locator('[type=submit]').click();
+  await expect(page.locator('[data-journal-feedback]')).toContainText(/sign in again/i);
+  expect(savedPassword).toBe('new-test-password!');
+  await expect(page.locator('[data-journal-reader]')).toBeHidden();
 });

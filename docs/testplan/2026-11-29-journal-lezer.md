@@ -1,7 +1,5 @@
-## Executive Journal als bladerbaar maandblad, 29 november 2026
+## Executive Journal als publieke webeditie, 29 november 2026
 
-De editie van november kreeg een aanklikbare cover, een toegangsvenster, vaste leesopties en een bladerversie. De tweede navigatieregel maakt rubrieken op de editiepagina rechtstreeks bereikbaar.
+De novembereditie is een statische Nederlandse uitgave met 33 pagina’s. De NL-, FR- en EN-instappagina’s linken rechtstreeks naar het volledige nummer; alle hoofdstuklinks werken zonder account en zonder aanmeldservice.
 
-Controleer de cover, de toegang via het toetsenbord, het sluiten met Escape en de sluitknop, de zichtbare leesopties en het onderscheid tussen de proefpagina’s en de volledige editie in het Nederlands, Frans en Engels. Controleer op een smal scherm één bladzijde per stap en op breed scherm een dubbele pagina. Probeer vooruit en achteruit te bladeren, inclusief de eerste en laatste bladzijde. Controleer op mobiel ook de horizontale rubrieken en de bestaande verticale hoofdnavigatie.
-
-Het functionele bewijs komt uit de scenario’s in tests/browser/sei-home-prototype.spec.cjs. Een browsercontrole met testgegevens valideert de werking van de interface. Toegang met een echt lezersaccount en weergave op fysieke toestellen vragen afzonderlijke verificatie.
+Controleer de inhoudsopgave, de link naar elk hoofdstuk en de laatste pagina. Verifieer dat de twaalf foto’s op de juiste pagina staan, elk maar één keer worden gebruikt en dat er een evenwicht is tussen werksituaties met mensen en beelden van planning, procesdata en capaciteit. Controleer op mobiel en desktop en laad de editie ook wanneer JavaScript is uitgeschakeld.

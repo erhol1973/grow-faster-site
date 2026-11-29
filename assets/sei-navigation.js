@@ -2,16 +2,11 @@
   const languages = document.querySelector('select.locales');
   const links = document.querySelector('nav.locales');
   if (languages && links) {
-    const initial = Array.from(languages.options).findIndex(option => option.defaultSelected);
-    const destinations = links.querySelectorAll('a');
-    const reset = () => { languages.selectedIndex = initial < 0 ? 0 : initial; };
-    reset();
+    const initial = languages.value;
     languages.addEventListener('change', () => {
-      const destination = destinations[languages.selectedIndex];
-      reset();
-      destination?.click();
+      location.href = languages.value;
+      languages.value = initial;
     });
-    window.addEventListener('pageshow', reset);
     links.hidden = true;
     languages.hidden = false;
   }

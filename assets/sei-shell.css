@@ -30,29 +30,10 @@ a:hover { text-decoration-thickness: .15em; }
 .top .shell, .bottom .shell { display: flex; flex-wrap: wrap; gap: .5rem 1.75rem; justify-content: space-between; align-items: center; padding-block: .9rem; }
 .brand { display: grid; place-content: center; min-height: 44px; max-width: 10rem; }
 select.locales {
-  order:2;
-  appearance:none;
-  min-inline-size:4.5rem;
-  min-block-size:44px;
-  padding:0 .4rem;
-  border:0;
-  border-radius:.25rem;
-  background:transparent;
-  color:var(--ink);
-  font:700 .8rem/1 "Hanken Grotesk",system-ui,sans-serif;
-  letter-spacing:.035em;
-  text-align:center;
-  text-align-last:center;
-  cursor:pointer;
-}
-select.locales:hover {text-decoration:underline;text-underline-offset:.2em}
-nav.locales a {
-  display:inline-flex;
-  align-items:center;
-  min-block-size:44px;
-  padding-inline:.25rem;
-  font-size:.8rem;
-  white-space:nowrap;
+  order:2; appearance:none; width:4.5rem; height:44px;
+  border:0; background:none; color:inherit;
+  font:inherit; font-size:.8rem; font-weight:700;
+  text-align:center; cursor:pointer;
 }
 .product { color: var(--blue); font-weight: 750; margin: 0 0 1rem; }
 h1, h2, h3 { line-height: 1.1; text-wrap: balance; }
@@ -66,7 +47,7 @@ p { margin-block: 0 1rem; }
 .audience { background:linear-gradient(120deg,#e2edf7,#f5f9fc); padding-block: clamp(2.6rem, 6vw, 5rem); }
 .audience p { max-width: 65ch; color: var(--muted); }
 .bottom nav {display:flex;align-items:center;flex-wrap:wrap;gap:.5rem 1.25rem}
-.bottom nav a {display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+.bottom nav a,nav.locales a {display:inline-flex;align-items:center;min-height:44px;font-weight:700}
 .bottom { border-top: 1px solid var(--line); }
 
 .top .shell {padding-block:.35rem;gap:.25rem .65rem}

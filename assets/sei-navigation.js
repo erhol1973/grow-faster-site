@@ -2,9 +2,16 @@
   const languages = document.querySelector('select.locales');
   const links = document.querySelector('nav.locales');
   if (languages && links) {
-    languages.addEventListener('change', () => links.querySelectorAll('a')[languages.selectedIndex].click());
-    const initial = languages.selectedIndex;
-    window.addEventListener('pageshow', () => { languages.selectedIndex = initial; });
+    const initial = Array.from(languages.options).findIndex(option => option.defaultSelected);
+    const destinations = links.querySelectorAll('a');
+    const reset = () => { languages.selectedIndex = initial < 0 ? 0 : initial; };
+    reset();
+    languages.addEventListener('change', () => {
+      const destination = destinations[languages.selectedIndex];
+      reset();
+      destination?.click();
+    });
+    window.addEventListener('pageshow', reset);
     links.hidden = true;
     languages.hidden = false;
   }

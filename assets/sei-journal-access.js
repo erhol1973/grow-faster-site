@@ -147,7 +147,7 @@
     focus(target);
   }
 
-  function startReader(newPages) {
+  function startReader(newPages, sampleStart = 0) {
     if (!window.GrowFasterJournalReader) {
       feedback.textContent = t.unavailable;
       return;
@@ -164,7 +164,7 @@
     if (dialog.open) dialog.close();
     newsstand.hidden = panel.hidden = true;
     next.hidden = false;
-    window.GrowFasterJournalReader.mount(next, newPages ? requestedIndex : 0);
+    window.GrowFasterJournalReader.mount(next, newPages ? requestedIndex : sampleStart);
     focus(next);
   }
 
@@ -222,13 +222,26 @@
       const rows = await response.json();
       const data = rows.length === 1 ? rows[0].pages : null;
       if (!Array.isArray(data) || data.length < 30) throw new Error('edition');
+      const allowedPhotos = new Set();
+      for (const topic of ['journal', 'pm', 'result']) {
+        for (const id of [1, 2, 3]) allowedPhotos.add('/img/' + topic + '-' + locale + '-' + id + '.webp');
+      }
+      for (const name of ['decision', 'dialogue', 'evidence']) {
+        allowedPhotos.add('/img/framework-' + locale + '-' + name + '.webp');
+      }
       const sheets = data.map(page => {
         if (!page || typeof page.title !== 'string' || !Array.isArray(page.paragraphs) ||
             !page.paragraphs.every(line => typeof line === 'string')) throw new Error('edition');
         const article = document.createElement('article');
         article.dataset.journalPage = '';
+        article.dataset.kind = page.kind || 'article';
+        if (typeof page.section === 'string' && page.section) {
+          const running = element('small', page.section);
+          running.className = 'ej-running';
+          article.append(running);
+        }
         article.append(element('h2', page.title));
-        if ([1, 2, 3].some(i => page.image === '/img/journal-' + locale + '-' + i + '.webp')) {
+        if (allowedPhotos.has(page.image)) {
           const photo = document.createElement('img');
           photo.src = page.image;
           photo.alt = typeof page.alt === 'string' ? page.alt : '';
@@ -238,6 +251,27 @@
           article.append(photo);
         }
         article.append(...page.paragraphs.map(line => element('p', line)));
+        if (page.kind === 'contents' && Array.isArray(page.entries)) {
+          const index = document.createElement('ol');
+          index.className = 'ej-index';
+          for (const entry of page.entries) {
+            if (!Number.isInteger(entry.start) || entry.start < 1 ||
+                !Number.isInteger(entry.end) || entry.end < entry.start ||
+                entry.end > data.length || typeof entry.title !== 'string') throw new Error('edition');
+            const item = document.createElement('li');
+            const link = document.createElement('button');
+            link.type = 'button';
+            link.dataset.ejJump = String(entry.start);
+            const range = element('span', String(entry.start).padStart(2, '0') + '–' + String(entry.end).padStart(2, '0'));
+            range.className = 'ej-index-range';
+            const title = element('span', entry.title);
+            title.className = 'ej-index-title';
+            link.append(range, title);
+            item.append(link);
+            index.append(item);
+          }
+          article.append(index);
+        }
         return article;
       });
       if (activeRequest === pending && token) startReader(sheets);
@@ -541,6 +575,22 @@
   }
 
   document.addEventListener('click', event => {
+    const jump = event.target.closest('[data-ej-jump]');
+    if (jump && activeReader.contains(jump)) {
+      const destination = Number(jump.dataset.ejJump);
+      if (!Number.isInteger(destination) || destination < 1) return;
+      event.preventDefault();
+      if (destination <= activeReader.querySelectorAll('[data-journal-page]').length) {
+        window.GrowFasterJournalReader.mount(activeReader, destination - 1);
+        activeReader.focus();
+        activeReader.scrollIntoView({ block: 'start' });
+      } else {
+        const chapter = Array.from(newsstand.querySelectorAll('[data-journal-open][data-journal-start]'))
+          .find(link => Number(link.dataset.journalStart) === destination);
+        chapter?.click();
+      }
+      return;
+    }
     const action = event.target.closest('[data-journal-open],[data-journal-close],[data-journal-sample],[data-journal-login],[data-journal-register],[data-journal-back]');
     if (!action) {
       const link = event.target.closest('a[href^="#"]');
@@ -560,7 +610,7 @@
       dialog.close();
     } else if (action.hasAttribute('data-journal-sample')) {
       cancelRequest();
-      startReader();
+      startReader(null, Number(action.dataset.journalStart || 1) - 1);
     } else if (action.hasAttribute('data-journal-back')) {
       showCover();
     } else {

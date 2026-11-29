@@ -53,27 +53,6 @@
   grid-template-columns: minmax(0, 1fr);
   box-shadow: 0 5px 20px #102e4f14;
 }
-[data-journal-page] {
-  position: relative;
-  min-width: 0;
-  margin: 0;
-  border: 1px solid #d7dfe4;
-  padding: clamp(1.15rem, 4vw, 3.25rem);
-  background: #fffefa;
-  color: #142e43;
-  overflow-wrap: break-word;
-}
-[data-journal-page] p { max-width: 65ch; line-height: 1.65; }
-[data-journal-page] img { display: block; max-width: 100%; height: auto; }
-[data-journal-page] .ej-folio {
-  display: block;
-  margin-block-start: 2rem;
-  border-top: 1px solid var(--ej-rule);
-  padding-top: .55rem;
-  font: 650 .8rem/1.4 'Hanken Grotesk', sans-serif;
-  color: #49647a;
-  font-variant-numeric: tabular-nums;
-}
 @media (min-width: 66rem) {
   [data-journal-reader] {
     grid-template-areas:'back back back' 'chapters chapters chapters' '. status .' 'prev pages next';
@@ -96,14 +75,141 @@
   [data-journal-reader][data-turn='back'] { --ej-start-angle: -6deg; }
 }
 
-[data-journal-page] { background:white; }
-[data-journal-page] h2 {
-  color:#112e49; margin:.25rem 0 1rem; max-width:32ch;
-  font:650 clamp(1.35rem,2.05vw,1.85rem)/1.19 'Hanken Grotesk',sans-serif;
-  letter-spacing:-.025em;
+
+/* Pages use a physical A4 proportion. Typography follows the width of its sheet,
+   so a page has the same composition in a single-page or spread view. */
+.ej-edition:has([data-journal-reader]:not([hidden])) { padding-inline:clamp(.25rem,1vw,1rem); }
+[data-journal-pages] { align-items:start; margin-inline:auto; width:100%; max-width:49.6rem; }
+@media (min-width:66rem) { [data-journal-pages] { max-width:99.2rem; } }
+@media (max-width:32rem) { [data-journal-reader] { padding-inline:.25rem; } }
+:is([data-journal-page],#journal-excerpt article) {
+  --paper-ink:#123653;
+  --paper-accent:#006789;
+  --paper-line:#adc7cf;
+  container-type:inline-size;
+  position:relative;
+  box-sizing:border-box;
+  width:100%;
+  aspect-ratio:210 / 297;
+  min-width:0;
+  min-height:0;
+  margin:0;
+  padding:0;
+  border:1px solid #bccbd3;
+  background:#fff;
+  color:var(--paper-ink);
+  text-align:start;
 }
-[data-journal-page] img, #journal-excerpt article img {
-  width:100%; height:auto; max-height:24rem; object-fit:cover;
-  border-radius:.5rem; margin:1rem 0;
+:is([data-journal-page],#journal-excerpt article) > :is(h2,h3,p,ol,.ej-running) { margin-inline:7.5cqw; }
+:is([data-journal-page],#journal-excerpt article) > .ej-running {
+  display:block;
+  margin-top:7cqw;
+  padding-top:2.2cqw;
+  border-top:.45cqw solid var(--paper-accent);
+  font:700 2.5cqw/1.25 'Hanken Grotesk',sans-serif;
+  letter-spacing:.085em;
+  text-transform:uppercase;
+  color:var(--paper-accent);
 }
-#journal-excerpt article { padding-block:1.4rem; border-top:1px solid #c6d5e0; max-width:65ch; }
+:is([data-journal-page],#journal-excerpt article) > :is(h2,h3) {
+  margin-block:5cqw 3.2cqw;
+  color:inherit;
+  font:660 6.9cqw/1.08 'Hanken Grotesk',sans-serif;
+  letter-spacing:-.04em;
+  text-wrap:pretty;
+  overflow-wrap:break-word;
+}
+:is([data-journal-page],#journal-excerpt article) > img {
+  display:block;
+  object-fit:cover;
+  width:85cqw;
+  height:28cqw;
+  margin:3cqw auto;
+  border-radius:0;
+}
+:is([data-journal-page],#journal-excerpt article) > p {
+  color:inherit;
+  max-width:none;
+  margin-block:0 2.4cqw;
+  font:420 3.65cqw/1.37 'Hanken Grotesk',sans-serif;
+  overflow-wrap:break-word;
+}
+:is([data-journal-page],#journal-excerpt article) > .ej-folio {
+  position:absolute;
+  display:block;
+  bottom:4.2cqw;
+  inset-inline:7.5cqw;
+  margin:0;
+  padding-top:1.3cqw;
+  border-top:1px solid var(--paper-line);
+  color:var(--paper-accent);
+  font:650 2.45cqw/1.25 'Hanken Grotesk',sans-serif;
+  font-variant-numeric:tabular-nums;
+}
+:is([data-journal-page],#journal-excerpt article)[data-kind=cover] {
+  --paper-ink:#fff;
+  --paper-accent:#9fdfef;
+  --paper-line:#588192;
+  background:#102f49;
+}
+:is([data-journal-page],#journal-excerpt article)[data-kind=cover] > :is(h2,h3) { font-size:8.4cqw; }
+:is([data-journal-page],#journal-excerpt article)[data-kind=cover] > img { width:100%; height:51cqw; }
+:is([data-journal-page],#journal-excerpt article)[data-kind=intro] {
+  --paper-accent:#12685f;
+  --paper-line:#a6c4bf;
+  background:#eaf4f1;
+}
+
+:is([data-journal-page],#journal-excerpt article):has(> img):not([data-kind=cover]) > p {
+  font-size:3.4cqw;
+  line-height:1.32;
+}
+:is([data-journal-page],#journal-excerpt article)[data-kind=intro] > :is(h2,h3) {
+  font-size:6.15cqw;
+  margin-block:3.5cqw 2.2cqw;
+}
+:is([data-journal-page],#journal-excerpt article)[data-kind=intro] > img {
+  float:right;
+  width:31cqw;
+  height:34cqw;
+  margin:.6cqw 7.5cqw 1.7cqw 3cqw;
+}
+:is([data-journal-page],#journal-excerpt article)[data-kind=chapter] {
+  --paper-accent:#3e4d95;
+  background:#edf0fa;
+}
+:is([data-journal-page],#journal-excerpt article)[data-kind=contents] {
+  --paper-accent:#225586;
+  background:#ebf3f9;
+}
+.ej-index { list-style:none; padding:0; margin-block:5cqw 0; }
+.ej-index li { border-top:1px solid var(--paper-line); margin:0; padding:0; }
+.ej-index li:last-child { border-bottom:1px solid var(--paper-line); }
+.ej-index li > :is(button,a), .ej-index li:has(> .ej-index-range) {
+  box-sizing:border-box;
+  display:grid;
+  grid-template-columns:13cqw 1fr;
+  gap:2cqw;
+  align-items:baseline;
+  width:100%;
+  margin:0;
+  padding:3cqw 0;
+  color:inherit;
+  background:transparent;
+  border:0;
+  border-radius:0;
+  font:600 4.2cqw/1.15 'Hanken Grotesk',sans-serif;
+  text-align:start;
+  text-decoration:none;
+}
+.ej-index button { cursor:pointer; }
+.ej-index button:hover .ej-index-title,.ej-index a:hover .ej-index-title { text-decoration:underline; }
+.ej-index-range { font-size:2.7cqw; letter-spacing:.015em; color:var(--paper-accent); font-variant-numeric:tabular-nums; }
+#journal-excerpt article { max-width:49.6rem; margin:1.25rem auto; }
+@media print {
+  @page { size:A4 portrait; margin:0; }
+  :is([data-journal-page],#journal-excerpt article) {
+    width:210mm; height:297mm; max-width:none; margin:0; border:0;
+    break-inside:avoid; break-after:page; print-color-adjust:exact;
+  }
+}

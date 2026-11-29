@@ -306,10 +306,10 @@ test('the Executive Journal identifies the issue and its monthly publication', a
     await expect(page.locator('#editorial .ej-editorial-title')).toBeVisible();
     const contents = page.locator('#inhoud .ej-toc');
     expect(await contents.locator('[data-ej-chapter-start]').evaluateAll(items =>
-      items.map(item => Number(item.dataset.ejChapterStart)))).toEqual([1, 8, 14, 21, 28]);
+      items.map(item => Number(item.dataset.ejChapterStart)))).toEqual([4, 11, 17, 24, 31]);
     const ranges = await contents.locator('.ej-range').allTextContents();
     expect(ranges.map(range => range.match(/\d+/g)?.map(Number))).toEqual(
-      [[1, 7], [8, 13], [14, 20], [21, 27], [28, 30]]);
+      [[4, 10], [11, 16], [17, 23], [24, 30], [31, 33]]);
     const graph = await page.locator('script[type="application/ld+json"]').evaluate(el => JSON.parse(el.textContent)['@graph']);
     const issue = graph.find(node => node['@type'] === 'PublicationIssue');
     const magazine = graph.find(node => node['@type'] === 'Periodical');
@@ -358,6 +358,7 @@ test('the Journal topic row links to the cover and contents in every language', 
 });
 
 test('sample pages turn in both directions on mobile and in desktop spreads', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'reduce'});
   for (const [width, stride] of [[390, 1], [1440, 2]]) {
     await page.setViewportSize({width, height:860});
     await page.goto(new URL('/executive-journal/', baseURL).href);
@@ -374,9 +375,28 @@ test('sample pages turn in both directions on mobile and in desktop spreads', as
     await expect(previous).toBeVisible();
     await expect(next).toBeVisible();
     await expect(previous).toBeDisabled();
+    await expect(pages.nth(0)).toHaveAttribute('data-kind','cover');
+    await expect(pages.nth(1)).toHaveAttribute('data-kind','intro');
+    await expect(pages.nth(2)).toHaveAttribute('data-kind','contents');
+    let reference = null;
     for (let start = 0; start < total; start += stride) {
       await expect(pages.nth(start)).toBeVisible();
       await expect(reader.locator('[data-journal-page]:visible')).toHaveCount(Math.min(stride, total - start));
+      const sizes = await reader.locator('[data-journal-page]:visible').evaluateAll(sheets => sheets.map(sheet => {
+        const {width, height} = sheet.getBoundingClientRect();
+        const folioTop = sheet.querySelector('.ej-folio').getBoundingClientRect().top;
+        const inkBottom = Math.max(...Array.from(sheet.children)
+          .filter(child => !child.classList.contains('ej-folio'))
+          .map(child => child.getBoundingClientRect().bottom));
+        return {width, height, footerClearance:folioTop - inkBottom};
+      }));
+      for (const size of sizes) {
+        expect(Math.abs(size.height - size.width * 297 / 210)).toBeLessThan(2);
+        expect(size.footerClearance).toBeGreaterThanOrEqual(-1);
+        reference ||= size;
+        expect(Math.abs(size.height - reference.height)).toBeLessThan(2);
+        expect(Math.abs(size.width - reference.width)).toBeLessThan(2);
+      }
       if (start + stride < total) await next.click();
     }
     await expect(next).toBeDisabled();
@@ -388,6 +408,24 @@ test('sample pages turn in both directions on mobile and in desktop spreads', as
     await expect(previous).toBeDisabled();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width + 1);
   }
+});
+
+test('printed contents jumps inside the sample and requests access to a members chapter', async ({page}) => {
+  await page.setViewportSize({width:390, height:844});
+  await page.goto(new URL('/executive-journal/', baseURL).href);
+  await page.locator('[data-journal-sample]:visible').first().click();
+  const reader = page.locator('[data-journal-reader]:visible');
+  const next = reader.locator('.ej-next');
+  await next.click();
+  await next.click();
+  const contents = reader.locator('[data-kind="contents"]');
+  await expect(contents).toBeVisible();
+  await contents.locator('[data-ej-jump="4"]').click();
+  await expect(reader.locator('[data-journal-page]').nth(3)).toBeVisible();
+  await reader.locator('.ej-previous').click();
+  await contents.locator('[data-ej-jump="31"]').click();
+  await expect(page.locator('[data-journal-dialog]')).toBeVisible();
+  await expect(page.locator('[data-journal-reader] [data-journal-page]')).toHaveCount(7);
 });
 
 async function journalAuthForm(page, mode = 'login') {
@@ -446,7 +484,7 @@ test('readers must complete a second factor before the full edition is requested
     expect(url.searchParams.get('locale')).toBe('eq.en');
     expect(url.searchParams.get('issue')).toBe('eq.2026-11');
     privateReads++;
-    const pages = Array.from({length:30}, (_, i) => ({title:'Private test page ' + (i + 1),
+    const pages = Array.from({length:33}, (_, i) => ({title:'Private test page ' + (i + 1),
       paragraphs:['Test content for page ' + (i + 1) + '.']}));
     return {json:[{pages}]};
   });
@@ -467,13 +505,13 @@ test('readers must complete a second factor before the full edition is requested
   expect(privateReads).toBe(0);
   await code.fill('123456');
   await code.press('Enter');
-  await expect(page.locator('[data-journal-reader]:visible [data-journal-page]')).toHaveCount(30);
+  await expect(page.locator('[data-journal-reader]:visible [data-journal-page]')).toHaveCount(33);
   await expect(page.getByRole('heading', {name:'Private test page 1', exact:true})).toBeVisible();
   const chapters = page.locator('[data-journal-reader]:visible select[data-journal-chapter]');
   await expect(chapters).toBeVisible();
   await expect(chapters.locator('option')).toHaveCount(5);
   await chapters.selectOption({index:4});
-  await expect(page.getByRole('heading', {name:'Private test page 28', exact:true})).toBeVisible();
+  await expect(page.getByRole('heading', {name:'Private test page 31', exact:true})).toBeVisible();
   expect(privateReads).toBe(1);
 });
 

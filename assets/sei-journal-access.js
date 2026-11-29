@@ -38,10 +38,13 @@
     }
   };
   Object.assign(words.nl, {
+    offLabel: 'momenteel niet beschikbaar', preview: 'Testomgeving. Gebruik hier een testaccount. Productieaccounts zijn afzonderlijk.',
+    backLogin: 'Terug naar aanmelden', loginHelp: 'Na uw wachtwoord voert u de code uit uw authenticator-app in. Bij uw eerste aanmelding stelt u die app in.',
+    signupHelp: 'Gebruik een e-mailadres waarop u de bevestigingsmail kunt ontvangen. Daarna stelt u verificatie in twee stappen in.', resetHelp: 'Vul het e-mailadres van uw lezersaccount in. Open de herstellink op dit toestel, in dezelfde browser.',
     show: 'Wachtwoord tonen', hide: 'Wachtwoord verbergen', forgot: 'Wachtwoord vergeten?',
     reset: 'Herstellink aanvragen', resetSent: 'Als dit adres een lezersaccount heeft, ontvangt u een herstellink. Open de link in dezelfde browser.',
     change: 'Nieuw wachtwoord instellen', changed: 'Uw wachtwoord is gewijzigd. Meld u opnieuw aan.',
-    social: 'Aanmelden met', providerOff: 'Aanmelden met {brand} is momenteel niet beschikbaar. Kies Aanmelden om uw e-mailadres te gebruiken.',
+    social: 'Aanmelden met', providerOff: 'Aanmelden met {brand} is momenteel niet beschikbaar. U kunt doorgaan met uw e-mailadres.',
     service: 'De aanmeldservice is niet bereikbaar. Probeer het opnieuw.', limit: 'Te veel aanvragen. Wacht even en probeer opnieuw.', unconfirmed: 'Bevestig eerst uw e-mailadres via de link in uw mailbox.', mfaService: 'Uw aanmelding is aanvaard. De tweede verificatiestap kan nu niet starten. Probeer het later opnieuw.',
     two: 'Verificatie in twee stappen', enroll: 'Voeg Grow Faster toe aan uw authenticator. Scan de QR-code of voer de sleutel handmatig in.',
     enter: 'Voer de zescijferige code van uw authenticator in.', code: 'Verificatiecode', verify: 'Code verifiëren',
@@ -49,10 +52,13 @@
     expired: 'De link is verlopen of is in een andere browser geopend. Start opnieuw vanuit deze pagina.'
   });
   Object.assign(words.fr, {
+    offLabel: 'momentanément indisponible', preview: 'Environnement de test. Utilisez un compte de test. Les comptes de production sont distincts.',
+    backLogin: 'Revenir à la connexion', loginHelp: 'Après votre mot de passe, saisissez le code de votre application d’authentification. Vous la configurerez à votre première connexion.',
+    signupHelp: 'Utilisez une adresse à laquelle vous pouvez recevoir l’e-mail de confirmation. Vous configurerez ensuite la vérification en deux étapes.', resetHelp: 'Indiquez l’adresse e-mail de votre compte lecteur. Ouvrez le lien sur cet appareil, dans le même navigateur.',
     show: 'Afficher le mot de passe', hide: 'Masquer le mot de passe', forgot: 'Mot de passe oublié ?',
     reset: 'Envoyer un lien de réinitialisation', resetSent: 'Si ce compte existe, vous recevrez un lien. Ouvrez-le dans le même navigateur.',
     change: 'Définir un nouveau mot de passe', changed: 'Votre mot de passe a été modifié. Reconnectez-vous.',
-    social: 'Se connecter avec', providerOff: 'La connexion avec {brand} est momentanément indisponible. Choisissez Se connecter pour utiliser votre adresse e-mail.',
+    social: 'Se connecter avec', providerOff: 'La connexion avec {brand} est momentanément indisponible. Vous pouvez continuer avec votre adresse e-mail.',
     service: 'Le service de connexion est indisponible. Réessayez.', limit: 'Trop de demandes. Patientez un instant avant de réessayer.', unconfirmed: 'Confirmez votre adresse e-mail via le lien reçu par e-mail.', mfaService: 'Votre connexion a été acceptée. La deuxième étape est indisponible. Réessayez ultérieurement.',
     two: 'Vérification en deux étapes', enroll: 'Ajoutez Grow Faster à votre application d’authentification. Scannez le code QR ou saisissez la clé.',
     enter: 'Saisissez le code à six chiffres de votre application.', code: 'Code de vérification', verify: 'Vérifier le code',
@@ -60,10 +66,13 @@
     expired: 'Ce lien a expiré ou a été ouvert dans un autre navigateur. Recommencez depuis cette page.'
   });
   Object.assign(words.en, {
+    offLabel: 'currently unavailable', preview: 'Test environment. Use a test account here. Production accounts are separate.',
+    backLogin: 'Back to sign in', loginHelp: 'After your password, enter the code from your authenticator app. You’ll set up the app the first time you sign in.',
+    signupHelp: 'Use an email address where you can receive the confirmation link. You’ll then set up two-step verification.', resetHelp: 'Enter the email address for your reader account. Open the reset link on this device in the same browser.',
     show: 'Show password', hide: 'Hide password', forgot: 'Forgot your password?',
     reset: 'Send reset link', resetSent: 'If this account exists, you will receive a reset link. Open it in the same browser.',
     change: 'Set a new password', changed: 'Your password has been changed. Sign in again.',
-    social: 'Continue with', providerOff: 'Sign-in with {brand} is currently unavailable. Choose Sign in to use your email address.',
+    social: 'Continue with', providerOff: 'Sign-in with {brand} is currently unavailable. You can continue with your email address.',
     service: 'The sign-in service is unavailable. Please try again.', limit: 'Too many requests. Wait a moment before trying again.', unconfirmed: 'Confirm your email address using the link in your inbox.', mfaService: 'Your sign-in was accepted. Two-step verification could not start. Please try again later.',
     two: 'Two-step verification', enroll: 'Add Grow Faster to your authenticator app. Scan the QR code or enter the setup key.',
     enter: 'Enter the six-digit code from your authenticator app.', code: 'Verification code', verify: 'Verify code',
@@ -83,6 +92,7 @@
   let activeRequest;
   let openingDialog = false;
   let activeStatus;
+  let accountEmail = '';
 
   const host = location.hostname;
   const live = ['grow-faster.be', 'www.grow-faster.be'].includes(host);
@@ -90,6 +100,11 @@
     ['localhost', '127.0.0.1', '[::1]'].includes(host);
   const project = live ? window.GF_SUPABASE_PROJECTS?.prod : test ? window.GF_SUPABASE_PROJECTS?.test : null;
 
+  if (test) {
+    for (const heading of [dialog.querySelector('#ej-dialog-title'), panel.querySelector('#ej-access-title')]) {
+      if (heading) heading.after(element('p', t.preview));
+    }
+  }
   const slot = panel.querySelector('[data-journal-form-slot]') || panel.appendChild(document.createElement('div'));
   const feedback = document.createElement('p');
   feedback.dataset.journalFeedback = '';
@@ -119,6 +134,7 @@
   }
 
   function forgetSession() {
+    accountEmail = '';
     token = null;
     secondStep = false;
     clearTimeout(expiryTimer);
@@ -315,7 +331,7 @@
     } finally {
       clearTimeout(timeout);
       if (activeRequest === pending) { activeRequest = null; activeStatus = null; }
-      if (control) control.disabled = false;
+      if (control) control.disabled = control.dataset.journalOff === 'true';
     }
   }
 
@@ -360,7 +376,10 @@
       if (notice) notice.textContent = '';
       if (!activeRequest) feedback.textContent = '';
     });
-    form.append(element('h3', heading));
+    const title = element('h3', heading);
+    title.id = 'journal-form-title';
+    form.setAttribute('aria-labelledby', title.id);
+    form.append(title);
     slot.replaceChildren(form);
     feedback.textContent = '';
     return form;
@@ -395,7 +414,10 @@
       field.append(toggle);
       if (autocomplete === 'new-password') {
         input.minLength = 12;
-        form.append(element('small', t.createPassword));
+        const hint = element('small', t.createPassword);
+        hint.id = 'journal-password-hint';
+        input.setAttribute('aria-describedby', hint.id);
+        form.append(hint);
       }
     }
     return input;
@@ -411,6 +433,22 @@
     });
   }
 
+  // Provider settings are public. Load them once per visit, alongside the email form.
+  let providerSettings;
+  function availableProviders() {
+    if (!providerSettings) {
+      providerSettings = json('/auth/v1/settings', 'GET', null, null, AbortSignal.timeout(10000))
+        .then(settings => {
+          if (!settings.external || typeof settings.external !== 'object') throw new Error('settings');
+          return settings.external;
+        }).catch(error => {
+          providerSettings = null;
+          throw error;
+        });
+    }
+    return providerSettings;
+  }
+
   function addProviders(container) {
     document.querySelectorAll('[data-journal-providers]').forEach(group => group.remove());
     const choices = document.createElement('div');
@@ -421,8 +459,9 @@
     for (const [provider, brand] of [['google', 'Google'], ['linkedin_oidc', 'LinkedIn']]) {
       const choice = button(t.social + ' ' + brand, () => {
         run(async signal => {
-          const settings = await json('/auth/v1/settings', 'GET', null, null, signal);
-          if (!settings.external?.[provider]) throw new Error('provider');
+          const providers = await availableProviders();
+          signal.throwIfAborted();
+          if (providers[provider] !== true) throw new Error('provider');
           const pkce = await prepareFlow('oauth');
           signal.throwIfAborted();
           const target = new URL('/auth/v1/authorize', project.url);
@@ -435,11 +474,23 @@
       logo.src = provider === 'google' ? '/img/google-g.png' : '/img/linkedin-in.svg';
       logo.alt = '';
       logo.width = logo.height = 20;
-      choice.prepend(logo);
+      choice.replaceChildren(logo, element('span', t.social + ' ' + brand));
       choices.append(choice);
     }
     choices.append(notice);
     container.append(choices);
+    if (project) availableProviders().then(providers => {
+      if (!choices.isConnected) return;
+      for (const choice of choices.querySelectorAll('[data-journal-provider]')) {
+        if (providers[choice.dataset.journalProvider] !== false) continue;
+        choice.disabled = true;
+        choice.dataset.journalOff = 'true';
+        choice.querySelector('span').append(' — ' + t.offLabel);
+      }
+    }).catch(() => {
+      // The initial check is advisory. An explicit attempt can retry a transient failure.
+    });
+
   }
 
   function showForm(mode) {
@@ -448,9 +499,19 @@
     showPanel();
     if (secondStep && mode !== 'change') { accountActions(); return; }
     if (!project) { feedback.textContent = t.unavailable; return; }
+    const currentEmail = slot.querySelector('input[name=email]');
+    if (currentEmail) accountEmail = currentEmail.value.trim();
     const signup = mode === 'register';
     const form = formFor({register: t.register, login: t.login, reset: t.reset, change: t.change}[mode]);
-    const email = mode === 'change' ? null : addField(form, 'email', t.email, 'email', 'email');
+    const help = {register: t.signupHelp, login: t.loginHelp, reset: t.resetHelp}[mode];
+    if (help) form.append(element('p', help));
+    const email = mode === 'change' ? null : addField(form, 'email', t.email, 'email',
+      mode === 'reset' ? 'email' : 'username');
+    if (email) {
+      email.value = accountEmail;
+      email.autocapitalize = 'none';
+      email.spellcheck = false;
+    }
     const password = mode === 'reset' ? null : addField(form, 'password', t.password, 'password',
       signup || mode === 'change' ? 'new-password' : 'current-password');
     if (mode === 'reset') {
@@ -489,6 +550,12 @@
       forgot.dataset.journalForgot = '';
       form.append(forgot);
       addProviders(form);
+    }
+    if (mode !== 'change') {
+      const nextMode = mode === 'login' ? 'register' : 'login';
+      const switchMode = button(nextMode === 'register' ? t.register : t.backLogin, () => showForm(nextMode));
+      switchMode.dataset.journalSwitch = nextMode;
+      form.append(switchMode);
     }
     (email || password).focus();
   }

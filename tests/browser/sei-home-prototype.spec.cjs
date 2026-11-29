@@ -440,13 +440,23 @@ function journalToken(aal) {
   return 'eyJhbGciOiJIUzI1NiJ9.' + claim + '.test-signature';
 }
 
-async function interceptJournalApi(page, reply) {
+const journalProviders = {external:{google:true, linkedin_oidc:true}};
+
+test.beforeEach(async ({page}) => {
+  await page.route('https://*.supabase.co/auth/v1/settings', route =>
+    route.fulfill({headers:{'Access-Control-Allow-Origin':'*', 'Access-Control-Allow-Headers':'*'},
+      json:journalProviders}));
+});
+
+async function interceptJournalApi(page, reply, {handleSettings = false} = {}) {
   await page.route('https://*.supabase.co/**', async route => {
     const request = route.request();
     const headers = {'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*',
       'Access-Control-Allow-Methods': 'GET, PUT, POST, OPTIONS'};
     if (request.method() === 'OPTIONS') return route.fulfill({status:204, headers});
-    const result = await reply(new URL(request.url()), request);
+    const url = new URL(request.url());
+    if (url.pathname === '/auth/v1/settings' && !handleSettings) return route.fallback();
+    const result = await reply(url, request);
     return route.fulfill({status:200, headers, ...result});
   });
 }
@@ -553,16 +563,11 @@ test('password recovery requests a scoped email without opening the private edit
 
 test('registration awaiting confirmation keeps the full edition closed', async ({page}) => {
   const calls = [];
-  await page.route('https://*.supabase.co/**', async route => {
-    const request = route.request();
-    const headers = {'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*',
-      'Access-Control-Allow-Methods': 'POST, OPTIONS'};
-    if (request.method() === 'OPTIONS') return route.fulfill({status:204, headers});
-    const endpoint = new URL(request.url());
+  await interceptJournalApi(page, endpoint => {
     calls.push(endpoint.pathname);
     expect(endpoint.pathname).toBe('/auth/v1/signup');
     expect(endpoint.searchParams.get('redirect_to')).toBe(new URL('/en/executive-journal/', baseURL).href);
-    return route.fulfill({status:200, headers, json:{id:'reader-awaiting-confirmation'}});
+    return {json:{id:'reader-awaiting-confirmation'}};
   });
   await page.goto(new URL('/en/executive-journal/', baseURL).href);
   await page.locator('[data-journal-open]').first().click();
@@ -694,7 +699,7 @@ test('Journal recovery opens directly and both sign-in marks load in the cover d
   }
 });
 
-test('disabled social sign-in stays in its own panel and email sign-in can proceed to MFA', async ({page}) => {
+test('unavailable social providers are labelled before click and email sign-in can proceed to MFA', async ({page}) => {
   const calls = [];
   await interceptJournalApi(page, (url, request) => {
     calls.push(url.pathname);
@@ -708,20 +713,24 @@ test('disabled social sign-in stays in its own panel and email sign-in can proce
     expect(url.pathname).toBe('/auth/v1/user');
     return {json:{id:'fixture-reader', email_confirmed_at:'2026-11-01',
       factors:[{id:'fixture-factor', factor_type:'totp', status:'verified'}]}};
-  });
+  }, {handleSettings:true});
   await page.goto(new URL('/en/executive-journal/', baseURL).href);
   await page.locator('[data-journal-open]').first().click();
   const dialog = page.locator('dialog');
-  await dialog.getByRole('button', {name:/Google/}).click();
+  for (const name of ['Google', 'LinkedIn']) {
+    const provider = dialog.getByRole('button', {name:new RegExp(name)});
+    await expect(provider).toBeDisabled();
+    await expect(provider).toHaveAccessibleName(/unavailable/i);
+  }
   await expect(dialog).toBeVisible();
-  await expect(dialog.locator('[data-journal-provider-feedback]')).toContainText('Google');
   await dialog.locator('[data-journal-login]').click();
 
   const form = page.locator('[data-journal-form]');
-  await form.getByRole('button', {name:/LinkedIn/}).click();
+  await expect(form.getByRole('button', {name:/LinkedIn/})).toBeDisabled();
+  expect(calls.filter(path => path === '/auth/v1/settings')).toHaveLength(1);
   const providerStatus = form.locator('[data-journal-provider-feedback]');
   const emailStatus = page.locator('[data-journal-feedback]');
-  await expect(providerStatus).toContainText('LinkedIn');
+  await expect(providerStatus).toBeEmpty();
   await expect(emailStatus).toBeEmpty();
   await form.locator('[name=email]').fill('reader@example.invalid');
   await expect(providerStatus).toBeEmpty();
@@ -755,7 +764,7 @@ test('late provider settings cannot override email sign-in after the reader star
     }
     expect(url.pathname).toBe('/auth/v1/token');
     return {status:400, json:{code:'invalid_credentials', error_code:'invalid_credentials'}};
-  });
+  }, {handleSettings:true});
   const form = await journalAuthForm(page);
   await form.getByRole('button', {name:/Google/}).click();
   await expect.poll(() => requested).toBe(true);
@@ -797,4 +806,59 @@ test('email login distinguishes rate limits, confirmation and a second-factor se
   await password.press('Enter');
   await expect(feedback).toContainText(/two.step verification could not start/i);
   await expect(page.locator('[data-journal-reader]')).toBeHidden();
+});
+
+test('readers can switch account tasks without retyping their email or carrying a password', async ({page}) => {
+  await page.setViewportSize({width: 390, height: 844});
+  for (const prefix of ['/', '/en/', '/fr/']) {
+    await page.goto(new URL(prefix + 'executive-journal/', baseURL).href);
+    await page.locator('[data-journal-open]').first().click();
+    await page.locator('dialog [data-journal-login]').click();
+    const form = page.locator('[data-journal-form]');
+    const email = form.locator('[name=email]');
+    const password = form.locator('[name=password]');
+    const switchTask = form.locator('[data-journal-switch]');
+    await expect(email).toHaveAttribute('autocomplete', 'username');
+    await email.fill('reader@example.invalid');
+    await password.fill('fixture-password-for-test');
+    await form.locator('[data-journal-toggle-password]').click();
+    await switchTask.press('Enter');
+    await expect(email).toHaveValue('reader@example.invalid');
+    await expect(password).toHaveAttribute('autocomplete', 'new-password');
+    await expect(password).toHaveValue('');
+    await expect(password).toHaveAttribute('type', 'password');
+    await switchTask.click();
+    await expect(password).toHaveAttribute('autocomplete', 'current-password');
+    await form.locator('[data-journal-forgot]').click();
+    await expect(email).toHaveAttribute('autocomplete', 'email');
+    await expect(email).toHaveValue('reader@example.invalid');
+    await expect(password).toHaveCount(0);
+    await switchTask.click();
+    await expect(email).toHaveValue('reader@example.invalid');
+    await expect(password).toHaveValue('');
+    await expect(page.locator('[data-journal-reader]')).toBeHidden();
+  }
+});
+
+test('a failed provider preflight can be retried without leaving the cover dialog', async ({page}) => {
+  let settingsCalls = 0;
+  await page.route('https://*.supabase.co/auth/v1/settings', route => {
+    const headers = {'Access-Control-Allow-Origin':'*', 'Access-Control-Allow-Headers':'*'};
+    if (route.request().method() === 'OPTIONS') return route.fulfill({status:204, headers});
+    settingsCalls++;
+    return route.fulfill({status:settingsCalls === 1 ? 503 : 200, headers,
+      json:settingsCalls === 1 ? {error:'temporary_service_error'} : journalProviders});
+  });
+  await page.route('https://*.supabase.co/auth/v1/authorize**', route =>
+    route.fulfill({contentType:'text/html', body:'<title>Identity provider fixture</title>'}));
+  await page.goto(new URL('/en/executive-journal/', baseURL).href);
+  const firstResponse = page.waitForResponse(response =>
+    response.url().endsWith('/auth/v1/settings') && response.status() === 503);
+  await page.locator('[data-journal-open]').first().click();
+  await firstResponse;
+  const provider = page.locator('dialog').getByRole('button', {name:/Google/});
+  await expect(provider).toBeEnabled();
+  await provider.click();
+  await expect(page).toHaveTitle('Identity provider fixture');
+  expect(settingsCalls).toBe(2);
 });

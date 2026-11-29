@@ -294,7 +294,7 @@ test('process mining offers a decision check and a local diagnosis route', async
   }
 });
 
-test('the Executive Journal opens all 33 pages without a reader account', async ({page}) => {
+test('the Executive Journal opens all 33 pages without a reader account', async ({page, browser}) => {
   for (const prefix of ['/', '/fr/', '/en/']) {
     await page.goto(new URL(prefix + 'executive-journal/', baseURL).href);
     await expect(page.locator('main')).toContainText(/novemb(?:er|re) 2026/i);
@@ -309,9 +309,34 @@ test('the Executive Journal opens all 33 pages without a reader account', async 
   const sourceList = await photos.evaluateAll(images => images.map(image => image.getAttribute('src')));
   expect(sourceList).toHaveLength(12);
   expect(new Set(sourceList).size).toBe(12);
-  for (const image of await photos.all()) {
+  await page.getByRole('button', {name: 'Volgende pagina'}).click();
+  await expect(page.locator('#pagina-2')).toBeVisible();
+  await page.getByRole('combobox', {name: 'Ga naar'}).selectOption('2');
+  await page.getByRole('link', {name: /Wat de procesdata vertellen/}).click();
+  await expect(page.locator('#pagina-17')).toBeVisible();
+
+  const photoPages = await photos.evaluateAll(images => images.map(image => image.closest('article').id));
+  for (const id of photoPages) {
+    await page.goto(new URL('/executive-journal/issue-2026-11.html#' + id, baseURL).href);
+    const image = page.locator('#' + id + ' img');
+    await expect(image).toBeVisible();
     await image.scrollIntoViewIfNeeded();
     await expect.poll(() => image.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
   }
-  await expect(page.locator('#pagina-33')).toBeAttached();
+  await page.goto(new URL('/executive-journal/issue-2026-11.html#pagina-33', baseURL).href);
+  await expect(page.locator('#pagina-33')).toBeVisible();
+  await expect(page.getByRole('button', {name: 'Volgende pagina'})).toBeDisabled();
+
+  const fallback = await browser.newContext({javaScriptEnabled: false, viewport: {width: 320, height: 720}});
+  try {
+    const reader = await fallback.newPage();
+    await reader.goto(new URL('/executive-journal/issue-2026-11.html#pagina-33', baseURL).href);
+    await expect(reader.locator('nav')).toBeHidden();
+    await expect(reader.locator('#pagina-1')).toBeVisible();
+    await expect(reader.locator('#pagina-33')).toBeVisible();
+    await expect(reader.locator('#pagina-33 .copy p').first()).toHaveCSS('font-size', '16px');
+    expect(await reader.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  } finally {
+    await fallback.close();
+  }
 });

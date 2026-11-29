@@ -1,4 +1,4 @@
-# Executive Journal — publieke editie acceptatie
+## Executive Journal — publieke editie acceptatie
 
 Status: release scope for PR #157.
 

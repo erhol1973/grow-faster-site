@@ -29,7 +29,7 @@ const publicFiles = [
   'img/framework-en-decision.webp',
   'assets/sei-framework.css',
   'assets/cms-config.js', 'assets/sei-journal-access.js', 'assets/sei-journal-reader.js',
-  'assets/sei-journal-reader.css', 'assets/sei-journal-edition.css',
+  'img/google-g.png', 'img/linkedin-in.svg', 'assets/sei-journal-reader.css', 'assets/sei-journal-edition.css',
   'executive-journal/index.html',
   'fr/executive-journal/index.html',
   'en/executive-journal/index.html',

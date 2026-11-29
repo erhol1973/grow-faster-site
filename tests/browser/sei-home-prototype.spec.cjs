@@ -625,3 +625,16 @@ test('a recovery link changes the password and requires the reader to sign in ag
   expect(savedPassword).toBe('new-test-password!');
   await expect(page.locator('[data-journal-reader]')).toBeHidden();
 });
+
+test('Journal recovery opens directly and both sign-in marks load in the cover dialog', async ({page}) => {
+  await page.goto(new URL('/executive-journal/?account=recover', baseURL).href);
+  await expect(page.locator('[data-journal-form] input[type=email]')).toBeVisible();
+  await expect(page.getByRole('button', {name:'Herstellink aanvragen'})).toBeVisible();
+  await page.goto(new URL('/executive-journal/', baseURL).href);
+  await page.locator('[data-journal-open]').first().click();
+  for (const name of ['Google','LinkedIn']) {
+    const button = page.getByRole('button', {name:'Aanmelden met ' + name, exact:true});
+    await expect(button).toBeVisible();
+    await expect.poll(() => button.locator('img[alt=""]').evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+  }
+});

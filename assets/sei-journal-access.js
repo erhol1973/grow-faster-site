@@ -12,27 +12,27 @@
     nl: {
       login: 'Aanmelden', register: 'Een lezersaccount aanmaken', email: 'E-mailadres', password: 'Wachtwoord',
       createPassword: 'Kies een wachtwoord van minstens 12 tekens.', wait: 'Even geduld…',
-      confirm: 'Controleer uw mailbox. Na bevestiging kunt u zich hier aanmelden.',
+      confirm: 'Nieuw account? Controleer uw mailbox. Had u al een account, gebruik dan uw bestaande wachtwoord of kies ‘Wachtwoord vergeten?’.',
       signed: 'Uw e-mailadres is bevestigd. Meld u aan om de editie te openen.',
-      invalid: 'Aanmelden is niet gelukt. Controleer uw gegevens en bevestig uw e-mailadres.',
+      invalid: 'Aanmelden is niet gelukt. Controleer uw e-mailadres en wachtwoord. Kies ‘Wachtwoord vergeten?’ om een nieuw wachtwoord in te stellen.',
       unavailable: 'De volledige editie is momenteel niet beschikbaar. U kunt het inkijkexemplaar lezen.',
       error: 'De aanvraag is niet gelukt. Probeer opnieuw.', logout: 'Afmelden', resume: 'Lees de volledige editie'
     },
     fr: {
       login: 'Se connecter', register: 'Créer un compte lecteur', email: 'Adresse e-mail', password: 'Mot de passe',
       createPassword: 'Choisissez un mot de passe de 12 caractères minimum.', wait: 'Un instant…',
-      confirm: 'Consultez votre messagerie. Après confirmation, connectez-vous ici.',
+      confirm: 'Nouveau compte ? Consultez votre messagerie. Si vous avez déjà un compte, utilisez votre mot de passe actuel ou choisissez « Mot de passe oublié ? ».',
       signed: 'Votre adresse e-mail est confirmée. Connectez-vous pour ouvrir le numéro.',
-      invalid: 'Connexion impossible. Vérifiez vos identifiants et confirmez votre adresse e-mail.',
+      invalid: 'Connexion impossible. Vérifiez votre adresse e-mail et votre mot de passe ou choisissez « Mot de passe oublié ? ».',
       unavailable: 'Le numéro complet est momentanément indisponible. Vous pouvez lire l’extrait.',
       error: 'La demande a échoué. Veuillez réessayer.', logout: 'Se déconnecter', resume: 'Lire le numéro complet'
     },
     en: {
       login: 'Sign in', register: 'Create a reader account', email: 'Email address', password: 'Password',
       createPassword: 'Choose a password of at least 12 characters.', wait: 'One moment…',
-      confirm: 'Check your inbox. After confirming your email address, sign in here.',
+      confirm: 'New account? Check your inbox. If you already have an account, use your existing password or select Forgot your password?.',
       signed: 'Your email address is confirmed. Sign in to open the issue.',
-      invalid: 'Sign-in failed. Check your details and confirm your email address.',
+      invalid: 'Sign-in failed. Check your email and password, or select Forgot your password? to reset it.',
       unavailable: 'The full issue is currently unavailable. You can still read the sample.',
       error: 'The request failed. Please try again.', logout: 'Sign out', resume: 'Read the full issue'
     }
@@ -356,6 +356,11 @@
         }, t.providerOff, current);
       });
       choice.dataset.journalProvider = provider;
+      const logo = document.createElement('img');
+      logo.src = provider === 'google' ? '/img/google-g.png' : '/img/linkedin-in.svg';
+      logo.alt = '';
+      logo.width = logo.height = 20;
+      choice.prepend(logo);
       choices.append(choice);
     }
     container.append(choices);
@@ -534,5 +539,7 @@
     showForm('login');
     if (authCode) exchangeCode(authCode);
     else feedback.textContent = fragment.get('type') === 'signup' && fragment.has('access_token') ? t.signed : t.expired;
+  } else if (url.searchParams.get('account') === 'recover') {
+    showForm('reset');
   }
 })();

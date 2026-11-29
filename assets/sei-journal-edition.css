@@ -130,8 +130,14 @@
 .ej-access [data-journal-form-slot] :is([data-journal-toggle-password],[data-journal-forgot]) {
   border:0; color:#155483; background:transparent; text-decoration:underline; text-underline-offset:.18em; padding:.25rem;
 }
-.ej-access [data-journal-providers] { display:flex; flex-wrap:wrap; gap:.6rem; margin-block:1rem; }
-.ej-access [data-journal-provider] { border-color:#8da6b9!important; background:white!important; color:#133954!important; }
+[data-journal-providers] { display:grid; flex-basis:100%; width:100%; gap:.55rem; margin-block:.6rem; }
+.ej-edition [data-journal-providers] button {
+  display:grid; grid-template-columns:20px 1fr 20px; align-items:center; gap:.6rem; width:100%; min-height:44px;
+  padding:.55rem 1rem; border:1px solid #8295a3; border-radius:.5rem; background:white; color:#192f43;
+  font:600 1rem/1.35 'Hanken Grotesk',sans-serif; text-align:center; cursor:pointer;
+}
+.ej-edition [data-journal-providers] button:hover { background:#f1f6fa; color:#102e48; }
+.ej-edition [data-journal-providers] img { display:block; width:20px; height:20px; }
 .ej-access [data-journal-qr] { width:min(100%,180px); height:auto; }
 .ej-access [data-journal-secret] { overflow-wrap:anywhere; user-select:all; }
 .ej-access [data-journal-feedback]:not(:empty) { margin:1rem 0; padding:.8rem 1rem; border-inline-start:3px solid #417599; background:#edf3f7; }

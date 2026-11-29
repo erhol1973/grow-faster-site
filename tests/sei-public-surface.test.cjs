@@ -1,9 +1,10 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { createHash } = require('node:crypto');
 const { test } = require('node:test');
 const { createServer } = require('../scripts/server.cjs');
-const { assertSeiPublicSurface, retiredRoutes } = require('../scripts/sei-public-surface.cjs');
+const { assertSeiPublicSurface, publicFiles, retiredRoutes } = require('../scripts/sei-public-surface.cjs');
 const artifact = path.resolve('dist');
 
 test('the publication artifact only carries SEI routes and assets', () => {
@@ -16,6 +17,20 @@ test('the publication artifact only carries SEI routes and assets', () => {
     assert.doesNotMatch(page, /href="\/(?:about|privacy|orion|coherence|insights|afspraak|journal|training|automatisering)\.html/);
     assert.doesNotMatch(page, /<script[^>]+src="https?:/);
   }
+});
+
+test('published navigation styles use a cache key for their shipped bytes', () => {
+  const seen = new Set();
+  for (const file of publicFiles.filter(file => file.endsWith('.html'))) {
+    const html = fs.readFileSync(path.join(artifact, file), 'utf8');
+    for (const [, asset, query] of html.matchAll(/href="\/(assets\/sei-(?:shell|route-actions|homepage)\.css)([^"]*)"/g)) {
+      const bytes = fs.readFileSync(path.join(artifact, asset));
+      const version = createHash('sha256').update(bytes).digest('hex').slice(0, 12);
+      assert.equal(query, '?v=' + version, file + ' links to ' + asset);
+      seen.add(asset);
+    }
+  }
+  assert.deepEqual([...seen].sort(), ['assets/sei-homepage.css', 'assets/sei-route-actions.css', 'assets/sei-shell.css']);
 });
 
 test('the public server returns a neutral 404 for old addresses', async () => {

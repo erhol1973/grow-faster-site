@@ -1,0 +1,19 @@
+.challenges { max-width: 76rem; }
+.challenges-intro { padding-block: clamp(2rem, 6vw, 5rem) 1.75rem; }
+.challenges h1 { max-width: 23ch; font-size: clamp(2rem, 5vw, 4.25rem); letter-spacing: -.05em; }
+.challenges-intro .lead { max-width: 63ch; color: var(--muted); }
+.challenge { border-top: 1px solid var(--line); padding-block: clamp(1.6rem, 4vw, 3.25rem); }
+.challenge h2 { max-width: 29ch; }
+.challenge-facts { display: grid; gap: 1rem 1.6rem; margin: 1.25rem 0 0; }
+.challenge-facts dt { font-weight: 800; }
+.challenge-facts dd { margin: .3rem 0 0; color: var(--muted); }
+.challenge-example { background: var(--paper); border-inline-start: 3px solid var(--blue); padding: clamp(1rem, 3vw, 1.75rem); margin-top: 1.6rem; max-width: 56rem; }
+.challenge-example h3 { margin-bottom: .65rem; }
+.challenge-example table { border-collapse: collapse; width: 100%; font-size: .94rem; margin-block: 1rem; }
+.challenge-example :is(th, td) { border-block-end: 1px solid var(--line); text-align: start; padding: .55rem .3rem; vertical-align: top; overflow-wrap: anywhere; }
+.challenge-example p:last-child { margin-bottom: 0; }
+.challenge-source { border-top: 1px solid var(--line); padding-block: 1.65rem 3rem; max-width: 57rem; }
+.challenge-source h2 { font-size: 1.25rem; }
+@media (min-width: 58rem) {
+  .challenge-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

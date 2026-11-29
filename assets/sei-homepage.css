@@ -21,7 +21,7 @@
 .hero h1 {font-size:clamp(2.65rem,4.25vw,5rem);line-height:1.04;max-width:18ch;letter-spacing:-.045em}
 .hero .product {color:#a8dbff;font-size:.89rem;letter-spacing:.075em;font-weight:700}
 .hero .lead {color:#eef6ff;max-width:47ch;margin-bottom:1.65rem}
-.hero-photo {display:block;width:100%;height:auto;max-height:60svh;object-fit:cover;object-position:center}
+.hero-photo {display:block;width:100%;height:auto;max-height:60svh;object-fit:cover;object-position:center 22%}
 .case-link {display:inline-flex;align-items:center;gap:.55rem;min-height:44px;margin-inline-start:1rem;color:white;text-underline-offset:.32em}
 #questions>div:first-child p {padding-block:.8rem;border-bottom:1px solid var(--line);margin:0;font-size:1.17rem}
 #case img,#about img {aspect-ratio:2.45}
@@ -30,9 +30,7 @@
   .hero {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch}
   .hero-grid {width:100%;padding-inline-start:max(var(--gutter),calc((100vw - 94rem)/2 + var(--gutter)));padding-inline-end:clamp(2rem,4vw,4rem)}
   .hero-media {position:relative}
-  .hero-photo {position:absolute;inset:0;height:100%;max-height:none;object-position:right center}
-  html:lang(fr) .hero-photo {object-position:center}
-  html:lang(en) .hero-photo {object-position:68% center}
+  .hero-photo {position:absolute;inset:0;height:100%;max-height:none}
 }
 
 .method {padding-block:clamp(3.5rem,7vw,7rem)}

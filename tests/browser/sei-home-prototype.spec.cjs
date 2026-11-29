@@ -228,8 +228,8 @@ test('Home is the first destination and shows an untinted hero photo', async ({p
       await expect(page).toHaveURL(new URL(prefix,baseURL).href);
       await expect(home).toHaveAttribute('aria-current','page');
       const image = page.locator('.hero-photo');
-      const asset = prefix === '/' ? 'sei-boardroom.webp' : 'sei-' + prefix.slice(1, -1) + '-boardroom.webp';
-      await expect(image).toHaveAttribute('src', '/img/' + asset);
+      await expect(image).toHaveAttribute('src', '/img/sei-strategie-atomium.webp');
+      await expect(image).toHaveAttribute('alt', /Atomium/);
       await expect.poll(() => image.evaluate(photo => photo.naturalWidth)).toBeGreaterThan(0);
       const layout = await page.evaluate(() => {
         const header = document.querySelector('.top');
@@ -321,7 +321,11 @@ test('the Executive Journal opens all 33 pages without a reader account', async 
     await page.goto(new URL(prefix + 'executive-journal/', baseURL).href);
     await expect(page.locator('main')).toContainText(/novemb(?:er|re) 2026/i);
     await expect(page.locator('[data-journal-access], [data-journal-dialog], [data-journal-reader]')).toHaveCount(0);
-    const issueLink = page.locator('a[href="/executive-journal/issue-2026-11.html#pagina-1"]').first();
+    const coverPhoto = page.locator('.ej-cover-photo img');
+    await expect(coverPhoto).toHaveAttribute('src', '/img/executive-journal-2026-11-01.webp');
+    await expect.poll(() => coverPhoto.evaluate(photo => photo.naturalWidth)).toBeGreaterThan(0);
+    await expect(page.locator('.ej-cover-foot a')).toHaveCount(1);
+    const issueLink = page.locator('.ej-cover-foot a[href="/executive-journal/issue-2026-11.html#pagina-1"]');
     await expect(issueLink).toBeVisible();
     await issueLink.click();
     const exit = page.getByRole('link', {name:'Terug naar Grow Faster'});

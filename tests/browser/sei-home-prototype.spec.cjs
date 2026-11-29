@@ -638,3 +638,108 @@ test('Journal recovery opens directly and both sign-in marks load in the cover d
     await expect.poll(() => button.locator('img[alt=""]').evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
   }
 });
+
+test('disabled social sign-in stays in its own panel and email sign-in can proceed to MFA', async ({page}) => {
+  const calls = [];
+  await interceptJournalApi(page, (url, request) => {
+    calls.push(url.pathname);
+    if (url.pathname === '/auth/v1/settings') return {json:{external:{google:false, linkedin_oidc:false}}};
+    if (url.pathname === '/auth/v1/token') {
+      if (request.postDataJSON().password === 'mistyped-password') {
+        return {status:400, json:{code:'invalid_credentials', error_code:'invalid_credentials'}};
+      }
+      return {json:{access_token:journalToken('aal1'), expires_in:3600}};
+    }
+    expect(url.pathname).toBe('/auth/v1/user');
+    return {json:{id:'fixture-reader', email_confirmed_at:'2026-11-01',
+      factors:[{id:'fixture-factor', factor_type:'totp', status:'verified'}]}};
+  });
+  await page.goto(new URL('/en/executive-journal/', baseURL).href);
+  await page.locator('[data-journal-open]').first().click();
+  const dialog = page.locator('dialog');
+  await dialog.getByRole('button', {name:/Google/}).click();
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator('[data-journal-provider-feedback]')).toContainText('Google');
+  await dialog.locator('[data-journal-login]').click();
+
+  const form = page.locator('[data-journal-form]');
+  await form.getByRole('button', {name:/LinkedIn/}).click();
+  const providerStatus = form.locator('[data-journal-provider-feedback]');
+  const emailStatus = page.locator('[data-journal-feedback]');
+  await expect(providerStatus).toContainText('LinkedIn');
+  await expect(emailStatus).toBeEmpty();
+  await form.locator('[name=email]').fill('reader@example.invalid');
+  await expect(providerStatus).toBeEmpty();
+  const password = form.locator('[name=password]');
+  await password.fill('mistyped-password');
+  const toggle = form.locator('[data-journal-toggle-password]');
+  await expect(toggle).toHaveAttribute('aria-controls', await password.getAttribute('id'));
+  await toggle.press('Space');
+  await expect(toggle).toHaveAttribute('aria-pressed','true');
+  await expect(password).toHaveAttribute('type','text');
+  await toggle.press('Space');
+  await expect(password).toHaveAttribute('type','password');
+  await password.press('Enter');
+  await expect(emailStatus).toContainText(/sign.in failed/i);
+  await expect(providerStatus).toBeEmpty();
+  await password.fill('valid-test-password');
+  await password.press('Enter');
+  await expect(form.locator('[name=code]')).toBeVisible();
+  await expect(page.locator('[data-journal-reader]')).toBeHidden();
+  expect(calls.filter(path => path === '/auth/v1/token')).toHaveLength(2);
+});
+
+test('late provider settings cannot override email sign-in after the reader starts typing', async ({page}) => {
+  let respond;
+  const pendingSettings = new Promise(resolve => { respond = resolve; });
+  let requested = false;
+  await interceptJournalApi(page, (url) => {
+    if (url.pathname === '/auth/v1/settings') {
+      requested = true;
+      return pendingSettings;
+    }
+    expect(url.pathname).toBe('/auth/v1/token');
+    return {status:400, json:{code:'invalid_credentials', error_code:'invalid_credentials'}};
+  });
+  const form = await journalAuthForm(page);
+  await form.getByRole('button', {name:/Google/}).click();
+  await expect.poll(() => requested).toBe(true);
+  await form.locator('[name=email]').fill('reader@example.invalid');
+  respond({json:{external:{google:false}}});
+  // A cancelled fetch can emit its terminal event before the settings route resumes.
+  await form.locator('[name=password]').fill('mistyped-password');
+  await form.locator('[type=submit]').click();
+  await expect(page.locator('[data-journal-feedback]')).toContainText(/sign.in failed/i);
+  await expect(form.locator('[data-journal-provider-feedback]')).toBeEmpty();
+});
+
+test('email login distinguishes rate limits, confirmation and a second-factor service failure', async ({page}) => {
+  const failures = [
+    {status:429, code:'over_request_rate_limit', message:/too many requests/i},
+    {status:400, code:'email_not_confirmed', message:/confirm your email/i},
+    {status:503, code:'temporary_service_error', message:/sign.in service is unavailable/i}
+  ];
+  let scenario;
+  await interceptJournalApi(page, url => {
+    if (url.pathname === '/auth/v1/token') return scenario
+      ? {status:scenario.status, json:{error_code:scenario.code}}
+      : {json:{access_token:journalToken('aal1'), expires_in:3600}};
+    if (url.pathname === '/auth/v1/user') return {json:{id:'test-reader', email_confirmed_at:'2026-11-01', factors:[]}};
+    expect(url.pathname).toBe('/auth/v1/factors');
+    return {status:403, json:{error_code:'mfa_totp_enroll_not_enabled'}};
+  });
+  const form = await journalAuthForm(page);
+  await form.locator('[name=email]').fill('reader@example.invalid');
+  const password = form.locator('[name=password]');
+  const feedback = page.locator('[data-journal-feedback]');
+  for (scenario of failures) {
+    await password.fill('test-password');
+    await password.press('Enter');
+    await expect(feedback).toContainText(scenario.message);
+  }
+  scenario = null;
+  await password.fill('test-password');
+  await password.press('Enter');
+  await expect(feedback).toContainText(/two.step verification could not start/i);
+  await expect(page.locator('[data-journal-reader]')).toBeHidden();
+});

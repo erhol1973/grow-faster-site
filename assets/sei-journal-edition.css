@@ -127,9 +127,19 @@
 .ej-access [data-journal-form] label { display:grid; gap:.3rem; font:inherit; font-weight:650; }
 .ej-access [data-journal-form] input { min-width:0; width:100%; min-height:46px; padding:.6rem .75rem; border:1px solid #7890a2; border-radius:.4rem; color:#102e48; background:white; font:inherit; }
 .ej-access [data-journal-form-slot] button { justify-self:start; }
-.ej-access [data-journal-form-slot] :is([data-journal-toggle-password],[data-journal-forgot]) {
+.ej-access [data-journal-form-slot] [data-journal-forgot] {
   border:0; color:#155483; background:transparent; text-decoration:underline; text-underline-offset:.18em; padding:.25rem;
 }
+.ej-password-field { position:relative; margin-top:-.5rem; }
+.ej-access .ej-password-field input { padding-inline-end:3.4rem; }
+.ej-access .ej-password-field [data-journal-toggle-password] {
+  position:absolute; inset-inline-end:2px; top:50%; transform:translateY(-50%);
+  width:44px; min-height:44px; padding:0; border:0; border-radius:.35rem;
+  color:#204765; background:transparent;
+}
+.ej-password-field [aria-pressed=false] .ej-eye-slash { display:none; }
+[data-journal-provider-feedback] { margin:0; font-size:.94rem; line-height:1.5; color:#193d58; }
+[data-journal-provider-feedback]:empty { display:none; }
 [data-journal-providers] { display:grid; flex-basis:100%; width:100%; gap:.55rem; margin-block:.6rem; }
 .ej-edition [data-journal-providers] button {
   display:grid; grid-template-columns:20px 1fr 20px; align-items:center; gap:.6rem; width:100%; min-height:44px;

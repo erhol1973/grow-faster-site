@@ -41,7 +41,8 @@
     show: 'Wachtwoord tonen', hide: 'Wachtwoord verbergen', forgot: 'Wachtwoord vergeten?',
     reset: 'Herstellink aanvragen', resetSent: 'Als dit adres een lezersaccount heeft, ontvangt u een herstellink. Open de link in dezelfde browser.',
     change: 'Nieuw wachtwoord instellen', changed: 'Uw wachtwoord is gewijzigd. Meld u opnieuw aan.',
-    social: 'Aanmelden met', providerOff: 'Deze aanmeldmethode is momenteel niet beschikbaar. U kunt zich aanmelden met uw e-mailadres.',
+    social: 'Aanmelden met', providerOff: 'Aanmelden met {brand} is momenteel niet beschikbaar. Kies Aanmelden om uw e-mailadres te gebruiken.',
+    service: 'De aanmeldservice is niet bereikbaar. Probeer het opnieuw.', limit: 'Te veel aanvragen. Wacht even en probeer opnieuw.', unconfirmed: 'Bevestig eerst uw e-mailadres via de link in uw mailbox.', mfaService: 'Uw aanmelding is aanvaard. De tweede verificatiestap kan nu niet starten. Probeer het later opnieuw.',
     two: 'Verificatie in twee stappen', enroll: 'Voeg Grow Faster toe aan uw authenticator. Scan de QR-code of voer de sleutel handmatig in.',
     enter: 'Voer de zescijferige code van uw authenticator in.', code: 'Verificatiecode', verify: 'Code verifiëren',
     factor: 'Kies uw authenticator', failed: 'Verificatie is niet gelukt. Probeer een nieuwe code uit uw authenticator.',
@@ -51,7 +52,8 @@
     show: 'Afficher le mot de passe', hide: 'Masquer le mot de passe', forgot: 'Mot de passe oublié ?',
     reset: 'Envoyer un lien de réinitialisation', resetSent: 'Si ce compte existe, vous recevrez un lien. Ouvrez-le dans le même navigateur.',
     change: 'Définir un nouveau mot de passe', changed: 'Votre mot de passe a été modifié. Reconnectez-vous.',
-    social: 'Se connecter avec', providerOff: 'Ce mode de connexion est momentanément indisponible. Vous pouvez utiliser votre adresse e-mail.',
+    social: 'Se connecter avec', providerOff: 'La connexion avec {brand} est momentanément indisponible. Choisissez Se connecter pour utiliser votre adresse e-mail.',
+    service: 'Le service de connexion est indisponible. Réessayez.', limit: 'Trop de demandes. Patientez un instant avant de réessayer.', unconfirmed: 'Confirmez votre adresse e-mail via le lien reçu par e-mail.', mfaService: 'Votre connexion a été acceptée. La deuxième étape est indisponible. Réessayez ultérieurement.',
     two: 'Vérification en deux étapes', enroll: 'Ajoutez Grow Faster à votre application d’authentification. Scannez le code QR ou saisissez la clé.',
     enter: 'Saisissez le code à six chiffres de votre application.', code: 'Code de vérification', verify: 'Vérifier le code',
     factor: 'Choisissez votre application', failed: 'La vérification a échoué. Essayez un nouveau code dans votre application.',
@@ -61,7 +63,8 @@
     show: 'Show password', hide: 'Hide password', forgot: 'Forgot your password?',
     reset: 'Send reset link', resetSent: 'If this account exists, you will receive a reset link. Open it in the same browser.',
     change: 'Set a new password', changed: 'Your password has been changed. Sign in again.',
-    social: 'Continue with', providerOff: 'This sign-in method is currently unavailable. You can use your email address.',
+    social: 'Continue with', providerOff: 'Sign-in with {brand} is currently unavailable. Choose Sign in to use your email address.',
+    service: 'The sign-in service is unavailable. Please try again.', limit: 'Too many requests. Wait a moment before trying again.', unconfirmed: 'Confirm your email address using the link in your inbox.', mfaService: 'Your sign-in was accepted. Two-step verification could not start. Please try again later.',
     two: 'Two-step verification', enroll: 'Add Grow Faster to your authenticator app. Scan the QR code or enter the setup key.',
     enter: 'Enter the six-digit code from your authenticator app.', code: 'Verification code', verify: 'Verify code',
     factor: 'Choose your authenticator', failed: 'Verification failed. Try a new code from your authenticator app.',
@@ -78,6 +81,7 @@
   let expiryTimer;
   let activeRequest;
   let openingDialog = false;
+  let activeStatus;
 
   const host = location.hostname;
   const live = ['grow-faster.be', 'www.grow-faster.be'].includes(host);
@@ -122,6 +126,7 @@
   function cancelRequest() {
     activeRequest?.abort();
     activeRequest = null;
+    activeStatus = null;
   }
 
   function leaveReader() {
@@ -257,27 +262,44 @@
     return {code_challenge: base64url(new Uint8Array(digest)), code_challenge_method: 's256'};
   }
 
-  async function run(action, failure = t.error, control) {
+  async function run(action, failure = t.error, control, status = feedback) {
     cancelRequest();
     const pending = new AbortController();
     activeRequest = pending;
     const timeout = setTimeout(() => pending.abort(), 20000);
+    activeStatus = status;
+    const providerNotice = find('[data-journal-provider-feedback]');
+    if (providerNotice) providerNotice.textContent = '';
+    feedback.textContent = '';
     if (control) control.disabled = true;
-    feedback.textContent = t.wait;
+    status.textContent = t.wait;
     try {
       await action(pending.signal);
-    } catch {
-      if (activeRequest === pending) feedback.textContent = failure;
+    } catch (error) {
+      if (activeRequest === pending) status.textContent = error.publicMessage || failure;
     } finally {
       clearTimeout(timeout);
-      if (activeRequest === pending) activeRequest = null;
+      if (activeRequest === pending) { activeRequest = null; activeStatus = null; }
       if (control) control.disabled = false;
     }
   }
 
   async function json(path, method, body, bearer, signal) {
-    const response = await request(path, {method, signal, ...(body ? {body: JSON.stringify(body)} : {})}, bearer);
-    if (!response.ok) throw new Error('request');
+    let response;
+    try {
+      response = await request(path, {method, signal, ...(body ? {body: JSON.stringify(body)} : {})}, bearer);
+    } catch (error) {
+      throw Object.assign(error, {publicMessage: t.service});
+    }
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}));
+      let publicMessage;
+      if (response.status === 429) publicMessage = t.limit;
+      else if (data.error_code === 'email_not_confirmed' || data.code === 'email_not_confirmed') publicMessage = t.unconfirmed;
+      else if (path === '/auth/v1/factors' || path === '/auth/v1/user' && method === 'GET') publicMessage = t.mfaService;
+      else if (response.status >= 500 || path === '/auth/v1/settings') publicMessage = t.service;
+      throw Object.assign(new Error('request'), {publicMessage});
+    }
     const data = await response.json();
     signal.throwIfAborted();
     return data;
@@ -297,6 +319,12 @@
   function formFor(heading) {
     const form = document.createElement('form');
     form.dataset.journalForm = '';
+    form.addEventListener('input', () => {
+      const notice = form.querySelector('[data-journal-provider-feedback]');
+      if (notice && activeStatus === notice) cancelRequest();
+      if (notice) notice.textContent = '';
+      if (!activeRequest) feedback.textContent = '';
+    });
     form.append(element('h3', heading));
     slot.replaceChildren(form);
     feedback.textContent = '';
@@ -310,15 +338,26 @@
     label.append(input);
     form.append(label);
     if (type === 'password') {
-      const toggle = button(t.show, () => {
+      input.id = 'journal-' + name;
+      const field = document.createElement('div');
+      field.className = 'ej-password-field';
+      label.htmlFor = input.id;
+      field.append(input);
+      label.after(field);
+      const toggle = button('', () => {
         const visible = input.type === 'password';
         input.type = visible ? 'text' : 'password';
-        toggle.textContent = visible ? t.hide : t.show;
+        toggle.setAttribute('aria-label', visible ? t.hide : t.show);
+        toggle.title = visible ? t.hide : t.show;
         toggle.setAttribute('aria-pressed', String(visible));
       });
       toggle.dataset.journalTogglePassword = '';
+      toggle.setAttribute('aria-controls', input.id);
+      toggle.setAttribute('aria-label', t.show);
       toggle.setAttribute('aria-pressed', 'false');
-      form.append(toggle);
+      toggle.title = t.show;
+      toggle.innerHTML = '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="ej-eye-slash" d="m3 3 18 18"/></svg>';
+      field.append(toggle);
       if (autocomplete === 'new-password') {
         input.minLength = 12;
         form.append(element('small', t.createPassword));
@@ -341,10 +380,11 @@
     document.querySelectorAll('[data-journal-providers]').forEach(group => group.remove());
     const choices = document.createElement('div');
     choices.dataset.journalProviders = '';
+    const notice = document.createElement('p');
+    notice.dataset.journalProviderFeedback = '';
+    notice.setAttribute('role', 'status');
     for (const [provider, brand] of [['google', 'Google'], ['linkedin_oidc', 'LinkedIn']]) {
       const choice = button(t.social + ' ' + brand, () => {
-        if (container.tagName !== 'FORM') showForm('login');
-        const current = find('[data-journal-provider="' + provider + '"]');
         run(async signal => {
           const settings = await json('/auth/v1/settings', 'GET', null, null, signal);
           if (!settings.external?.[provider]) throw new Error('provider');
@@ -353,7 +393,7 @@
           const target = new URL('/auth/v1/authorize', project.url);
           target.search = new URLSearchParams({provider, redirect_to: callbackUrl, ...pkce}).toString();
           location.assign(target.href);
-        }, t.providerOff, current);
+        }, t.providerOff.replace('{brand}', brand), choice, notice);
       });
       choice.dataset.journalProvider = provider;
       const logo = document.createElement('img');
@@ -363,6 +403,7 @@
       choice.prepend(logo);
       choices.append(choice);
     }
+    choices.append(notice);
     container.append(choices);
   }
 
@@ -526,6 +567,7 @@
 
   dialog.addEventListener('close', () => {
     if (!openingDialog) return;
+    if (activeStatus && dialog.contains(activeStatus)) cancelRequest();
     openingDialog = false;
     if (!panel.hidden && !slot.children.length && !token) addProviders(slot);
     if (!panel.hidden && !slot.contains(document.activeElement)) focus(panel.querySelector('h1,h2') || panel);

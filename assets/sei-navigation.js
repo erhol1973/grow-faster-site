@@ -2,10 +2,11 @@
   const languages = document.querySelector('select.locales');
   const links = document.querySelector('nav.locales');
   if (languages && links) {
-    const initial = languages.value;
+    const initial = languages.selectedIndex;
     languages.addEventListener('change', () => {
-      location.href = languages.value;
-      languages.value = initial;
+      const link = links.children[languages.selectedIndex];
+      languages.selectedIndex = initial;
+      link.click();
     });
     links.hidden = true;
     languages.hidden = false;
@@ -13,7 +14,7 @@
   const toggle = document.querySelector('.menu-toggle');
   const menu = document.getElementById('site-menu');
   if (!toggle || !menu) return;
-  const compact = window.matchMedia('(max-width: 75rem)');
+  const compact = matchMedia('(max-width: 75rem)');
   function show(open) {
     toggle.setAttribute('aria-expanded', String(open));
     menu.hidden = compact.matches && !open;

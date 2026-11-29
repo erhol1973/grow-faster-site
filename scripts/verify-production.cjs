@@ -1,4 +1,32 @@
 const fs=require('node:fs'),{chromium}=require('playwright');
+const path = require('node:path');
+const {readRegularFile} = require('./file-reader.cjs');
+
+const productionOrigin = 'https://grow-faster.be';
+const journalIssuePath = '/executive-journal/issue-2026-11.html';
+const seiLocales = [
+  { route: '/', lang: 'nl-BE', sources: 'Bronnen' },
+  { route: '/fr/', lang: 'fr-BE', sources: 'Sources' },
+  { route: '/en/', lang: 'en-GB', sources: 'Evidence' },
+];
+
+async function readReleaseHeadings(page, sourceRoot = path.resolve(__dirname, '..')) {
+  const sources = seiLocales.map(({route}) => ({
+    route,
+    html: readRegularFile(path.join(sourceRoot, route.slice(1), 'index.html')).toString('utf8'),
+  }));
+  return page.evaluate(sources => Object.fromEntries(sources.map(({route, html}) => {
+    // The checked-out HTML is parsed without loading its scripts, links or images.
+    const template = document.createElement('template');
+    template.innerHTML = html;
+    const headings = template.content.querySelectorAll('h1#hero-title');
+    const title = headings[0];
+    title?.querySelectorAll('br').forEach(lineBreak => lineBreak.replaceWith(' '));
+    const heading = title?.textContent.replace(/\s+/g, ' ').trim();
+    if (headings.length !== 1 || !heading) throw Error('Expected one release source heading at ' + route);
+    return [route, heading];
+  })), sources);
+}
 async function getRadarPublicPayload(request,url,origin){
   const base=new URL(origin).origin,target=new URL(url);
   if(target.origin!==base||target.username||target.password)throw Error('Unexpected external Radar payload URL');
@@ -37,23 +65,19 @@ async function verifyRadarPublicSurface(page,origin='https://grow-faster.be'){
 }
 
 async function verifySeiHomepage(page) {
-  const site = 'https://grow-faster.be';
-  const locales = [
-    { path: '/', lang: 'nl-BE', heading: 'Maak zichtbaar wat uw strategie blokkeert. Pak de oorzaak aan.', sources: 'Bronnen' },
-    { path: '/fr/', lang: 'fr-BE', heading: 'Identifiez ce qui freine votre stratégie. Agissez sur la cause.', sources: 'Sources' },
-    { path: '/en/', lang: 'en-GB', heading: 'Identify what holds your strategy back. Address the cause.', sources: 'Evidence' },
-  ];
+  const site = productionOrigin;
+  const headings = await readReleaseHeadings(page);
   const response = await page.goto(site + '/');
   if (response?.status() !== 200) throw Error('SEI homepage unavailable');
   const results = [];
-  for (const { path, lang, heading, sources } of locales) {
+  for (const { route: path, lang, sources } of seiLocales) {
     if (new URL(page.url()).pathname !== path) {
       await page.getByRole('combobox').selectOption(path);
     }
     await page.waitForURL(site + path);
     await page.locator('#hero-title').waitFor({state:'visible'});
     if (await page.locator('html').getAttribute('lang') !== lang ||
-        !(await page.locator('#hero-title').innerText()).includes(heading) ||
+        (await page.locator('#hero-title').innerText()).replace(/\s+/g, ' ').trim() !== headings[path] ||
         await page.locator('link[rel=canonical]').getAttribute('href') !== site + path) {
       throw Error('Unexpected SEI content or language at ' + path);
     }
@@ -86,6 +110,10 @@ async function verifySeiHomepage(page) {
           await page.locator('link[rel=canonical]').getAttribute('href') !== site + route) {
         throw Error('Unexpected published page at ' + route);
       }
+      if (slug === 'executive-journal/' &&
+          !await page.locator(`main a[href="${journalIssuePath}#pagina-1"]`).count()) {
+        throw Error('Missing direct link to the Executive Journal in ' + lang);
+      }
       results.push({route, language:lang, status:200});
     }
     await page.goto(site + path);
@@ -94,12 +122,28 @@ async function verifySeiHomepage(page) {
   return results;
 }
 
+async function verifyPublicJournal(page) {
+  const lastPage = '#pagina-33';
+  const response = await page.goto(productionOrigin + journalIssuePath + lastPage);
+  if (response?.status() !== 200 || page.url() !== productionOrigin + journalIssuePath + lastPage ||
+      await page.locator('html').getAttribute('lang') !== 'nl-BE') {
+    throw Error('Public Executive Journal is unavailable at its last page');
+  }
+  const pageIds = await page.locator('main article[id^="pagina-"]').evaluateAll(pages => pages.map(page => page.id));
+  if (pageIds.length !== 33 || pageIds.some((id, index) => id !== `pagina-${index + 1}`)) {
+    throw Error('Public Executive Journal does not contain its 33 numbered pages in order');
+  }
+  await page.locator(lastPage).waitFor({state:'visible'});
+  return {route:journalIssuePath, status:200, pages:pageIds.length, lastPage:'visible'};
+}
+
 async function main(){
   const browser=await chromium.launch({headless:true,...(process.env.TEST_BROWSER_EXECUTABLE?{executablePath:process.env.TEST_BROWSER_EXECUTABLE}:{})});
   try{
     const page=await browser.newPage();await page.addInitScript(()=>{localStorage.setItem('avs-lang','nl');localStorage.setItem('avs-consent',JSON.stringify({v:4,ext:false,ana:false,ts:Date.now()}))});
     const errors=[];page.on('pageerror',e=>errors.push(e.message));const results=[];
     results.push(...await verifySeiHomepage(page));
+    results.push(await verifyPublicJournal(page));
     for(const route of require('./sei-public-surface.cjs').retiredRoutes){
       const prior=await page.request.get('https://grow-faster.be'+route+'?release-check='+Date.now(),{maxRedirects:0});
       if(prior.status()!==404)throw Error('Retired route still served: '+route+' (HTTP '+prior.status()+')');
@@ -108,5 +152,5 @@ async function main(){
     if(errors.length)throw Error(errors.join('\n')); fs.mkdirSync('reports',{recursive:true});fs.writeFileSync('reports/production-smoke.json',JSON.stringify({results,errors,at:new Date().toISOString()},null,2));
   }finally{await browser.close()}
 }
-module.exports={verifyRadarPublicSurface,getRadarPublicPayload,verifySeiHomepage};
+module.exports={verifyRadarPublicSurface,getRadarPublicPayload,verifySeiHomepage,readReleaseHeadings};
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});

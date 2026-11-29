@@ -1,0 +1,7 @@
+## Executive Journal bladeren en homepagefoto, 29 november 2026
+
+Aanleiding. De bezoeker moet met pijlen aan weerszijden kunnen bladeren, de voor- en achterpagina afzonderlijk zien en vanuit de uitgave naar Grow Faster terug kunnen. De voorpagina toont mensen die de inhoudelijke planningskeuze uitbeelden. De homepagefoto wordt zonder blauwe laag getoond. De vorige publieke nacontrole stopte doordat ze de oudere homepagekoppen verwachtte terwijl de goedgekeurde koppen live stonden.
+
+Tests. Controleer de afzonderlijke omslagen, dubbele binnenpagina’s, voor- en achterwaarts omslaan, toetsenbordbediening, deelbare paginalinks, de zichtbare teruglink en de openbare toegang vanuit NL, FR en EN. Controleer bij een smal scherm de leesbaarheid, bij gereduceerde beweging de bediening, met JavaScript uit de toegang tot alle 33 pagina’s en bij afdrukken de A4-paginering. Controleer de foto op de voorpagina en de onbehandelde hero in de drie talen op desktop en mobiel, inclusief het contrast van de tekst.
+
+Bewijs. Bewaar de browser-, kwaliteits- en publieke release-rapporten op de exacte revisie. De unitproef voor de nacontrole gebruikt verschillende koppen per taal, HTML-entiteiten en een regeleinde. Een dubbele of lege bronkop moet falen. De publieke nacontrole vergelijkt de zichtbare homepagekoppen met de versie in de releasebron en controleert dat de laatste pagina van de 33-delige openbare editie rechtstreeks opent.

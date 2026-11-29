@@ -215,7 +215,7 @@ test('process mining is reachable from techniques and the framework in each lang
   }
 });
 
-test('Home is the first destination and the hero photo covers the header', async ({page}) => {
+test('Home is the first destination and shows an untinted hero photo', async ({page}) => {
   for (const width of [390,1440]) {
     await page.setViewportSize({width,height:844});
     for (const prefix of ['/','/fr/','/en/']) {
@@ -227,13 +227,34 @@ test('Home is the first destination and the hero photo covers the header', async
       await home.click();
       await expect(page).toHaveURL(new URL(prefix,baseURL).href);
       await expect(home).toHaveAttribute('aria-current','page');
-      const layers = await page.evaluate(() => {
+      const image = page.locator('.hero-photo');
+      const asset = prefix === '/' ? 'sei-boardroom.webp' : 'sei-' + prefix.slice(1, -1) + '-boardroom.webp';
+      await expect(image).toHaveAttribute('src', '/img/' + asset);
+      await expect.poll(() => image.evaluate(photo => photo.naturalWidth)).toBeGreaterThan(0);
+      const layout = await page.evaluate(() => {
         const header = document.querySelector('.top');
         const hero = document.querySelector('.hero');
-        return [header.offsetTop, hero.offsetTop, getComputedStyle(header).backgroundColor, getComputedStyle(hero).backgroundImage];
+        const copy = document.querySelector('.hero-grid');
+        const photo = document.querySelector('.hero-photo');
+        const box = photo.getBoundingClientRect();
+        const text = copy.getBoundingClientRect();
+        const style = getComputedStyle(photo);
+        return {
+          headerBottom: header.getBoundingClientRect().bottom,
+          heroTop: hero.getBoundingClientRect().top,
+          heroBackground: getComputedStyle(hero).backgroundImage,
+          filter: style.filter,
+          blending: style.mixBlendMode,
+          photoLeft: box.left,
+          photoTop: box.top,
+          copyRight: text.right,
+          copyBottom: text.bottom,
+        };
       });
-      expect(layers.slice(0,3)).toEqual([0,0,'rgba(0, 0, 0, 0)']);
-      expect(layers[3]).toContain('boardroom.webp');
+      expect(Math.abs(layout.heroTop - layout.headerBottom)).toBeLessThan(2);
+      expect([layout.heroBackground, layout.filter, layout.blending]).toEqual(['none', 'none', 'normal']);
+      if (width === 1440) expect(layout.photoLeft).toBeGreaterThanOrEqual(layout.copyRight - 1);
+      else expect(layout.photoTop).toBeGreaterThanOrEqual(layout.copyBottom - 1);
     }
   }
 });
@@ -295,13 +316,18 @@ test('process mining offers a decision check and a local diagnosis route', async
 });
 
 test('the Executive Journal opens all 33 pages without a reader account', async ({page, browser}) => {
+  await page.emulateMedia({reducedMotion:'no-preference'});
   for (const prefix of ['/', '/fr/', '/en/']) {
     await page.goto(new URL(prefix + 'executive-journal/', baseURL).href);
     await expect(page.locator('main')).toContainText(/novemb(?:er|re) 2026/i);
     await expect(page.locator('[data-journal-access], [data-journal-dialog], [data-journal-reader]')).toHaveCount(0);
     const issueLink = page.locator('a[href="/executive-journal/issue-2026-11.html#pagina-1"]').first();
     await expect(issueLink).toBeVisible();
-    await expect(issueLink).toHaveAttribute('href', '/executive-journal/issue-2026-11.html#pagina-1');
+    await issueLink.click();
+    const exit = page.getByRole('link', {name:'Terug naar Grow Faster'});
+    await expect(exit).toHaveAttribute('href', prefix);
+    await exit.click();
+    await expect(page).toHaveURL(new URL(prefix, baseURL).href);
   }
   await page.goto(new URL('/executive-journal/issue-2026-11.html#pagina-1', baseURL).href);
   await expect(page.locator('main article[id^="pagina-"]')).toHaveCount(33);
@@ -309,9 +335,60 @@ test('the Executive Journal opens all 33 pages without a reader account', async 
   const sourceList = await photos.evaluateAll(images => images.map(image => image.getAttribute('src')));
   expect(sourceList).toHaveLength(12);
   expect(new Set(sourceList).size).toBe(12);
-  await page.getByRole('button', {name: 'Volgende pagina'}).click();
+  const previous = page.getByRole('button', {name:'Vorige pagina'});
+  const next = page.getByRole('button', {name:'Volgende pagina'});
+  const cover = page.locator('#pagina-1');
+  await expect(cover).toBeVisible();
+  await expect(cover.getByRole('img')).toHaveAttribute('alt', /Collega’s.*werkplanning/);
+  await expect(previous).toBeDisabled();
+  await expect(page.locator('#pagina-2')).toBeHidden();
+  const returnLink = page.getByRole('link', {name:'Terug naar Grow Faster'});
+  await expect(returnLink).toBeVisible();
+  await expect(returnLink).toHaveAttribute('href', '/');
+  if (page.viewportSize().width >= 940) {
+    const [left, front, right] = await Promise.all([previous.boundingBox(), cover.boundingBox(), next.boundingBox()]);
+    expect(left.x + left.width).toBeLessThanOrEqual(front.x + 1);
+    expect(right.x).toBeGreaterThanOrEqual(front.x + front.width - 1);
+  }
+  const turn = await next.evaluate(button => {
+    const animate = Element.prototype.animate;
+    let leafAnimation;
+    // WebKit can leave a new animation pending until the next rendering frame.
+    Element.prototype.animate = function (...args) {
+      const animation = animate.apply(this, args);
+      if (this.matches('.reader-turn-leaf')) leafAnimation = animation;
+      return animation;
+    };
+    try {
+      button.click();
+    } finally {
+      Element.prototype.animate = animate;
+    }
+    return {
+      faces: document.querySelectorAll('.reader-turn-leaf .reader-turn-face').length,
+      transforms: leafAnimation?.effect.getKeyframes().map(frame => frame.transform),
+      duration: leafAnimation?.effect.getTiming().duration,
+    };
+  });
+  expect(turn.faces).toBe(2);
+  expect(turn.transforms).toHaveLength(2);
+  expect(turn.transforms[1]).toContain('rotateY(-180deg)');
+  expect(turn.duration).toBeGreaterThan(0);
+  await expect(page.locator('.reader-turn')).toHaveCount(0);
+  await page.emulateMedia({reducedMotion:'reduce'});
   await expect(page.locator('#pagina-2')).toBeVisible();
-  await page.getByRole('combobox', {name: 'Ga naar'}).selectOption('2');
+  await expect(page.locator('#pagina-3')).toBeVisible();
+  await expect(cover).toBeHidden();
+  await expect(page.locator('#pagina-4')).toBeHidden();
+  if (page.viewportSize().width >= 940) {
+    const [left, right] = await Promise.all([page.locator('#pagina-2').boundingBox(), page.locator('#pagina-3').boundingBox()]);
+    expect(right.x).toBeGreaterThan(left.x);
+    expect(Math.abs(right.y - left.y)).toBeLessThan(2);
+  }
+  await previous.click();
+  await expect(cover).toBeVisible();
+  await page.getByRole('combobox', {name:'Ga naar'}).selectOption('3');
+  await expect(page.locator('#pagina-3')).toBeVisible();
   await page.getByRole('link', {name: /Wat de procesdata vertellen/}).click();
   await expect(page.locator('#pagina-17')).toBeVisible();
 
@@ -325,13 +402,23 @@ test('the Executive Journal opens all 33 pages without a reader account', async 
   }
   await page.goto(new URL('/executive-journal/issue-2026-11.html#pagina-33', baseURL).href);
   await expect(page.locator('#pagina-33')).toBeVisible();
-  await expect(page.getByRole('button', {name: 'Volgende pagina'})).toBeDisabled();
+  await expect(next).toBeDisabled();
+  await expect(page.locator('#pagina-32')).toBeHidden();
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.locator('#pagina-32')).toBeVisible();
+  await expect(page.locator('[data-reader-blank]')).toBeVisible();
+  await expect(page.locator('#pagina-33')).toBeHidden();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('#pagina-33')).toBeVisible();
+  await returnLink.click();
+  await expect(page).toHaveURL(new URL('/', baseURL).href);
 
   const fallback = await browser.newContext({javaScriptEnabled: false, viewport: {width: 320, height: 720}});
   try {
     const reader = await fallback.newPage();
     await reader.goto(new URL('/executive-journal/issue-2026-11.html#pagina-33', baseURL).href);
-    await expect(reader.locator('nav')).toBeHidden();
+    await expect(reader.getByRole('button', {name:'Volgende pagina'})).toHaveCount(0);
+    await expect(reader.getByRole('link', {name:'Terug naar Grow Faster'})).toHaveAttribute('href', '/');
     await expect(reader.locator('#pagina-1')).toBeVisible();
     await expect(reader.locator('#pagina-33')).toBeVisible();
     await expect(reader.locator('#pagina-33 .copy p').first()).toHaveCSS('font-size', '16px');

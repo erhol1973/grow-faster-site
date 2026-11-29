@@ -293,3 +293,17 @@ test('process mining offers a decision check and a local diagnosis route', async
     await expect(page).toHaveURL(new URL(prefix === '/' ? '/diagnose/' : prefix + '#approach',baseURL).href);
   }
 });
+
+test('the Executive Journal identifies the issue and its monthly publication', async ({page}) => {
+  for (const prefix of ['/','/fr/','/en/']) {
+    await page.goto(new URL(prefix + 'executive-journal/',baseURL).href);
+    await expect(page.getByRole('article')).toContainText(/novemb(?:er|re) 2026/i);
+    await expect(page.locator('article img')).toHaveCount(3);
+    const graph = await page.locator('script[type="application/ld+json"]').evaluate(el => JSON.parse(el.textContent)['@graph']);
+    const issue = graph.find(node => node['@type'] === 'PublicationIssue');
+    const magazine = graph.find(node => node['@type'] === 'Periodical');
+    expect(magazine.name).toBe('Executive Journal');
+    expect(issue.isPartOf['@id']).toBe(magazine['@id']);
+    expect(graph.find(node => node['@type'] === 'Article').isPartOf['@id']).toBe(issue['@id']);
+  }
+});

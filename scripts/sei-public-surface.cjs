@@ -30,6 +30,7 @@ const publicFiles = [
   'assets/sei-framework.css',
   'assets/cms-config.js',
   'assets/sei-journal-edition.css',
+  'assets/sei-journal-reader.css', 'assets/sei-journal-reader.js',
   'executive-journal/index.html',
   'executive-journal/issue-2026-11.html',
   'fr/executive-journal/index.html',

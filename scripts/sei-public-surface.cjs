@@ -3,6 +3,21 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
+const blogPages = [
+  'blog/index.html',
+  'blog/welk-project-zet-u-stil/index.html',
+  'blog/wie-mag-beslissen/index.html',
+  'blog/wat-uw-procedure-niet-laat-zien/index.html',
+  'fr/blog/index.html',
+  'fr/blog/quel-projet-mettre-en-pause/index.html',
+  'fr/blog/qui-peut-repondre-au-client/index.html',
+  'fr/blog/ce-que-votre-procedure-ne-montre-pas/index.html',
+  'en/blog/index.html',
+  'en/blog/which-project-should-you-pause/index.html',
+  'en/blog/who-can-give-the-customer-an-answer/index.html',
+  'en/blog/what-your-procedure-leaves-out/index.html',
+];
+
 const publicFiles = [
   '.nojekyll', 'CNAME', '404.html', 'index.html', 'fr/index.html', 'en/index.html',
   'favicon.ico', 'img/favicon.svg', 'img/grow-faster-logo-light.svg', 'img/grow-faster-logo-dark.svg',
@@ -102,6 +117,7 @@ const publicFiles = [
   'img/sei-contact-1.webp',
   'img/sei-contact-2.webp',
   'img/sei-contact-3.webp',
+  'assets/sei-blog.css', ...blogPages,
   'robots.txt', 'sitemap.xml',
 ];
 
@@ -130,4 +146,4 @@ function assertSeiPublicSurface(root) {
   }
 }
 
-module.exports = {publicFiles, retiredRoutes, assertSeiPublicSurface};
+module.exports = {publicFiles, blogPages, retiredRoutes, assertSeiPublicSurface};

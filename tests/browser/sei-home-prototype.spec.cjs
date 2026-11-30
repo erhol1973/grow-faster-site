@@ -203,6 +203,7 @@ test('the approach guides leaders from a target to a tested decision in all thre
     await expect(model.locator('img')).toHaveAttribute('src', image);
     await expect(model.locator('img')).toHaveAttribute('alt', /Grow Faster/);
     await expect(model.locator('a')).toHaveAttribute('href', image);
+    await expect(page.locator('#dimensions .approach-model-next a')).toHaveAttribute('href', prefix + 'blog/');
     expect((await page.request.get(new URL(image, baseURL).href)).ok()).toBeTruthy();
     await expect(page.locator('#contact a.action')).toHaveAttribute('href',/^mailto:info@grow-faster\.be\?subject=/);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => innerWidth));

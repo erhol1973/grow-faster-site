@@ -181,6 +181,11 @@ test('the language selector sits alongside the logo above the mobile menu', asyn
     await page.keyboard.press('Escape');
     await expect(summary).toBeFocused();
     await expect(choices).toBeHidden();
+    await summary.press('Enter');
+    await choices.locator('a').last().focus();
+    await page.keyboard.press('Tab');
+    await expect(toggle).toBeFocused();
+    await expect(choices).toBeHidden();
     await chooseLanguage(page, '/fr/framework/');
     await expect(page).toHaveURL(new URL('/fr/framework/',baseURL).href);
     await expect(summary).toHaveText('Belgique - FR');

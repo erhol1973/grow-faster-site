@@ -1,9 +1,22 @@
 (function () {
+  if (document.getElementById('hero-title')) {
+    let language = new URLSearchParams(location.search).get('lang');
+    if (!language && location.pathname === '/index.html') {
+      try { language = localStorage.getItem('avs-lang'); } catch {}
+    }
+    if (language === 'fr' || language === 'en') {
+      location.replace('/' + language + '/' + location.hash);
+      return;
+    }
+  }
+
   const languages = document.querySelector('.language-picker');
   if (languages) {
-    document.addEventListener('click', event => {
+    const closeOutside = event => {
       if (!languages.contains(event.target)) languages.open = false;
-    });
+    };
+    document.addEventListener('click', closeOutside);
+    document.addEventListener('focusin', closeOutside);
     document.addEventListener('keydown', event => {
       if (event.key !== 'Escape' || !languages.open) return;
       languages.open = false;

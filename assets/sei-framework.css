@@ -45,6 +45,19 @@
 .service-deliverables li::marker {color:var(--blue)}
 .service-deliverables li strong {display:block}
 
+.service-case-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 1rem 1.5rem;
+  max-width: 76ch;
+  margin: 1.5rem 0 2rem;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border-inline-start: 3px solid var(--blue);
+  background: var(--white);
+}
+.service-case-summary dt {color:var(--blue);font-weight:750}
+.service-case-summary dd {margin:.25rem 0 0}
+
 .service-decision-note {
   display:grid;
   grid-template-columns:minmax(8rem,1fr) 3fr;
@@ -65,4 +78,22 @@
   .approach-model-steps,.service-decision-note {grid-template-columns:minmax(0,1fr)}
   .service-decision-note {gap:.25rem}
   .service-decision-note dd + dt {margin-top:.5rem}
+}
+
+.service-topics-mobile {display:none}
+@media (max-width:75rem) {
+  .service-topics-desktop {display:none}
+  .service-topics-mobile {display:block}
+  .service-topics-mobile .sei-topics-inner {flex-wrap:wrap;gap:0 1.25rem;overflow:visible}
+  .service-topics-mobile a {
+    display:inline-flex;
+    align-items:center;
+    min-height:44px;
+    color:#173957;
+    font-size:.91rem;
+    font-weight:650;
+    text-decoration:none;
+  }
+  .service-topics-mobile a:hover {text-decoration:underline}
+  .service-topics-mobile a:focus-visible {outline-color:#174b90;outline-offset:-3px}
 }

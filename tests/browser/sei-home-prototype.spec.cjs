@@ -182,11 +182,12 @@ test('the service deliverables lead straight to the localized contact page', asy
     await page.goto(new URL(service, baseURL).href);
     await expect(page.locator('#service-deliverables-title')).toBeVisible();
     await expect(page.locator('.service-deliverables ul > li')).toHaveCount(3);
-    const caseLink = page.locator('.service-deliverables a[href="#erp-praktijkcase"]');
+    const caseLink = page.locator('.framework-intro .route-actions a[href="#erp-praktijkcase"]');
     await caseLink.click();
     await expect(page).toHaveURL(new URL(service + '#erp-praktijkcase', baseURL).href);
     const caseStudy = page.locator('#erp-praktijkcase');
     await expect(caseStudy.getByRole('heading', {level:2})).toBeVisible();
+    await expect(caseStudy.locator('.service-case-summary dt')).toHaveCount(2);
     await expect(caseStudy.locator('.service-case-metrics > li')).toHaveCount(4);
     const action = page.locator('.framework-intro a.action');
     await expect(action).toHaveAttribute('href', contact);
@@ -206,7 +207,45 @@ test('the service deliverables lead straight to the localized contact page', asy
   }
 });
 
-test('homepage topics are below the hero and fully visible on mobile', async ({page}) => {
+test('the services submenu keeps four clear destinations on desktop and mobile', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'reduce'});
+  const locales = [
+    ['/diensten/', '/contact/', 'Wat u krijgt', 'ERP-praktijkcase', 'Past dit bij uw vraag?', 'Bespreek uw doelstelling'],
+    ['/fr/services/', '/fr/contact/', 'Ce que vous recevez', 'Cas ERP', 'Est-ce adapté à votre situation ?', 'Discuter de votre objectif'],
+    ['/en/services/', '/en/contact/', 'What you get', 'ERP case study', 'Is it right for you?', 'Discuss your goal'],
+  ];
+  const anchors = ['#diagnose-uitkomst', '#erp-praktijkcase', '#diagnose-geschiktheid'];
+  for (const [service, contact, ...labels] of locales) {
+    for (const {width, size} of [{width:1440,size:'desktop'}, {width:390,size:'mobile'}]) {
+      await page.setViewportSize({width,height:900});
+      await page.goto(new URL(service, baseURL).href);
+      const nav = page.locator(size === 'desktop'
+        ? 'header .service-topics-desktop'
+        : 'main .framework-intro + .service-topics-mobile');
+      await expect(nav).toBeVisible();
+      await expect(page.locator('.service-topics-' + (size === 'desktop' ? 'mobile' : 'desktop'))).toBeHidden();
+      const links = nav.locator('a');
+      await expect(links).toHaveText(labels);
+      expect(await links.evaluateAll(nodes => nodes.map(node => node.getAttribute('href'))))
+        .toEqual([...anchors, contact]);
+      expect(await links.evaluateAll(nodes => nodes.every(node => {
+        const bounds = node.getBoundingClientRect();
+        return bounds.left >= 0 && bounds.right <= document.documentElement.clientWidth && bounds.height >= 44;
+      }))).toBe(true);
+      for (const anchor of anchors) {
+        await nav.locator('a[href="' + anchor + '"]').press('Enter');
+        await expect(page).toHaveURL(new URL(service + anchor, baseURL).href);
+        await expect(page.locator(anchor)).toBeFocused();
+      }
+      await page.locator('#diagnose-uitkomst a[href="#voorbeeldbeslisnota"]').click();
+      await expect(page).toHaveURL(new URL(service + '#voorbeeldbeslisnota', baseURL).href);
+      await nav.locator('a[href="' + contact + '"]').click();
+      await expect(page).toHaveURL(new URL(contact, baseURL).href);
+    }
+  }
+});
+
+test('the customer example follows the hero and topics stay fully visible on mobile', async ({page}) => {
   const routes = ['/', '/fr/', '/en/'];
   for (const route of routes) {
     await page.setViewportSize({width:1440,height:900});
@@ -214,7 +253,8 @@ test('homepage topics are below the hero and fully visible on mobile', async ({p
     await expect(page.locator('.home-topics-desktop')).toBeVisible();
     await expect(page.locator('.home-topics-mobile')).toBeHidden();
     await page.setViewportSize({width:390,height:844});
-    const mobile = page.locator('.hero + .home-topics-mobile');
+    await expect(page.locator('.hero + #questions')).toBeVisible();
+    const mobile = page.locator('#questions + .home-topics-mobile');
     await expect(page.locator('.home-topics-desktop')).toBeHidden();
     await expect(mobile).toBeVisible();
     await expect(mobile.locator('a')).toHaveCount(5);
@@ -225,6 +265,9 @@ test('homepage topics are below the hero and fully visible on mobile', async ({p
     await mobile.locator('a[href="#questions"]').press('Enter');
     await expect(page).toHaveURL(new URL(route + '#questions', baseURL).href);
     await expect(page.locator('#questions')).toBeFocused();
+    const vision = route === '/' ? '/visie/' : route + 'vision/';
+    await page.locator('#questions a[href="' + vision + '"]').press('Enter');
+    await expect(page).toHaveURL(new URL(vision, baseURL).href);
   }
 });
 

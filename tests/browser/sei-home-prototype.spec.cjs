@@ -174,14 +174,18 @@ test('the service deliverables lead straight to the localized contact page', asy
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => {} }, configurable: true });
   });
   const cases = [
-    ['/diensten/', '/contact/', 'nl-BE'],
-    ['/fr/services/', '/fr/contact/', 'fr-BE'],
-    ['/en/services/', '/en/contact/', 'en-GB'],
+    ['/diensten/', '/contact/', 'nl-BE', 'Zo start u een diagnose'],
+    ['/fr/services/', '/fr/contact/', 'fr-BE', 'Comment démarrer un diagnostic'],
+    ['/en/services/', '/en/contact/', 'en-GB', 'How to start a diagnosis'],
   ];
-  for (const [service, contact, lang] of cases) {
+  for (const [service, contact, lang, diagnosisTitle] of cases) {
     await page.goto(new URL(service, baseURL).href);
     await expect(page.locator('#service-deliverables-title')).toBeVisible();
     await expect(page.locator('.service-deliverables ul > li')).toHaveCount(3);
+    const start = page.locator('#diagnose-start');
+    await expect(start.getByRole('heading', { level: 2 })).toHaveText(diagnosisTitle);
+    await expect(start.locator('p')).toHaveCount(2);
+    await expect(page.locator('#diagnose-start + .route-actions .action')).toHaveAttribute('href', contact);
     const caseLink = page.locator('.framework-intro .route-actions a[href="#erp-praktijkcase"]');
     await caseLink.click();
     await expect(page).toHaveURL(new URL(service + '#erp-praktijkcase', baseURL).href);
@@ -245,14 +249,27 @@ test('the services submenu keeps four clear destinations on desktop and mobile',
   }
 });
 
-test('the customer example follows the hero and topics stay fully visible on mobile', async ({page}) => {
-  const routes = ['/', '/fr/', '/en/'];
-  for (const route of routes) {
+test('homepage entry points fit on the first mobile screen and precede the customer example', async ({page}) => {
+  const routes = [
+    ['/', ['/uitdagingen/', '/framework/', '/diensten/#erp-praktijkcase']],
+    ['/fr/', ['/fr/defis/', '/fr/framework/', '/fr/services/#erp-praktijkcase']],
+    ['/en/', ['/en/challenges/', '/en/framework/', '/en/services/#erp-praktijkcase']]
+  ];
+  for (const [route, destinations] of routes) {
     await page.setViewportSize({width:1440,height:900});
     await page.goto(new URL(route, baseURL).href);
     await expect(page.locator('.home-topics-desktop')).toBeVisible();
     await expect(page.locator('.home-topics-mobile')).toBeHidden();
     await page.setViewportSize({width:390,height:844});
+    const starts = page.locator('.hero-journeys a');
+    await expect(starts).toHaveCount(3);
+    await page.evaluate(async () => { await document.fonts.ready; });
+    expect(await starts.evaluateAll(links => links.map(link => link.getAttribute('href')))).toEqual(destinations);
+    expect(await starts.evaluateAll(links => links.every(link => {
+      const bounds = link.getBoundingClientRect();
+      return bounds.top >= 0 && bounds.bottom <= innerHeight && bounds.left >= 0 &&
+        bounds.right <= document.documentElement.clientWidth && bounds.height >= 44;
+    }))).toBe(true);
     await expect(page.locator('.hero + #questions')).toBeVisible();
     const mobile = page.locator('#questions + .home-topics-mobile');
     await expect(page.locator('.home-topics-desktop')).toBeHidden();

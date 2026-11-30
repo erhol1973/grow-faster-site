@@ -100,18 +100,25 @@ async function verifySeiHomepage(page) {
     } else if (!action?.startsWith('mailto:info@grow-faster.be?subject=')) {
       throw Error('Missing SEI contact action in ' + lang);
     }
-    const links = page.locator('.sections a');
-    if (await links.count() !== 7) throw Error('Unexpected navigation at ' + path);
-    for (const [index, route] of [[3, path + 'process-mining/'], [4, path + 'uitvoering-resultaat/'], [5, challenges], [6, path + 'executive-journal/']]) {
-      if (await links.nth(index).getAttribute('href') !== route) throw Error('Missing menu destination ' + route);
+    const approach = path + 'framework/';
+    const mining = path + 'process-mining/';
+    const menu = [path, approach, challenges, path + 'uitvoering-resultaat/', path + 'executive-journal/'];
+    const links = await page.locator('.sections a').evaluateAll(items => items.map(item => item.getAttribute('href')));
+    if (JSON.stringify(links) !== JSON.stringify(menu)) throw Error('Unexpected navigation at ' + path);
+    for (const route of [...menu.slice(1), mining]) {
       const destination = await page.goto(site + route);
       if (destination?.status() !== 200 || await page.locator('html').getAttribute('lang') !== lang ||
           await page.locator('link[rel=canonical]').getAttribute('href') !== site + route) {
         throw Error('Unexpected published page at ' + route);
       }
-      if (route === challenges && (await page.locator('main .challenge h2').count() !== 7 ||
-          await page.locator('main #haalbaarheid h2').count() !== 1)) {
-        throw Error('Expected seven portfolio challenges, including target feasibility, in ' + lang);
+      if (route === approach && (await page.locator('.approach-steps li').count() !== 3 ||
+          await page.locator(`.sei-topics a[href="${mining}"]`).count() !== 1)) {
+        throw Error('Approach steps or Process mining link unavailable in ' + lang);
+      }
+      if (route === challenges && (await page.locator('main > .challenge').count() !== 8 ||
+          await page.locator('main #haalbaarheid h2').count() !== 1 ||
+          await page.locator('#silent-killers details').count() !== 6)) {
+        throw Error('Expected feasibility and six silent killers among eight challenges in ' + lang);
       }
       if (route === path + 'executive-journal/' &&
           !await page.locator(`main a[href="${journalIssuePath}#pagina-1"]`).count()) {

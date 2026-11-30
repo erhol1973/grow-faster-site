@@ -7,6 +7,7 @@
 @media(prefers-reduced-transparency:reduce){.top{background:white;backdrop-filter:none}}
 .top.sei-masthead { background: #102e50; border: 0; }
 .sei-masthead .sections a, .sei-masthead .menu-toggle, .sei-masthead nav.locales a { color: #fff; }
+.sei-masthead select.locales {color:var(--white);color-scheme:dark}
 .sei-masthead :focus-visible { outline-color: #b8e3ff; }
 .sei-topics { background: #eef4fb; border-block: 1px solid #ccdaea; }
 

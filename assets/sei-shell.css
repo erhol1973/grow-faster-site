@@ -29,7 +29,11 @@ a:hover { text-decoration-thickness: .15em; }
 .skip-link:focus { transform: none; }
 .top .shell, .bottom .shell { display: flex; flex-wrap: wrap; gap: .5rem 1.75rem; justify-content: space-between; align-items: center; padding-block: .9rem; }
 .brand { display: grid; place-content: center; min-height: 44px; max-width: 10rem; }
-select.locales {order:2;width:3.6rem;height:44px;padding:0 .35rem;border:1px solid var(--line);border-radius:.6rem;background:var(--white);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+select.locales {
+  order:2; appearance:none; width:4.5rem; height:44px;
+  border:0; background:none; color:inherit;
+  font:inherit; font-size:.8rem; font-weight:700;
+}
 .product { color: var(--blue); font-weight: 750; margin: 0 0 1rem; }
 h1, h2, h3 { line-height: 1.1; text-wrap: balance; }
 h1 { margin: 0 0 1.25rem; }
@@ -42,11 +46,11 @@ p { margin-block: 0 1rem; }
 .audience { background:linear-gradient(120deg,#e2edf7,#f5f9fc); padding-block: clamp(2.6rem, 6vw, 5rem); }
 .audience p { max-width: 65ch; color: var(--muted); }
 .bottom nav {display:flex;align-items:center;flex-wrap:wrap;gap:.5rem 1.25rem}
-.bottom nav a {display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+.bottom nav a,nav.locales a {display:inline-flex;align-items:center;min-height:44px;font-weight:700}
 .bottom { border-top: 1px solid var(--line); }
 
 .top .shell {padding-block:.35rem;gap:.25rem .65rem}
-.sections {display:flex;align-items:center;flex-wrap:wrap;gap:0 clamp(.75rem,6vw - 3.8rem,1.25rem);order:1}
+.sections {display:flex;align-items:center;flex-wrap:wrap;gap:0 1.25rem;order:1}
 .sections a {display:flex;align-items:center;min-height:44px;font-weight:650;text-decoration:none;font-size:.94rem}
 .sections a:hover,.sections [aria-current] {text-decoration:underline;text-underline-offset:.35em}
 .editorial {display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(2rem,7vw,8rem);padding-block:clamp(3rem,7vw,7rem);border-bottom:1px solid var(--line)}
@@ -101,3 +105,4 @@ section[id] {scroll-margin-top:1rem}
 }
 .top .sei-topics a:hover { text-decoration: underline; }
 .top .sei-topics a:focus-visible { outline-width: 2px; outline-offset: -3px; }
+

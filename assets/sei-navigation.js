@@ -1,15 +1,15 @@
 (function () {
-  const languages = document.querySelector('select.locales');
-  const links = document.querySelector('nav.locales');
-  if (languages && links) {
-    const initial = languages.selectedIndex;
-    languages.addEventListener('change', () => {
-      const link = links.children[languages.selectedIndex];
-      languages.selectedIndex = initial;
-      link.click();
+  const languages = document.querySelector('.language-picker');
+  if (languages) {
+    document.addEventListener('click', event => {
+      if (!languages.contains(event.target)) languages.open = false;
     });
-    links.hidden = true;
-    languages.hidden = false;
+    document.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !languages.open) return;
+      languages.open = false;
+      languages.querySelector('summary').focus();
+      event.preventDefault();
+    });
   }
   const toggle = document.querySelector('.menu-toggle');
   const menu = document.getElementById('site-menu');
@@ -25,7 +25,7 @@
   }
   toggle.addEventListener('click', () => show(menu.hidden));
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && compact.matches && !menu.hidden) {
+    if (!event.defaultPrevented && event.key === 'Escape' && compact.matches && !menu.hidden) {
       show(false);
       toggle.focus();
     }

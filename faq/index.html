@@ -16,8 +16,8 @@
   <meta name="theme-color" content="#0b2545">
   <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/sei-route-actions.css">
-  <link rel="stylesheet" href="/assets/sei-shell.css?v=topics-1">
-  <script defer blocking="render" src="/assets/sei-navigation.js?v=region-3"></script>
+  <link rel="stylesheet" href="/assets/sei-shell.css?v=header-2">
+  <script defer blocking="render" src="/assets/sei-navigation.js?v=header-2"></script>
 <link rel="stylesheet" href="/assets/sei-content.css">
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"FAQPage","@id":"https://grow-faster.be/faq/#webpage","url":"https://grow-faster.be/faq/","name":"Veelgestelde vragen over de strategische diagnose | Grow Faster","description":"Wat kost een strategische diagnose, wie werkt eraan mee en wanneer zijn uw gegevens bruikbaar? Lees de antwoorden over voorbereiding, opdracht en opvolging.","inLanguage":"nl-BE","isPartOf":{"@id":"https://grow-faster.be/#website"},"publisher":{"@id":"https://grow-faster.be/#organization"},"mainEntity":[{"@type":"Question","name":"Wat als we al een PMO of dashboards hebben?","acceptedAnswer":{"@type":"Answer","text":"Start met de afwijking die uw projectbureau of dashboard al signaleert. Kan uw team de oorzaak verklaren en heeft het mandaat om in te grijpen, dan kan het meteen aan de slag. Een diagnose is zinvol als onduidelijk blijft waar het vastloopt of welke afdeling moet handelen."}},{"@type":"Question","name":"Moeten onze gegevens eerst volledig op orde zijn?","acceptedAnswer":{"@type":"Answer","text":"Breng de cijfers en dossiers mee waarop uw directie zich vandaag baseert. Samen controleren we of teams dezelfde definities gebruiken en of belangrijke stappen ontbreken. Is de uitgangssituatie onvoldoende duidelijk, dan spreken we af wat eerst gemeten moet worden."}},{"@type":"Question","name":"Wie moet er vanuit onze organisatie meedoen?","acceptedAnswer":{"@type":"Answer","text":"Een sponsor met mandaat over de betrokken afdelingen, een eigenaar voor het resultaat en medewerkers die de uitvoering kennen. Bij vragen over registraties betrekken we ook de dataverantwoordelijke."}},{"@type":"Question","name":"Wanneer gebruiken jullie process mining of AI?","acceptedAnswer":{"@type":"Answer","text":"Met process mining reconstrueren we het verloop van dossiers uit geregistreerde stappen en tijdstippen. Zo kunnen we zien waar werk blijft liggen of terugkeert. AI kan bijvoorbeeld terugkerende thema’s uit verslagen groeperen. De betrokken medewerkers toetsen de uitkomst aan hun praktijk."}},{"@type":"Question","name":"Wat kost een diagnose en hoe lang duurt ze?","acceptedAnswer":{"@type":"Answer","text":"De prijs en doorlooptijd hangen af van de vraag, het aantal betrokken teams en de bruikbaarheid van de gegevens. Vóór u beslist, vermeldt het voorstel wat u ontvangt, tegen welke datum, voor welke prijs en hoeveel tijd uw medewerkers moeten vrijmaken."}},{"@type":"Question","name":"Wat als de oorzaak na de diagnose onzeker blijft?","acceptedAnswer":{"@type":"Answer","text":"Het dossier vermeldt welke verklaringen nog mogelijk zijn en welke aanvullende waarneming ze uit elkaar kan houden. Uw directie kan dan gericht verder onderzoeken of de ingreep uitstellen."}}]}]}</script>
 </head>
@@ -26,16 +26,14 @@
   <header class="top sei-masthead">
     <div class="shell">
       <a class="brand" href="/" aria-label="Grow Faster startpagina"><img src="/img/grow-faster-logo-dark.svg" alt="Grow Faster" width="1920" height="320"></a>
-      <select hidden class="locales" aria-label="Talen">
-        <option value="/faq/" lang="nl-BE" selected>NL | BEL</option>
-        <option value="/fr/" lang="fr-BE">FR | BEL</option>
-        <option value="/en/" lang="en-GB">EN | GB</option>
-      </select>
-      <nav class="locales" aria-label="Talen">
-        <a href="/faq/" hreflang="nl-BE" lang="nl-BE" aria-label="NL | BEL Nederlands" aria-current="page">NL | BEL</a>
-        <a href="/fr/" hreflang="fr-BE" lang="fr-BE" aria-label="FR | BEL Accueil en français">FR | BEL</a>
-        <a href="/en/" hreflang="en-GB" lang="en-GB" aria-label="EN | GB Homepage in English">EN | GB</a>
-      </nav>
+      <details class="language-picker">
+        <summary><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span lang="nl-BE">België - NL</span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4"/></svg></summary>
+        <nav class="language-options" aria-label="Talen">
+          <a href="/faq/" hreflang="nl-BE" lang="nl-BE" aria-current="page">België - NL</a>
+          <a href="/fr/" hreflang="fr-BE" lang="fr-BE">Belgique - FR</a>
+          <a href="/en/" hreflang="en-GB" lang="en-GB">Belgium - EN</a>
+        </nav>
+      </details>
       <button type="button" class="menu-toggle" aria-label="Menu" aria-controls="site-menu" aria-expanded="false" hidden><svg width="28" height="24" viewBox="0 0 28 24" aria-hidden="true" focusable="false"><path d="M2 4h24 M2 12h24 M2 20h24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg><span hidden aria-hidden="true">×</span></button>
       <div id="site-menu"><nav class="sections" aria-label="Hoofdmenu"><a href="/">Home</a><a href="/framework/">Aanpak</a><a href="/uitdagingen/">Uitdagingen</a><a href="/uitvoering-resultaat/">Uitvoering &amp; resultaat</a><a href="/executive-journal/">Executive Journal</a></nav>
 </div>    </div>

@@ -24,6 +24,7 @@
 <link rel="stylesheet" href="/assets/sei-content.css">
   <link rel="stylesheet" href="/assets/sei-process-map.css?v=improvement-1">
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://grow-faster.be/en/process-mining/#webpage","url":"https://grow-faster.be/en/process-mining/","name":"Process mining for strategy execution | Grow Faster","description":"Trace where requests stall or return for rework. Use system records and your teams’ experience to choose the first bottleneck to tackle.","inLanguage":"en-GB","isPartOf":{"@id":"https://grow-faster.be/#website"},"publisher":{"@id":"https://grow-faster.be/#organization"}}]}</script>
+  <link rel="stylesheet" href="/assets/sei-evidence.css?v=2">
 </head>
 <body>
   <a class="skip-link" href="#top">Skip to content</a>
@@ -65,6 +66,53 @@
       <p>McKinsey describes how records at a car manufacturer revealed vehicles moving back and forth between repair bays. The transformation team then had a specific pattern to investigate. <a href="https://www.mckinsey.com/about-us/new-at-mckinsey-blog/mckinsey-and-celonis-bring-power-of-process-mining-technology-to-transformations">Read the McKinsey and Celonis publication on process mining</a></p>
     <p><a href="#example">See the worked example for 100 quote requests</a></p></div></section>
     <section class="shell route-next"><h2>Which bottleneck deserves attention first?</h2><p class="lead">Agree with the leadership team on the outcome that matters, such as the share of customers receiving a firm answer on time. For each process route, count missed commitments, identify repeated steps and measure elapsed time at handovers. A rare exception may take days while a shorter daily delay affects far more customers. With the process owner, select the constraint whose removal is most likely to improve the agreed outcome.</p></section>
+    <section class="evidence-band" id="betalingen-in-cijfers" tabindex="-1" aria-labelledby="betalingen-in-cijfers-title">
+      <div class="shell evidence-layout">
+        <header class="evidence-decision">
+          <h2 id="betalingen-in-cijfers-title">Which change could get your invoices paid sooner?</h2>
+          <p>If missing order references delay payment, have those references checked before dispatch. Track the share of invoices paid on time and how many invoices need extra work.</p>
+        </header>
+        <div class="evidence-copy">
+          <p>In 2024, 51% of Belgian firms surveyed reported problems caused by late payments in the previous six months.</p>
+          <p>Where the systems allow, we connect dispatch, due dates, disputes and payment. You can see whether delays are more common after late dispatch, when order references are missing or when invoices are disputed.</p>
+        </div>
+        <div class="evidence-figures">
+          <figure class="evidence-chart" aria-labelledby="betalingen-in-cijfers-vertraging">
+            <h3 id="betalingen-in-cijfers-vertraging">Belgian firms experiencing problems due to late payments</h3>
+            <ul class="evidence-bars" role="list">
+              <li>
+                <div class="evidence-bar-label"><span>2019</span><strong>44%</strong></div>
+                <meter min="0" max="100" value="44" aria-hidden="true"></meter>
+              </li>
+              <li>
+                <div class="evidence-bar-label"><span>2020</span><strong>42%</strong></div>
+                <meter min="0" max="100" value="42" aria-hidden="true"></meter>
+              </li>
+              <li>
+                <div class="evidence-bar-label"><span>2021</span><strong>42%</strong></div>
+                <meter min="0" max="100" value="42" aria-hidden="true"></meter>
+              </li>
+              <li>
+                <div class="evidence-bar-label"><span>2022</span><strong>50%</strong></div>
+                <meter min="0" max="100" value="50" aria-hidden="true"></meter>
+              </li>
+              <li>
+                <div class="evidence-bar-label"><span>2023</span><strong>50%</strong></div>
+                <meter min="0" max="100" value="50" aria-hidden="true"></meter>
+              </li>
+              <li>
+                <div class="evidence-bar-label"><span>2024</span><strong>51%</strong></div>
+                <meter min="0" max="100" value="51" aria-hidden="true"></meter>
+              </li>
+            </ul>
+            <figcaption>
+              <p>Share of respondents reporting problems in the six months before the survey. The figures cover payments by businesses and by public authorities. Scale from 0 to 100%.</p>
+              <p>Source · <a href="https://single-market-economy.ec.europa.eu/document/download/db1722d8-9cad-40fd-9ad4-f56a907317fa_en?filename=AnnualReport2025_FinalC.pdf#page=46">EU Payment Observatory, 2025 annual report, Figure 33, based on the ECB and European Commission’s SAFE survey</a></p>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
     <section class="shell editorial route-row">
       <img src="/img/pm-en-2.webp" width="554" height="310" alt="" loading="lazy">
       <div><h2>From system records to a reliable process map</h2><p>Start with a question you can measure. How many working days pass between receiving a complete request and sending a firm quote? Together we define what counts as complete and how to handle requests that are still open.</p><p>For each recorded step, an event log needs a case identifier, an activity and a timestamp. We check for duplicates and missing steps, and establish what each timestamp means. Someone may have entered a record after doing the work.</p><p>We compare the paths taken by routine requests and exceptions. Elapsed time between two entries can include both work and waiting. Start and finish times, where available, and a review of individual cases with staff help us distinguish the two.</p></div>

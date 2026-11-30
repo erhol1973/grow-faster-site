@@ -45,6 +45,19 @@
 .service-deliverables li::marker {color:var(--blue)}
 .service-deliverables li strong {display:block}
 
+.service-case-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 1rem 1.5rem;
+  max-width: 76ch;
+  margin: 1.5rem 0 2rem;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border-inline-start: 3px solid var(--blue);
+  background: var(--white);
+}
+.service-case-summary dt {color:var(--blue);font-weight:750}
+.service-case-summary dd {margin:.25rem 0 0}
+
 .service-decision-note {
   display:grid;
   grid-template-columns:minmax(8rem,1fr) 3fr;

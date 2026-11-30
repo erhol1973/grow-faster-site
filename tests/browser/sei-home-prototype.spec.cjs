@@ -182,11 +182,12 @@ test('the service deliverables lead straight to the localized contact page', asy
     await page.goto(new URL(service, baseURL).href);
     await expect(page.locator('#service-deliverables-title')).toBeVisible();
     await expect(page.locator('.service-deliverables ul > li')).toHaveCount(3);
-    const caseLink = page.locator('.service-deliverables a[href="#erp-praktijkcase"]');
+    const caseLink = page.locator('.framework-intro .route-actions a[href="#erp-praktijkcase"]');
     await caseLink.click();
     await expect(page).toHaveURL(new URL(service + '#erp-praktijkcase', baseURL).href);
     const caseStudy = page.locator('#erp-praktijkcase');
     await expect(caseStudy.getByRole('heading', {level:2})).toBeVisible();
+    await expect(caseStudy.locator('.service-case-summary dt')).toHaveCount(2);
     await expect(caseStudy.locator('.service-case-metrics > li')).toHaveCount(4);
     const action = page.locator('.framework-intro a.action');
     await expect(action).toHaveAttribute('href', contact);
@@ -244,7 +245,7 @@ test('the services submenu keeps four clear destinations on desktop and mobile',
   }
 });
 
-test('homepage topics are below the hero and fully visible on mobile', async ({page}) => {
+test('the customer example follows the hero and topics stay fully visible on mobile', async ({page}) => {
   const routes = ['/', '/fr/', '/en/'];
   for (const route of routes) {
     await page.setViewportSize({width:1440,height:900});
@@ -252,7 +253,8 @@ test('homepage topics are below the hero and fully visible on mobile', async ({p
     await expect(page.locator('.home-topics-desktop')).toBeVisible();
     await expect(page.locator('.home-topics-mobile')).toBeHidden();
     await page.setViewportSize({width:390,height:844});
-    const mobile = page.locator('.hero + .home-topics-mobile');
+    await expect(page.locator('.hero + #questions')).toBeVisible();
+    const mobile = page.locator('#questions + .home-topics-mobile');
     await expect(page.locator('.home-topics-desktop')).toBeHidden();
     await expect(mobile).toBeVisible();
     await expect(mobile.locator('a')).toHaveCount(5);
@@ -263,6 +265,9 @@ test('homepage topics are below the hero and fully visible on mobile', async ({p
     await mobile.locator('a[href="#questions"]').press('Enter');
     await expect(page).toHaveURL(new URL(route + '#questions', baseURL).href);
     await expect(page.locator('#questions')).toBeFocused();
+    const vision = route === '/' ? '/visie/' : route + 'vision/';
+    await page.locator('#questions a[href="' + vision + '"]').press('Enter');
+    await expect(page).toHaveURL(new URL(vision, baseURL).href);
   }
 });
 

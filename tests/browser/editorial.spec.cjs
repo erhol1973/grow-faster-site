@@ -52,10 +52,26 @@ for(const [language,heading,result,layers,headings]of [
   const section=p.locator('.pyr').locator('xpath=ancestor::section');await expect(section.locator('h2')).toHaveText(heading);
   await expect(p.locator('.pyr-shape')).toHaveText(layers);await expect(p.locator('.pyr-result strong')).toHaveText(result);
   await expect(p.locator('.pyr-layers > li')).toHaveCount(4);
-  const ys=await p.locator('.pyr-shape').evaluateAll(els=>els.map(e=>{const r=e.getBoundingClientRect();return{y:r.y,w:r.width}}));
-  for(let i=1;i<4;i++){expect(ys[i].y,'layer '+(i+1)+' sits above layer '+i).toBeLessThan(ys[i-1].y);expect(ys[i].w).toBeLessThan(ys[i-1].w)}
-  const resultBox=await p.locator('.pyr-result').boundingBox();expect(resultBox.y+resultBox.height).toBeLessThanOrEqual(ys[3].y+1);
-  expect(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  const layout = await p.locator('.pyr').evaluate(async pyramid => {
+   await document.fonts.ready;
+   const layers = [...pyramid.querySelectorAll('.pyr-shape')].map(shape => {
+    const { y, width } = shape.getBoundingClientRect();
+    return { y, width };
+   });
+   return {
+    layers,
+    resultBottom: pyramid.querySelector('.pyr-result').getBoundingClientRect().bottom,
+    fitsPage: document.documentElement.scrollWidth <= window.innerWidth + 1
+   };
+  });
+  for (let i = 1; i < layout.layers.length; i++) {
+   const previous = layout.layers[i - 1];
+   const current = layout.layers[i];
+   expect(current.y, 'layer ' + (i + 1) + ' sits above layer ' + i).toBeLessThan(previous.y);
+   expect(current.width).toBeLessThan(previous.width);
+  }
+  expect(layout.resultBottom).toBeLessThanOrEqual(layout.layers[3].y + 1);
+  expect(layout.fitsPage).toBe(true);
  }
  for(const [href,h1] of Object.entries(headings)){
   await p.locator('.pyr a[href="'+href+'"]').first().click();await expect(p).toHaveURL(new RegExp(href.replace('.','\\.')+'$'));await expect(p.locator('html')).toHaveAttribute('lang',language);if(h1)await expect(p.locator('h1')).toHaveText(h1);

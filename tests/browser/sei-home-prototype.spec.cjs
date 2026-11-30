@@ -1,6 +1,7 @@
 const { test, expect } = require('playwright/test');
 const AxeBuilder = require('@axe-core/playwright').default;
 const { createServer } = require('../../scripts/server.cjs');
+const { verifySeiHomepage } = require('../../scripts/verify-production.cjs');
 
 let server;
 let baseURL;
@@ -12,6 +13,17 @@ test.beforeAll(async () => {
 test.afterAll(async () => {
   server.closeAllConnections();
   await new Promise(resolve => server.close(resolve));
+});
+
+test('the production smoke verifier follows the published language links', async ({page}, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'The production smoke runs in desktop Chromium');
+  const results = await verifySeiHomepage(page, baseURL);
+  const homepages = results.filter(result => result.reveal === 'passed');
+  expect(homepages.map(({route, language}) => [route, language])).toEqual([
+    ['/', 'nl-BE'],
+    ['/fr/', 'fr-BE'],
+    ['/en/', 'en-GB'],
+  ]);
 });
 
 async function chooseLanguage(page, route) {

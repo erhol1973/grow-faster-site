@@ -114,6 +114,23 @@ const retiredRoutes = [
   '/workshop.html', '/books.html', '/boek/', '/executive-radar/', '/baies-dev/',
 ];
 
+function hasRetiredPositioning(file, text) {
+  if (file.endsWith('.html')) {
+    // Match editorial copy and site routes, independently of external citation URL paths.
+    text = text.replace(/<a\b[^>]*>/gi, tag => tag.replace(
+      /(\s+href\s*=\s*)(["'])(https?:\/\/[^"']+)\2/i,
+      (attribute, prefix, quote, href) => {
+        if (!URL.canParse(href)) return attribute;
+        const {hostname, username, password} = new URL(href);
+        return username || password || /(?:^|\.)grow-faster\.be\.?$/i.test(hostname)
+          ? attribute : prefix + quote + quote;
+      }
+    ));
+  }
+  const retiredCopy = /\b(?:Orion|vragenlijsten|maandelijks magazine|workflow[- ]automatisering|bedrijfsontwikkeling|training|insights|pilotgesprek)\b/i;
+  return retiredCopy.test(text);
+}
+
 function assertSeiPublicSurface(root) {
   const actual = fs.readdirSync(root, {recursive:true, withFileTypes:true})
     .filter(entry => !entry.isDirectory())
@@ -122,12 +139,12 @@ function assertSeiPublicSurface(root) {
   if (JSON.stringify(actual) !== JSON.stringify([...publicFiles].sort())) {
     throw Error('Unexpected file set in SEI publication artifact');
   }
-  const retiredCopy = /\b(?:Orion|vragenlijsten|maandelijks magazine|workflow[- ]automatisering|bedrijfsontwikkeling|training|insights|pilotgesprek)\b/i;
+
   for (const file of publicFiles.filter(file => /\.(?:html|xml|css|js)$/.test(file))) {
-    if (retiredCopy.test(fs.readFileSync(path.join(root, file), 'utf8'))) {
+    if (hasRetiredPositioning(file, fs.readFileSync(path.join(root, file), 'utf8'))) {
       throw Error('Retired positioning in SEI publication artifact: ' + file);
     }
   }
 }
 
-module.exports = {publicFiles, retiredRoutes, assertSeiPublicSurface};
+module.exports = {publicFiles, retiredRoutes, assertSeiPublicSurface, hasRetiredPositioning};

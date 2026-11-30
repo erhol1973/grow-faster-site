@@ -61,7 +61,8 @@ section[id] {scroll-margin-top:1rem}
 .menu-toggle[aria-expanded=true] svg {display:none}
 .menu-toggle[aria-expanded=true] span[hidden] {display:block!important;font-size:2rem}
 .contact-address {margin:1rem 0 0;font-size:.98rem}
-.contact-address span {color:var(--ink);font-weight:650;user-select:all}
+.contact-address a {display:inline-flex;align-items:center;min-height:44px}
+.contact-address :is(a,span) {color:var(--ink);font-weight:650;user-select:all}
 @media(max-width:75rem){
   .top:has(.menu-toggle[aria-expanded="true"]) .sei-topics {display:none}
   .menu-toggle {grid-column:1/-1;justify-self:end}

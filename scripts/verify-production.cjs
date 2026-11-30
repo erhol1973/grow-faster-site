@@ -117,7 +117,11 @@ async function verifySeiHomepage(page, site = productionOrigin) {
           await page.locator('link[rel=canonical]').getAttribute('href') !== productionOrigin + route) {
         throw Error('Unexpected published page at ' + route);
       }
-      if (route === approach && (await page.locator('.approach-steps li').count() !== 3 ||
+      if ((route === menu[0][0] || route === approach) &&
+          await page.locator('section[aria-labelledby="business-context-title"] ul.approach-steps > li').count() !== 3) {
+        throw Error('Business context principles unavailable in ' + route);
+      }
+      if (route === approach && (await page.locator('#dimensions ol.approach-steps > li').count() !== 3 ||
           await page.locator(`.sei-topics a[href="${mining}"]`).count() !== 1)) {
         throw Error('Approach steps or Process mining link unavailable in ' + lang);
       }

@@ -30,6 +30,21 @@ test('external citation URLs do not hide retired copy or own-site routes', () =>
   assert.equal(hasRetiredPositioning('uitdagingen/index.html', '<a href="https://www.grow-faster.be/insights.html">Read more</a>'), true);
 });
 
+test('each Blog photograph has one placement across the published site', () => {
+  const photographs = publicFiles.filter(file => file.startsWith('img/blog-executive-'));
+  assert.equal(photographs.length, 18);
+  const counts = new Map(photographs.map(file => [file, 0]));
+  const publishedHtml = publicFiles.filter(file => file.endsWith('.html'));
+  for (const file of publishedHtml) {
+    const html = fs.readFileSync(path.join(artifact, file), 'utf8');
+    for (const match of html.matchAll(/\b(img\/blog-executive-[a-z-]+\.webp)\b/g)) {
+      assert.ok(counts.has(match[1]), match[1]);
+      counts.set(match[1], counts.get(match[1]) + 1);
+    }
+  }
+  for (const [file, count] of counts) assert.equal(count, 1, file);
+});
+
 test('published navigation styles use a cache key for their shipped bytes', () => {
   const seen = new Set();
   for (const file of publicFiles.filter(file => file.endsWith('.html'))) {

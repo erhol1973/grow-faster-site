@@ -31,3 +31,5 @@
 .approach-model {margin: clamp(2rem, 5vw, 4rem) 0 0}
 .approach-model img {width: 100%; height: auto; border: 1px solid var(--line); border-radius: .75rem}
 .approach-model figcaption a {display: inline-flex; align-items: center; min-height: 44px; font-weight: 700}
+
+.approach-model-next {margin: 1rem 0 0}

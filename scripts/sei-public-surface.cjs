@@ -37,6 +37,8 @@ const commercialPages = [
   'en/services/index.html',
   'en/expertise/index.html',
   'en/vision/index.html',
+  'fr/contact/index.html',
+  'en/contact/index.html',
 ];
 
 const publicFiles = [

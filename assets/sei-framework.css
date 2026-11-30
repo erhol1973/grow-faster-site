@@ -34,6 +34,12 @@
 
 .approach-model-next {margin: 1rem 0 0}
 
+.service-start h2 {
+  margin: 0 0 .45rem;
+  font-size: clamp(1.2rem, 2vw, 1.5rem);
+}
+.service-start p {max-width:56ch;color:var(--muted);margin:0 0 .6rem}
+
 .service-deliverables {
   padding:clamp(1.25rem,3vw,2.5rem);
   border:1px solid var(--line);

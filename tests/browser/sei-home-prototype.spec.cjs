@@ -305,6 +305,7 @@ test('execution leads with the reported ERP case before the worked example', asy
     const section = page.locator('main > .route-intro + #erp-resultaat');
     await expect(section.getByRole('heading', {level:2})).toBeVisible();
     await expect(section.locator('dt').last()).toHaveText(outcome);
+    const opening = await section.locator('.lead').innerText();
     await expect(page.locator('#erp-resultaat ~ .route-band #outcome')).toBeVisible();
     const jump = page.locator('.sei-topics a').first();
     await expect(jump).toHaveAttribute('href', '#erp-resultaat');
@@ -312,7 +313,9 @@ test('execution leads with the reported ERP case before the worked example', asy
     await expect(page).toHaveURL(new URL(prefix + 'uitvoering-resultaat/#erp-resultaat', baseURL).href);
     await section.locator('a').press('Enter');
     await expect(page).toHaveURL(new URL(services + '#erp-praktijkcase', baseURL).href);
-    await expect(page.locator('#erp-praktijkcase .service-case-metrics > li')).toHaveCount(4);
+    const fullCase = page.locator('#erp-praktijkcase');
+    expect(await fullCase.locator('.lead').innerText()).toContain(opening);
+    await expect(fullCase.locator('.service-case-metrics > li')).toHaveCount(4);
   }
 });
 

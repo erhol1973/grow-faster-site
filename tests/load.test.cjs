@@ -25,6 +25,11 @@ test('load scenarios cover all public language routes and the retired routes',()
   for(const route of require('../scripts/sei-public-surface.cjs').retiredRoutes)assert.ok(routes.some(r=>r.route===route&&r.status===404));
   assert.equal(new Set(routes.map(r=>r.route)).size,routes.length);
 });
+test('load scenarios cover every primary locale destination',()=>{
+  for(const [route] of Object.values(require('./navigation-cases.json').publicPrimary).flat()) {
+    assert.ok(routes.some(entry=>entry.route===route&&entry.status===200), route);
+  }
+});
 test('every worker reaches every load route at least once without lowering the original request minimum',()=>{
   assert.ok(REQUESTS_PER_WORKER>=36);assert.ok(REQUESTS_PER_WORKER>=routes.length);
 });

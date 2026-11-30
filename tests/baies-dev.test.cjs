@@ -250,7 +250,8 @@ test('Radar build publishes only a complete policy-approved artifact and removes
   for(const file of ['build.cjs','orion-french.cjs','file-reader.cjs','baies-dev-public-policy.cjs','sei-public-surface.cjs'])policyFs.copyFileSync(policyPath.join(policyRoot,'scripts',file),policyPath.join(fixture,'scripts',file));
   // Use the real build allowlist to construct a minimal input tree; assertions exercise its actual CLI.
   const source=policyFs.readFileSync(policyPath.join(policyRoot,'scripts/build.cjs'),'utf8'),expression=source.match(/^const files = (.+);$/m)[1];
-  const files=require('node:vm').runInNewContext(expression,{blogPages:require('../scripts/sei-public-surface.cjs').blogPages,require:id=>{assert.equal(id,'../tests/legacy-redirects.json');return [];}});
+  const {blogPages, commercialPages} = require('../scripts/sei-public-surface.cjs');
+  const files=require('node:vm').runInNewContext(expression,{blogPages,commercialPages,require:id=>{assert.equal(id,'../tests/legacy-redirects.json');return [];}});
   for(const file of files){const dest=policyPath.join(fixture,file);policyFs.mkdirSync(policyPath.dirname(dest),{recursive:true});policyFs.writeFileSync(dest,file==='executive-radar/index.html'?html:'');}
   for(const directory of ['assets','media','boek','img','books'])policyFs.mkdirSync(policyPath.join(fixture,directory),{recursive:true});policyFs.writeFileSync(policyPath.join(fixture,'assets/i18n.js'),'window.I18N={};\nwindow.I18N_HTML={};\n');
   policyFs.copyFileSync(policyPath.join(policyRoot,'assets/i18n-orion.js'),policyPath.join(fixture,'assets/i18n-orion.js'));

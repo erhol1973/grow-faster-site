@@ -3,9 +3,11 @@ const fs=require('node:fs'),path=require('node:path');
 const {performance,monitorEventLoopDelay}=require('node:perf_hooks'),os=require('node:os');
 const {createServer}=require('./server.cjs');
 const { retiredRoutes }=require('./sei-public-surface.cjs');
-const routes=['/','/index.html','/fr/','/en/','/assets/sei-homepage.css','/assets/sei-home-language.js','/assets/fonts/hanken-grotesk-latin.woff2','/img/grow-faster-logo-light.svg','/robots.txt','/sitemap.xml'].map(route=>({route,status:200})).concat(retiredRoutes.map(route=>({route,status:404})));
+const {publicPrimary}=require('../tests/navigation-cases.json');
+const menuRoutes=Object.values(publicPrimary).flat().map(([route])=>route);
+const routes=['/','/index.html','/fr/','/en/','/assets/sei-homepage.css','/assets/sei-home-language.js','/assets/fonts/hanken-grotesk-latin.woff2','/img/grow-faster-logo-light.svg','/robots.txt','/sitemap.xml',...menuRoutes].map(route=>({route,status:200})).concat(retiredRoutes.map(route=>({route,status:404})));
 const P95_LIMIT_MS=1500;
-// Every worker covers each route at least once; with 37 routes that is 37 requests per worker (296 in total).
+// Every worker covers each route at least once, while preserving the original request minimum.
 const REQUESTS_PER_WORKER=Math.max(36,routes.length);
 function summarize(samples,requiredRoutes=routes.map(r=>r.route),limit=P95_LIMIT_MS){
   if(!Number.isFinite(limit)||limit<=0)throw new RangeError('A finite positive latency budget is required');

@@ -31,7 +31,8 @@ function copy(source, relative) {
     fs.writeFileSync(target,'window.I18N='+JSON.stringify(active(dictionary))+';\nwindow.I18N_HTML='+JSON.stringify(active(html))+';\n');
   }else fs.writeFileSync(target,data);count++;
 }
-for (const file of reference ? files : publicFiles) copy(path.join(root, file), file);
+const blogPages = publicFiles.filter(file => /(?:^|\/)blog\/.*\.html$/.test(file));
+for (const file of reference ? [...files, ...blogPages] : publicFiles) copy(path.join(root, file), file);
 function walk(folder, relative, allowed) {
   for (const item of fs.readdirSync(folder, { withFileTypes: true })) {
     const source = path.join(folder, item.name), rel = path.join(relative, item.name);

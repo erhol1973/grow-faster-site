@@ -44,6 +44,7 @@ p {margin-block:0 1rem}
 .language-picker {position:relative;z-index:2}
 .language-picker summary,.top .language-options a {display:flex;align-items:center;min-height:44px;padding:0 .55rem;white-space:nowrap;font-weight:650}
 .language-picker summary {gap:.4rem;cursor:pointer}
+.sei-masthead .language-picker {color:white}
 .language-picker summary::-webkit-details-marker {display:none}
 .language-options {position:absolute;right:0;min-width:100%;background:white;border:1px solid var(--line);border-radius:.4rem}
 .top .language-options a {color:var(--ink);text-decoration:none}

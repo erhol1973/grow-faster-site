@@ -171,7 +171,8 @@ test('the language selector sits alongside the logo above the mobile menu', asyn
     const hamburger = await toggle.boundingBox();
     expect(Math.abs(logo.y + logo.height/2 - language.y - language.height/2)).toBeLessThan(2);
     expect(language.y + language.height).toBeLessThanOrEqual(hamburger.y);
-    expect(language.height).toBeGreaterThanOrEqual(44);
+    await expect(summary).toHaveCSS('min-height','44px');
+    expect(Math.round(language.height)).toBeGreaterThanOrEqual(44);
     await expect(summary).toHaveText('België - NL');
     await expect(choices).toBeHidden();
     await summary.focus();

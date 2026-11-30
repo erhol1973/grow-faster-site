@@ -6,14 +6,14 @@ if (copyButton && email && feedback && navigator.clipboard?.writeText) {
   copyButton.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(email.textContent.trim());
-      feedback.textContent = 'E-mailadres gekopieerd.';
+      feedback.textContent = copyButton.dataset.copySuccess || 'E-mailadres gekopieerd.';
     } catch {
       const range = document.createRange();
       range.selectNodeContents(email);
       const selection = window.getSelection();
       selection.removeAllRanges();
       selection.addRange(range);
-      feedback.textContent = 'Het adres is geselecteerd. Gebruik de kopieerfunctie van uw toestel.';
+      feedback.textContent = copyButton.dataset.copyFallback || 'Het adres is geselecteerd. Gebruik de kopieerfunctie van uw toestel.';
     }
   });
 }

@@ -5,7 +5,7 @@ const {createServer}=require('./server.cjs');
 const { retiredRoutes }=require('./sei-public-surface.cjs');
 const {publicPrimary}=require('../tests/navigation-cases.json');
 const menuRoutes=Object.values(publicPrimary).flat().map(([route])=>route);
-const routes=['/','/index.html','/fr/','/en/','/assets/sei-homepage.css','/assets/sei-home-language.js','/assets/fonts/hanken-grotesk-latin.woff2','/img/grow-faster-logo-light.svg','/robots.txt','/sitemap.xml',...menuRoutes].map(route=>({route,status:200})).concat(retiredRoutes.map(route=>({route,status:404})));
+const routes=['/','/index.html','/fr/','/en/','/assets/sei-homepage.css','/assets/sei-home-language.js','/assets/fonts/hanken-grotesk-latin.woff2','/img/grow-faster-logo-light.svg','/robots.txt','/sitemap.xml','/contact/','/fr/contact/','/en/contact/',...menuRoutes].map(route=>({route,status:200})).concat(retiredRoutes.map(route=>({route,status:404})));
 const P95_LIMIT_MS=1500;
 // Every worker covers each route at least once, while preserving the original request minimum.
 const REQUESTS_PER_WORKER=Math.max(36,routes.length);

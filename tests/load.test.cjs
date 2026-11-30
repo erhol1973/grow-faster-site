@@ -21,7 +21,7 @@ test('95th percentile uses the agreed nearest rank and blocks a slow run',()=>{
   for(const limit of [0,-1,Infinity,NaN])assert.throws(()=>summarize(samples,['/about.html'],limit),RangeError);
 });
 test('load scenarios cover all public language routes and the retired routes',()=>{
-  for(const route of ['/','/fr/','/en/','/assets/sei-homepage.css','/assets/fonts/hanken-grotesk-latin.woff2'])assert.ok(routes.some(r=>r.route===route&&r.status===200));
+  for(const route of ['/','/fr/','/en/','/contact/','/fr/contact/','/en/contact/','/assets/sei-homepage.css','/assets/fonts/hanken-grotesk-latin.woff2'])assert.ok(routes.some(r=>r.route===route&&r.status===200));
   for(const route of require('../scripts/sei-public-surface.cjs').retiredRoutes)assert.ok(routes.some(r=>r.route===route&&r.status===404));
   assert.equal(new Set(routes.map(r=>r.route)).size,routes.length);
 });

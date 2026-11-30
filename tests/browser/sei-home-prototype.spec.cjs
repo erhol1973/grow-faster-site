@@ -61,7 +61,7 @@ test('SEI homepage reveals evidence by keyboard in all three languages', async (
     await disclosure.click();
     await expect(sources).toBeHidden();
     for (const link of await page.locator('main .action').all()) {
-      await expect(link).toHaveAttribute('href', url === '/' ? '/contact/' : /^mailto:info@grow-faster\.be\?subject=/);
+      await expect(link).toHaveAttribute('href', url + 'contact/');
     }
     const font = await page.evaluate(async () => {
       await document.fonts.ready;
@@ -133,6 +133,7 @@ test('Blog opens all six localized executive case pages', async ({page}) => {
       await expect(page.locator('.blog-body section h2')).toHaveCount(4);
       await expect(page.locator('.blog-body section p')).toHaveCount(4);
       await expect(page.locator('.blog-related a')).toHaveCount(2);
+      await expect(page.locator('.blog-body > p.route-actions > a.action')).toHaveAttribute('href', prefix + 'contact/');
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
       await page.locator('.blog-back').click();
       await expect(page).toHaveURL(overview.href);
@@ -168,6 +169,59 @@ test('Dutch leadership journey reaches the diagnosis, questions and email contac
   await expect(page.locator('main a[href^="mailto:"]')).toHaveAttribute('href', /^mailto:info@grow-faster\.be\?subject=/);
 });
 
+test('the service deliverables lead straight to the localized contact page', async ({page}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => {} }, configurable: true });
+  });
+  const cases = [
+    ['/diensten/', '/contact/', 'nl-BE'],
+    ['/fr/services/', '/fr/contact/', 'fr-BE'],
+    ['/en/services/', '/en/contact/', 'en-GB'],
+  ];
+  for (const [service, contact, lang] of cases) {
+    await page.goto(new URL(service, baseURL).href);
+    await expect(page.locator('#service-deliverables-title')).toBeVisible();
+    await expect(page.locator('.service-deliverables ul > li')).toHaveCount(3);
+    const action = page.locator('.framework-intro a.action');
+    await expect(action).toHaveAttribute('href', contact);
+    await action.click();
+    await expect(page).toHaveURL(new URL(contact, baseURL).href);
+    await expect(page.locator('html')).toHaveAttribute('lang', lang);
+    await expect(page.locator('main .route-intro a.action')).toHaveAttribute('href', /^mailto:info@grow-faster\.be\?subject=.+&body=.+/);
+    await expect(page.locator('#contact-email')).toHaveText('info@grow-faster.be');
+    const copy = page.locator('#copy-email');
+    const success = lang === 'nl-BE' ? 'E-mailadres gekopieerd.' : await copy.getAttribute('data-copy-success');
+    expect(success).toBeTruthy();
+    await copy.click();
+    await expect(page.locator('#copy-status')).toHaveText(success);
+    await expect(page.locator('.language-options a')).toHaveCount(3);
+    expect(await page.locator('.language-options a').evaluateAll(links =>
+      links.map(link => link.getAttribute('href')))).toEqual(['/contact/', '/fr/contact/', '/en/contact/']);
+  }
+});
+
+test('homepage topics are below the hero and fully visible on mobile', async ({page}) => {
+  const routes = ['/', '/fr/', '/en/'];
+  for (const route of routes) {
+    await page.setViewportSize({width:1440,height:900});
+    await page.goto(new URL(route, baseURL).href);
+    await expect(page.locator('.home-topics-desktop')).toBeVisible();
+    await expect(page.locator('.home-topics-mobile')).toBeHidden();
+    await page.setViewportSize({width:390,height:844});
+    const mobile = page.locator('.hero + .home-topics-mobile');
+    await expect(page.locator('.home-topics-desktop')).toBeHidden();
+    await expect(mobile).toBeVisible();
+    await expect(mobile.locator('a')).toHaveCount(5);
+    expect(await mobile.locator('a').evaluateAll(links => links.every(link => {
+      const rect = link.getBoundingClientRect();
+      return rect.left >= 0 && rect.right <= document.documentElement.clientWidth;
+    }))).toBe(true);
+    await mobile.locator('a[href="#questions"]').press('Enter');
+    await expect(page).toHaveURL(new URL(route + '#questions', baseURL).href);
+    await expect(page.locator('#questions')).toBeFocused();
+  }
+});
+
 test('the approach guides leaders from a target to a tested decision in all three languages', async ({page}) => {
   await page.emulateMedia({reducedMotion:'reduce'});
   const locales = [
@@ -197,8 +251,8 @@ test('the approach guides leaders from a target to a tested decision in all thre
     const diagnosis = prefix === '/' ? '/diagnose/' : prefix + '#approach';
     await expect(methods.locator('a[href="' + diagnosis + '"]')).toHaveCount(1);
     await expect(methods.getByRole('link',{name:'Process mining',exact:true})).toHaveAttribute('href',prefix + 'process-mining/');
-    await expect(page.locator('#dimensions ol.approach-steps > li')).toHaveCount(3);
-    await expect(page.locator('section[aria-labelledby="business-context-title"] ul.approach-steps > li')).toHaveCount(3);
+    await expect(page.locator('#dimensions ol.approach-model-steps > li')).toHaveCount(4);
+    await expect(page.locator('#business-context-title')).toBeVisible();
     const suffix = prefix === '/' ? '' : '-' + prefix.split('/')[1];
     const image = '/img/grow-faster-operating-model' + suffix + '.webp';
     const model = page.locator('#dimensions .approach-model');
@@ -207,7 +261,7 @@ test('the approach guides leaders from a target to a tested decision in all thre
     await expect(model.locator('a')).toHaveAttribute('href', image);
     await expect(page.locator('#dimensions .approach-model-next a')).toHaveAttribute('href', prefix + 'blog/');
     expect((await page.request.get(new URL(image, baseURL).href)).ok()).toBeTruthy();
-    await expect(page.locator('#contact a.action')).toHaveAttribute('href',/^mailto:info@grow-faster\.be\?subject=/);
+    await expect(page.locator('#contact a.action')).toHaveAttribute('href',prefix + 'contact/');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => innerWidth));
   }
 });
@@ -418,8 +472,7 @@ test('process mining is reachable from techniques and the framework in each lang
       'https://www.mckinsey.com/about-us/new-at-mckinsey-blog/mckinsey-and-celonis-bring-power-of-process-mining-technology-to-transformations');
     await main.locator('a[href="#example"]').click();
     await expect(page.locator('#example')).toBeInViewport();
-    await expect(main.locator('a.action').last()).toHaveAttribute('href',
-      home === '/' ? '/contact/' : /^mailto:info@grow-faster\.be\?subject=.+/);
+    await expect(main.locator('a.action').last()).toHaveAttribute('href',home + 'contact/');
     await main.locator('a[href="' + home + 'framework/"]').click();
     await page.locator('article a[href="' + destination + '"]').click();
     await expect(page).toHaveURL(new URL(destination, baseURL).href);

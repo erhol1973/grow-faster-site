@@ -33,3 +33,36 @@
 .approach-model figcaption a {display: inline-flex; align-items: center; min-height: 44px; font-weight: 700}
 
 .approach-model-next {margin: 1rem 0 0}
+
+.service-deliverables {
+  padding:clamp(1.25rem,3vw,2.5rem);
+  border:1px solid var(--line);
+  border-radius:.75rem;
+  background:var(--paper);
+}
+.service-deliverables h2 {margin:0}
+.service-deliverables ul {display:grid;gap:1rem;margin:1.25rem 0 0;padding-inline-start:1.25rem}
+.service-deliverables li::marker {color:var(--blue)}
+.service-deliverables li strong {display:block}
+
+.service-decision-note {
+  display:grid;
+  grid-template-columns:minmax(8rem,1fr) 3fr;
+  gap:.75rem 1.5rem;
+  max-width:68ch;
+  margin:1.25rem 0 0;
+}
+.service-decision-note dt {font-weight:700}
+.service-decision-note dd {margin:0}
+
+.approach-model-steps {grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(1.25rem,3vw,2.5rem)}
+.approach-model-steps h3 span {color:var(--blue)}
+.approach-model-loop {max-width:65ch;margin:1.5rem 0 0}
+@media (max-width:70rem) {
+  .approach-model-steps {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:40rem) {
+  .approach-model-steps,.service-decision-note {grid-template-columns:minmax(0,1fr)}
+  .service-decision-note {gap:.25rem}
+  .service-decision-note dd + dt {margin-top:.5rem}
+}

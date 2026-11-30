@@ -91,17 +91,20 @@ async function verifySeiHomepage(page, site = productionOrigin) {
     await layer.waitFor({state:'visible'});
     await reveal.click();
     await layer.waitFor({state:'hidden'});
+    const contact = path + 'contact/';
     const action = await page.locator('main .action').first().getAttribute('href');
-    if (lang === 'nl-BE') {
-      if (action !== '/contact/') throw Error('Missing contact page link');
-      await page.locator('main .action').first().click();
-      await page.waitForURL(site + '/contact/');
-      const email = await page.locator('a[href^="mailto:"]').first().getAttribute('href');
-      if (!email?.startsWith('mailto:info@grow-faster.be?subject=')) throw Error('Missing email action on contact page');
-      await page.goto(site + path);
-    } else if (!action?.startsWith('mailto:info@grow-faster.be?subject=')) {
-      throw Error('Missing SEI contact action in ' + lang);
+    if (action !== contact) throw Error('Missing direct contact page link in ' + lang);
+    await page.locator('main .action').first().click();
+    await page.waitForURL(site + contact);
+    const email = await page.locator('main .route-intro a.action').getAttribute('href');
+    if (await page.locator('html').getAttribute('lang') !== lang ||
+        await page.locator('link[rel=canonical]').getAttribute('href') !== productionOrigin + contact ||
+        !email?.startsWith('mailto:info@grow-faster.be?subject=') ||
+        !email.includes('&body=') ||
+        await page.locator('#contact-email').innerText() !== 'info@grow-faster.be') {
+      throw Error('Unexpected localized email contact in ' + lang);
     }
+    await page.goto(site + path);
     const approach = path + 'framework/';
     const mining = path + 'process-mining/';
     const menu = publicPrimary[locale];
@@ -117,13 +120,17 @@ async function verifySeiHomepage(page, site = productionOrigin) {
           await page.locator('link[rel=canonical]').getAttribute('href') !== productionOrigin + route) {
         throw Error('Unexpected published page at ' + route);
       }
-      if ((route === menu[0][0] || route === approach) &&
-          await page.locator('section[aria-labelledby="business-context-title"] ul.approach-steps > li').count() !== 3) {
-        throw Error('Business context principles unavailable in ' + route);
+      if (route === menu[0][0] && (
+          await page.locator('.service-deliverables ul > li').count() !== 3 ||
+          await page.locator('main .framework-intro a.action').getAttribute('href') !== contact)) {
+        throw Error('Diagnosis deliverables or direct contact unavailable in ' + route);
       }
-      if (route === approach && (await page.locator('#dimensions ol.approach-steps > li').count() !== 3 ||
-          await page.locator(`.sei-topics a[href="${mining}"]`).count() !== 1)) {
-        throw Error('Approach steps or Process mining link unavailable in ' + lang);
+      if (route === approach && (
+          await page.locator('#business-context-title').count() !== 1 ||
+          await page.locator('#dimensions ol.approach-model-steps > li').count() !== 4 ||
+          await page.locator(`.sei-topics a[href="${mining}"]`).count() !== 1 ||
+          await page.locator('#contact a.action').getAttribute('href') !== contact)) {
+        throw Error('Approach context, four work steps or links unavailable in ' + lang);
       }
       if (route === challenges && (await page.locator('main > .challenge').count() !== 9 ||
           await page.locator('main #haalbaarheid h2').count() !== 1 ||
@@ -145,6 +152,7 @@ async function verifySeiHomepage(page, site = productionOrigin) {
         if (post?.status() !== 200 ||
             await page.locator('link[rel=canonical]').getAttribute('href') !== productionOrigin + href ||
             await page.locator('.blog-body section h2').count() !== 4 ||
+            await page.locator('.blog-body > p.route-actions > a.action').getAttribute('href') !== contact ||
             await page.locator('.blog-back').getAttribute('href') !== route) {
           throw Error('Blog article unavailable at ' + href);
         }

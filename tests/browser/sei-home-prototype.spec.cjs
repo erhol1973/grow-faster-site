@@ -108,12 +108,9 @@ test('every published page offers six working primary destinations', async ({pag
   }
 });
 
-test('Blog opens six separate localized executive articles and keeps Journal anchors usable', async ({page}) => {
+test('Blog opens all six localized executive case pages', async ({page}) => {
   await page.emulateMedia({reducedMotion:'reduce'});
   for (const prefix of ['/', '/fr/', '/en/']) {
-    const journal = await page.request.get(new URL(prefix + 'executive-journal/', baseURL).href);
-    expect(journal.ok()).toBeTruthy();
-    expect((await journal.text()).match(/class="ej-short-article"/g)).toHaveLength(3);
     await page.goto(new URL(prefix, baseURL).href);
     const toggle = page.locator('.menu-toggle');
     if (await toggle.isVisible()) await toggle.click();
@@ -203,6 +200,7 @@ test('the approach guides leaders from a target to a tested decision in all thre
     await expect(model.locator('img')).toHaveAttribute('src', image);
     await expect(model.locator('img')).toHaveAttribute('alt', /Grow Faster/);
     await expect(model.locator('a')).toHaveAttribute('href', image);
+    await expect(page.locator('#dimensions .approach-model-next a')).toHaveAttribute('href', prefix + 'blog/');
     expect((await page.request.get(new URL(image, baseURL).href)).ok()).toBeTruthy();
     await expect(page.locator('#contact a.action')).toHaveAttribute('href',/^mailto:info@grow-faster\.be\?subject=/);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => innerWidth));
@@ -515,14 +513,14 @@ test('process mining offers a decision check and a local diagnosis route', async
   }
 });
 
-test('the Executive Journal links to three short articles in each language', async ({page}) => {
+test('the Executive Journal offers the issue contents without the separate article section', async ({page}) => {
   await page.emulateMedia({reducedMotion:'reduce'});
   const locales = [
-    {prefix:'/', lang:'nl-BE', label:'Artikelen', back:'Naar het artikeloverzicht'},
-    {prefix:'/fr/', lang:'fr-BE', label:'Articles', back:'Retour au sommaire des articles'},
-    {prefix:'/en/', lang:'en-GB', label:'Articles', back:'Back to the article list'},
+    {prefix:'/', lang:'nl-BE', contents:'In dit nummer'},
+    {prefix:'/fr/', lang:'fr-BE', contents:'Au sommaire'},
+    {prefix:'/en/', lang:'en-GB', contents:'In this issue'},
   ];
-  for (const {prefix, lang, label, back} of locales) {
+  for (const {prefix, lang, contents} of locales) {
     await page.goto(new URL(prefix, baseURL).href);
     const toggle = page.locator('.menu-toggle');
     if (await toggle.isVisible()) await toggle.click();
@@ -530,30 +528,13 @@ test('the Executive Journal links to three short articles in each language', asy
     const journal = new URL(prefix + 'executive-journal/', baseURL);
     await expect(page).toHaveURL(journal.href);
     await expect(page.locator('html')).toHaveAttribute('lang', lang);
-    const topic = page.locator('.sei-topics').getByRole('link', {name:label, exact:true});
-    await topic.focus();
+    await expect(page.locator('#articles, .ej-short-article, .sei-topics a[href="#articles"]')).toHaveCount(0);
+
+    const contentsLink = page.locator('.sei-topics').getByRole('link', {name:contents, exact:true});
+    await contentsLink.focus();
     await page.keyboard.press('Enter');
-    await expect(page).toHaveURL(journal.href + '#articles');
-    const articles = page.locator('#articles');
-    await expect(articles.getByRole('heading', {name:label, level:2})).toBeInViewport();
-    const index = articles.locator('.ej-article-index a');
-    await expect(index).toHaveCount(3);
-    await expect(articles.getByRole('article')).toHaveCount(3);
-    for (const link of await index.all()) {
-      const href = await link.getAttribute('href');
-      const title = await link.innerText();
-      await link.click();
-      await expect(page).toHaveURL(journal.href + href);
-      const article = articles.locator(href);
-      await expect(article.getByRole('heading', {name:title, level:3})).toBeInViewport();
-      const words = (await article.locator('.ej-article-text').innerText()).match(/[\p{L}\p{N}]+(?:[’'-][\p{L}\p{N}]+)*/gu);
-      const titleWords = title.match(/[\p{L}\p{N}]+(?:[’'-][\p{L}\p{N}]+)*/gu);
-      const seconds = Math.ceil((words.length + titleWords.length) / 12.5) * 5;
-      expect(seconds).toBeLessThanOrEqual(100);
-      await expect(article.locator('.ej-read-time')).toContainText(String(seconds));
-      await article.getByRole('link', {name:back, exact:true}).click();
-      await expect(page).toHaveURL(journal.href + '#articles');
-    }
+    await expect(page).toHaveURL(journal.href + '#inhoud');
+    await expect(page.locator('#issue-contents')).toBeVisible();
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
   }
 });

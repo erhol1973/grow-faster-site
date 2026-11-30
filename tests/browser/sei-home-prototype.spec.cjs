@@ -294,6 +294,55 @@ test('homepage entry points fit on the first mobile screen and precede the custo
   }
 });
 
+test('execution leads with the reported ERP case before the worked example', async ({page}) => {
+  const cases = [
+    ['/', '/diensten/', 'Gerapporteerde uitkomst'],
+    ['/fr/', '/fr/services/', 'Résultat rapporté'],
+    ['/en/', '/en/services/', 'Reported outcome'],
+  ];
+  for (const [prefix, services, outcome] of cases) {
+    await page.goto(new URL(prefix + 'uitvoering-resultaat/', baseURL).href);
+    const section = page.locator('main > .route-intro + #erp-resultaat');
+    await expect(section.getByRole('heading', {level:2})).toBeVisible();
+    await expect(section.locator('dt').last()).toHaveText(outcome);
+    const opening = await section.locator('.lead').innerText();
+    await expect(page.locator('#erp-resultaat ~ .route-band #outcome')).toBeVisible();
+    const jump = page.locator('.sei-topics a').first();
+    await expect(jump).toHaveAttribute('href', '#erp-resultaat');
+    await jump.press('Enter');
+    await expect(page).toHaveURL(new URL(prefix + 'uitvoering-resultaat/#erp-resultaat', baseURL).href);
+    await section.locator('a').press('Enter');
+    await expect(page).toHaveURL(new URL(services + '#erp-praktijkcase', baseURL).href);
+    const fullCase = page.locator('#erp-praktijkcase');
+    expect(await fullCase.locator('.lead').innerText()).toContain(opening);
+    await expect(fullCase.locator('.service-case-metrics > li')).toHaveCount(4);
+  }
+});
+
+test('contextual reading links distinguish the six challenges from the current Journal issue', async ({page}) => {
+  const locales = [
+    ['/', 'Zes directievraagstukken', 'Lees de huidige editie'],
+    ['/fr/', 'Six défis pour la direction', 'Lire l’édition en cours'],
+    ['/en/', 'Six leadership challenges', 'Read the current issue'],
+  ];
+  for (const [prefix, blogLabel, journalLabel] of locales) {
+    const home = new URL(prefix, baseURL).href;
+    await page.goto(home);
+    const reading = page.locator('#case #verder-lezen');
+    const blog = reading.getByRole('link', {name:blogLabel, exact:true});
+    await expect(blog).toHaveAttribute('href', prefix + 'blog/');
+    await blog.press('Enter');
+    await expect(page).toHaveURL(new URL(prefix + 'blog/', baseURL).href);
+    await expect(page.locator('main .blog-card')).toHaveCount(6);
+    await page.goto(home);
+    const journal = reading.getByRole('link', {name:journalLabel, exact:true});
+    await expect(journal).toHaveAttribute('href', prefix + 'executive-journal/');
+    await journal.press('Enter');
+    await expect(page).toHaveURL(new URL(prefix + 'executive-journal/', baseURL).href);
+    await expect(page.locator('main .ej-cover-sample')).toHaveAttribute('href', /^\/executive-journal\/issue-.*#pagina-1$/);
+  }
+});
+
 test('the approach guides leaders from a target to a tested decision in all three languages', async ({page}) => {
   await page.emulateMedia({reducedMotion:'reduce'});
   const locales = [

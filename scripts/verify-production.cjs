@@ -116,10 +116,12 @@ async function verifySeiHomepage(page, site = productionOrigin) {
           await page.locator(`.sei-topics a[href="${mining}"]`).count() !== 1)) {
         throw Error('Approach steps or Process mining link unavailable in ' + lang);
       }
-      if (route === challenges && (await page.locator('main > .challenge').count() !== 8 ||
+      if (route === challenges && (await page.locator('main > .challenge').count() !== 9 ||
           await page.locator('main #haalbaarheid h2').count() !== 1 ||
-          await page.locator('#silent-killers details').count() !== 6)) {
-        throw Error('Expected feasibility and six silent killers among eight challenges in ' + lang);
+          await page.locator('#silent-killers details').count() !== 6 ||
+          await page.locator('#dynamic-capabilities .capability-figure').count() !== 3 ||
+          await page.locator('.sei-topics a[href="#silent-killers"] + a[href="#dynamic-capabilities"]').count() !== 1)) {
+        throw Error('Expected feasibility, six silent killers and dynamic capabilities in ' + lang);
       }
       if (route === path + 'executive-journal/' &&
           !await page.locator(`main a[href="${journalIssuePath}#pagina-1"]`).count()) {

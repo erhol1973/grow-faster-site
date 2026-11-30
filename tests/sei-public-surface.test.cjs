@@ -4,7 +4,7 @@ const path = require('node:path');
 const { createHash } = require('node:crypto');
 const { test } = require('node:test');
 const { createServer } = require('../scripts/server.cjs');
-const { assertSeiPublicSurface, publicFiles, retiredRoutes } = require('../scripts/sei-public-surface.cjs');
+const { assertSeiPublicSurface, publicFiles, retiredRoutes, hasRetiredPositioning } = require('../scripts/sei-public-surface.cjs');
 const artifact = path.resolve('dist');
 
 test('the publication artifact only carries SEI routes and assets', () => {
@@ -18,6 +18,14 @@ test('the publication artifact only carries SEI routes and assets', () => {
     assert.doesNotMatch(page, /href="\/(?:about|privacy|orion|coherence|insights|afspraak|journal|training|automatisering)\.html/);
     assert.doesNotMatch(page, /<script[^>]+src="https?:/);
   }
+});
+
+test('external citation URLs do not hide retired copy or own-site routes', () => {
+  const external = '<a href="https://kpmg.com/be/en/insights/audit-survey">Audit Survey</a>';
+  assert.equal(hasRetiredPositioning('uitdagingen/index.html', external), false);
+  assert.equal(hasRetiredPositioning('uitdagingen/index.html', external.replace('Audit Survey', 'Insights')), true);
+  assert.equal(hasRetiredPositioning('uitdagingen/index.html', '<a href="/insights.html">Read more</a>'), true);
+  assert.equal(hasRetiredPositioning('uitdagingen/index.html', '<a href="https://www.grow-faster.be/insights.html">Read more</a>'), true);
 });
 
 test('published navigation styles use a cache key for their shipped bytes', () => {

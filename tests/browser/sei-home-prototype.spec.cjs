@@ -283,8 +283,8 @@ test('portfolio challenges open from the main menu in all three languages', asyn
     await page.locator('.menu-toggle').click();
     await page.locator('.sections a[href="' + route + '"]').click();
     await expect(page).toHaveURL(new URL(route,baseURL).href);
-    await expect(page.locator('main > .challenge')).toHaveCount(8);
-    const sections = page.locator('main > .challenge:not(#silent-killers)');
+    await expect(page.locator('main > .challenge')).toHaveCount(9);
+    const sections = page.locator('main > .challenge:not(#silent-killers, #dynamic-capabilities)');
     for (const section of await sections.all()) await expect(section.locator('dl dt')).toHaveCount(3);
     await page.locator('.sei-topics a[href="#haalbaarheid"]').click();
     await expect(page).toHaveURL(new URL(route+'#haalbaarheid',baseURL).href);
@@ -303,6 +303,16 @@ test('portfolio challenges open from the main menu in all three languages', asyn
     await expect(barriers.first()).toHaveAttribute('open','');
     await expect(barriers.first().getByRole('definition').first()).toBeVisible();
     await expect(killers.locator('.killer-figures a')).toHaveCount(4);
+    const dynamicLink = page.locator('.sei-topics a[href="#silent-killers"] + a[href="#dynamic-capabilities"]');
+    await expect(dynamicLink).toHaveText('Dynamic capabilities');
+    await dynamicLink.focus();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(new URL(route+'#dynamic-capabilities',baseURL).href);
+    const dynamic = page.locator('#dynamic-capabilities');
+    await expect(dynamic).toBeFocused();
+    await expect(dynamic.locator('.capability-figure')).toHaveCount(3);
+    await expect(dynamic.locator('meter[value="34.5"]')).toHaveCount(1);
+    await expect(dynamic.locator('meter[value="65"]')).toHaveCount(1);
     await page.locator('.sei-topics a[href="#opschalen"]').click();
     await expect(page).toHaveURL(new URL(route+'#opschalen',baseURL).href);
     await expect(page.locator('#opschalen table')).toContainText(/92\s*%.*78\s*%/s);

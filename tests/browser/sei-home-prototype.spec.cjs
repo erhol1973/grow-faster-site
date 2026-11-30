@@ -262,15 +262,19 @@ test('homepage entry points fit on the first mobile screen and precede the custo
     await expect(page.locator('.home-topics-mobile')).toBeHidden();
     const starts = page.locator('.hero-journeys a');
     await expect(starts).toHaveCount(3);
-    await page.evaluate(async () => { await document.fonts.ready; });
     expect(await starts.evaluateAll(links => links.map(link => link.getAttribute('href')))).toEqual(destinations);
     for (const viewport of [{width:320,height:568}, {width:390,height:844}]) {
       await page.setViewportSize(viewport);
-      expect(await starts.evaluateAll(links => links.every(link => {
-        const bounds = link.getBoundingClientRect();
-        return bounds.top >= 0 && bounds.bottom <= innerHeight && bounds.left >= 0 &&
-          bounds.right <= document.documentElement.clientWidth && bounds.height >= 44;
-      }))).toBe(true);
+      // Load at the target width so mobile browsers compute text sizing for that screen.
+      await page.goto(new URL(route, baseURL).href);
+      await expect(starts).toHaveCount(3);
+      await page.evaluate(async () => { await document.fonts.ready; });
+      await expect.poll(() => starts.evaluateAll(links => links.flatMap(link => {
+        const {top, bottom, left, right, height} = link.getBoundingClientRect();
+        const fits = top >= 0 && bottom <= innerHeight && left >= 0 &&
+          right <= document.documentElement.clientWidth && height >= 44;
+        return fits ? [] : [{text:link.textContent.trim(), top, bottom, left, right, height}];
+      })), {message:route + ' first screen at ' + viewport.width + ' × ' + viewport.height}).toEqual([]);
     }
     await expect(page.locator('.hero + #questions')).toBeVisible();
     const mobile = page.locator('#questions + .home-topics-mobile');

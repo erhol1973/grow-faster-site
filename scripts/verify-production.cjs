@@ -64,21 +64,22 @@ async function verifyRadarPublicSurface(page,origin='https://grow-faster.be'){
   }finally{page.off('request',requestListener);}
 }
 
-async function verifySeiHomepage(page) {
-  const site = productionOrigin;
+async function verifySeiHomepage(page, site = productionOrigin) {
   const headings = await readReleaseHeadings(page);
   const response = await page.goto(site + '/');
   if (response?.status() !== 200) throw Error('SEI homepage unavailable');
   const results = [];
   for (const { route: path, lang, sources, challenges } of seiLocales) {
     if (new URL(page.url()).pathname !== path) {
-      await page.getByRole('combobox').selectOption(path);
+      const picker = page.locator('.language-picker');
+      await picker.locator('summary').click();
+      await picker.locator(`.language-options a[href="${path}"]`).click();
     }
     await page.waitForURL(site + path);
     await page.locator('#hero-title').waitFor({state:'visible'});
     if (await page.locator('html').getAttribute('lang') !== lang ||
         (await page.locator('#hero-title').innerText()).replace(/\s+/g, ' ').trim() !== headings[path] ||
-        await page.locator('link[rel=canonical]').getAttribute('href') !== site + path) {
+        await page.locator('link[rel=canonical]').getAttribute('href') !== productionOrigin + path) {
       throw Error('Unexpected SEI content or language at ' + path);
     }
     const reveal = page.locator('.scan summary');
@@ -108,7 +109,7 @@ async function verifySeiHomepage(page) {
     for (const route of [...menu.slice(1), mining]) {
       const destination = await page.goto(site + route);
       if (destination?.status() !== 200 || await page.locator('html').getAttribute('lang') !== lang ||
-          await page.locator('link[rel=canonical]').getAttribute('href') !== site + route) {
+          await page.locator('link[rel=canonical]').getAttribute('href') !== productionOrigin + route) {
         throw Error('Unexpected published page at ' + route);
       }
       if (route === approach && (await page.locator('.approach-steps li').count() !== 3 ||

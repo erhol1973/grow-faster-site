@@ -126,7 +126,8 @@ async function verifySeiHomepage(page, site = productionOrigin) {
               JSON.stringify(['#diagnose-uitkomst', '#erp-praktijkcase', '#diagnose-geschiktheid', contact]) ||
           await page.locator('.service-deliverables a[href="#voorbeeldbeslisnota"]').count() !== 1 ||
           await page.locator('.service-deliverables ul > li').count() !== 3 ||
-          await page.locator('.service-deliverables a[href="#erp-praktijkcase"]').count() !== 1 ||
+          await page.locator('.framework-intro .route-actions a[href="#erp-praktijkcase"]').count() !== 1 ||
+          await page.locator('#erp-praktijkcase .service-case-summary dt').count() !== 2 ||
           await page.locator('#erp-praktijkcase .service-case-metrics > li').count() !== 4 ||
           await page.locator('main .framework-intro a.action').getAttribute('href') !== contact)) {
         throw Error('Diagnosis deliverables or direct contact unavailable in ' + route);

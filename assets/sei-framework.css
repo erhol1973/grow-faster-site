@@ -27,3 +27,7 @@
   .framework-intro {grid-template-columns:1fr}
   .framework-intro img {aspect-ratio:2.1;object-fit:cover}
 }
+
+.approach-model {margin: clamp(2rem, 5vw, 4rem) 0 0}
+.approach-model img {width: 100%; height: auto; border: 1px solid var(--line); border-radius: .75rem}
+.approach-model figcaption a {display: inline-flex; align-items: center; min-height: 44px; font-weight: 700}

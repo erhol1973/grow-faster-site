@@ -32,6 +32,7 @@ const publicFiles = [
   'img/sei-en-review.webp',
   'img/sei-en-discussion.webp',
   'framework/index.html',
+  'img/grow-faster-operating-model.webp',
   'img/framework-nl-dialogue.webp',
   'img/framework-nl-evidence.webp',
   'img/framework-nl-decision.webp',

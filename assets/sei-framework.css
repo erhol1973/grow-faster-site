@@ -86,20 +86,4 @@
   .service-decision-note dd + dt {margin-top:.5rem}
 }
 
-.service-topics-mobile {display:none}
-@media (max-width:75rem) {
-  .service-topics-desktop {display:none}
-  .service-topics-mobile {display:block}
-  .service-topics-mobile .sei-topics-inner {flex-wrap:wrap;gap:0 1.25rem;overflow:visible}
-  .service-topics-mobile a {
-    display:inline-flex;
-    align-items:center;
-    min-height:44px;
-    color:#173957;
-    font-size:.91rem;
-    font-weight:650;
-    text-decoration:none;
-  }
-  .service-topics-mobile a:hover {text-decoration:underline}
-  .service-topics-mobile a:focus-visible {outline-color:#174b90;outline-offset:-3px}
-}
+.service-topics .sei-topics-inner {scroll-padding-inline:40%}

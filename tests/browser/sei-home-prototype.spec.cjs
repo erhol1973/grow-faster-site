@@ -182,6 +182,12 @@ test('the service deliverables lead straight to the localized contact page', asy
     await page.goto(new URL(service, baseURL).href);
     await expect(page.locator('#service-deliverables-title')).toBeVisible();
     await expect(page.locator('.service-deliverables ul > li')).toHaveCount(3);
+    const caseLink = page.locator('.service-deliverables a[href="#erp-praktijkcase"]');
+    await caseLink.click();
+    await expect(page).toHaveURL(new URL(service + '#erp-praktijkcase', baseURL).href);
+    const caseStudy = page.locator('#erp-praktijkcase');
+    await expect(caseStudy.getByRole('heading', {level:2})).toBeVisible();
+    await expect(caseStudy.locator('.service-case-metrics > li')).toHaveCount(4);
     const action = page.locator('.framework-intro a.action');
     await expect(action).toHaveAttribute('href', contact);
     await action.click();
@@ -474,7 +480,7 @@ test('process mining is reachable from techniques and the framework in each lang
     await expect(page.locator('#example')).toBeInViewport();
     await expect(main.locator('a.action').last()).toHaveAttribute('href',home + 'contact/');
     await main.locator('a[href="' + home + 'framework/"]').click();
-    await page.locator('article a[href="' + destination + '"]').click();
+    await page.locator('#dimensions .approach-model-steps a[href="' + destination + '"]').click();
     await expect(page).toHaveURL(new URL(destination, baseURL).href);
   }
 });

@@ -6,3 +6,5 @@ Basisrevisie `c6e8e117bc610c595a6785b8cef8293279ebf063`. De publieke klantreis m
 - Volg Onze Diensten naar de drie diagnoseleveringen, het als voorbeeld aangeduide beslisdocument en de lokale contactpagina. Controleer de twee ingevulde e-mailvragen, het zichtbare adres en de vertaalde feedback van de kopieerknop.
 - Controleer op Aanpak de vier stappen en rolverdeling bij de afbeelding, de full-size-link en de link naar de zes directievraagstukken. Controleer vanuit elk Blog-vraagstuk de lokale contactlink.
 - Controleer de contactroutes in de referentie- en publicatiebuild, sitemap en lokale loadtest. Voor productie gelden de bestaande CI-gates, onafhankelijke previewreview en publieke nacontrole.
+- Controleer de link naast de intro naar de geanonimiseerde ERP-praktijkcase in elke taal. De case brengt het beoogde bedrijfsresultaat, de productvisie, de vier vernieuwde KPI’s en de gerapporteerde kwalitatieve uitkomst in beeld.
+- Volg op Aanpak de link naar Process mining rechtstreeks vanuit stap twee van het leesbare operating model. Een tussentijdse browsertest zocht de link nog in de vervangen artikelindeling.

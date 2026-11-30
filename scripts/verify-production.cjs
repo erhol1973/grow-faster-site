@@ -122,6 +122,8 @@ async function verifySeiHomepage(page, site = productionOrigin) {
       }
       if (route === menu[0][0] && (
           await page.locator('.service-deliverables ul > li').count() !== 3 ||
+          await page.locator('.service-deliverables a[href="#erp-praktijkcase"]').count() !== 1 ||
+          await page.locator('#erp-praktijkcase .service-case-metrics > li').count() !== 4 ||
           await page.locator('main .framework-intro a.action').getAttribute('href') !== contact)) {
         throw Error('Diagnosis deliverables or direct contact unavailable in ' + route);
       }

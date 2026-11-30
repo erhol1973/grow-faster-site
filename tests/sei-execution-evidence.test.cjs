@@ -29,6 +29,8 @@ function checkEvidence(html, anchor, expected) {
     assert.deepEqual(bars.map(([, max, value]) => [Number(max), Number(value)]),
       values.map(value => [scale, value]), anchor);
     assert.equal([...figure.matchAll(/<strong>\+?[\d.,]+(?:&nbsp;)?%<\/strong>/g)].length, values.length);
+    const maxScale = new RegExp('0[^.]*' + scale + '(?:\\s|&nbsp;)*%');
+    assert.match(figure.slice(figure.indexOf('<figcaption>')), maxScale, anchor);
     assert.match(figure, /<figcaption>[\s\S]*?<a href="https:\/\//);
   }
 }

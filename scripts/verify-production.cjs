@@ -121,6 +121,10 @@ async function verifySeiHomepage(page, site = productionOrigin) {
         throw Error('Unexpected published page at ' + route);
       }
       if (route === menu[0][0] && (
+          JSON.stringify(await page.locator('.service-topics-desktop a').evaluateAll(links =>
+            links.map(link => link.getAttribute('href')))) !==
+              JSON.stringify(['#diagnose-uitkomst', '#erp-praktijkcase', '#diagnose-geschiktheid', contact]) ||
+          await page.locator('.service-deliverables a[href="#voorbeeldbeslisnota"]').count() !== 1 ||
           await page.locator('.service-deliverables ul > li').count() !== 3 ||
           await page.locator('.service-deliverables a[href="#erp-praktijkcase"]').count() !== 1 ||
           await page.locator('#erp-praktijkcase .service-case-metrics > li').count() !== 4 ||

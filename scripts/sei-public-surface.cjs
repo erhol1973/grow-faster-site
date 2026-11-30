@@ -27,6 +27,18 @@ const blogPages = [
   'en/blog/scale-without-losing-gains/index.html',
 ];
 
+const commercialPages = [
+  'diensten/index.html',
+  'expertise/index.html',
+  'visie/index.html',
+  'fr/services/index.html',
+  'fr/expertise/index.html',
+  'fr/vision/index.html',
+  'en/services/index.html',
+  'en/expertise/index.html',
+  'en/vision/index.html',
+];
+
 const publicFiles = [
   '.nojekyll', 'CNAME', '404.html', 'index.html', 'fr/index.html', 'en/index.html',
   'favicon.ico', 'img/favicon.svg', 'img/grow-faster-logo-light.svg', 'img/grow-faster-logo-dark.svg',
@@ -130,6 +142,7 @@ const publicFiles = [
   'img/sei-contact-2.webp',
   'img/sei-contact-3.webp',
   'assets/sei-blog.css', ...blogPages,
+  ...commercialPages,
   'robots.txt', 'sitemap.xml',
 ];
 
@@ -175,4 +188,4 @@ function assertSeiPublicSurface(root) {
   }
 }
 
-module.exports = {publicFiles, blogPages, retiredRoutes, assertSeiPublicSurface, hasRetiredPositioning};
+module.exports = {publicFiles, blogPages, commercialPages, retiredRoutes, assertSeiPublicSurface, hasRetiredPositioning};

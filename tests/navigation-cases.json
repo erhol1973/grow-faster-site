@@ -1,7 +1,39 @@
 {
   "home": "index.html",
   "homeArchive": "home-archief.html",
-  "homeLocales": ["fr/", "en/"],
+  "homeLocales": [
+    "fr/",
+    "en/"
+  ],
+  "publicPrimary": {
+    "nl": [
+      ["/diensten/", "Onze Diensten"],
+      ["/framework/", "Aanpak"],
+      ["/uitvoering-resultaat/", "Uitvoering & Resultaat"],
+      ["/expertise/", "Expertise"],
+      ["/visie/", "Onze visie"],
+      ["/executive-journal/", "Executive Journal"],
+      ["/blog/", "Blog"]
+    ],
+    "fr": [
+      ["/fr/services/", "Nos services"],
+      ["/fr/framework/", "Approche"],
+      ["/fr/uitvoering-resultaat/", "Exécution et résultats"],
+      ["/fr/expertise/", "Expertise"],
+      ["/fr/vision/", "Notre vision"],
+      ["/fr/executive-journal/", "Executive Journal"],
+      ["/fr/blog/", "Blog"]
+    ],
+    "en": [
+      ["/en/services/", "Our services"],
+      ["/en/framework/", "Approach"],
+      ["/en/uitvoering-resultaat/", "Execution and results"],
+      ["/en/expertise/", "Expertise"],
+      ["/en/vision/", "Our vision"],
+      ["/en/executive-journal/", "Executive Journal"],
+      ["/en/blog/", "Blog"]
+    ]
+  },
   "primary": [
     "index.html",
     "orion.html",

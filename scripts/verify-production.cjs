@@ -1,13 +1,14 @@
 const fs=require('node:fs'),{chromium}=require('playwright');
 const path = require('node:path');
 const {readRegularFile} = require('./file-reader.cjs');
+const {publicPrimary} = require('../tests/navigation-cases.json');
 
 const productionOrigin = 'https://grow-faster.be';
 const journalIssuePath = '/executive-journal/issue-2026-11.html';
 const seiLocales = [
-  { route: '/', lang: 'nl-BE', sources: 'Bronnen', challenges: '/uitdagingen/' },
-  { route: '/fr/', lang: 'fr-BE', sources: 'Sources', challenges: '/fr/defis/' },
-  { route: '/en/', lang: 'en-GB', sources: 'Evidence', challenges: '/en/challenges/' },
+  { route: '/', locale: 'nl', lang: 'nl-BE', sources: 'Bronnen', challenges: '/uitdagingen/' },
+  { route: '/fr/', locale: 'fr', lang: 'fr-BE', sources: 'Sources', challenges: '/fr/defis/' },
+  { route: '/en/', locale: 'en', lang: 'en-GB', sources: 'Evidence', challenges: '/en/challenges/' },
 ];
 
 async function readReleaseHeadings(page, sourceRoot = path.resolve(__dirname, '..')) {
@@ -69,7 +70,7 @@ async function verifySeiHomepage(page, site = productionOrigin) {
   const response = await page.goto(site + '/');
   if (response?.status() !== 200) throw Error('SEI homepage unavailable');
   const results = [];
-  for (const { route: path, lang, sources, challenges } of seiLocales) {
+  for (const { route: path, locale, lang, sources, challenges } of seiLocales) {
     if (new URL(page.url()).pathname !== path) {
       const picker = page.locator('.language-picker');
       await picker.locator('summary').click();
@@ -103,10 +104,14 @@ async function verifySeiHomepage(page, site = productionOrigin) {
     }
     const approach = path + 'framework/';
     const mining = path + 'process-mining/';
-    const menu = [path, approach, challenges, path + 'uitvoering-resultaat/', path + 'executive-journal/', path + 'blog/'];
-    const links = await page.locator('.sections a').evaluateAll(items => items.map(item => item.getAttribute('href')));
+    const menu = publicPrimary[locale];
+    const links = await page.locator('.sections a').evaluateAll(items => items.map(item => [item.getAttribute('href'), item.textContent.trim()]));
     if (JSON.stringify(links) !== JSON.stringify(menu)) throw Error('Unexpected navigation at ' + path);
-    for (const route of [...menu.slice(1), mining]) {
+    if (await page.locator('.top .brand').getAttribute('href') !== path ||
+        await page.locator('.bottom a[href="' + challenges + '"]').count() !== 1) {
+      throw Error('Home logo or Challenges footer link unavailable in ' + lang);
+    }
+    for (const route of [...menu.map(([href]) => href), challenges, mining]) {
       const destination = await page.goto(site + route);
       if (destination?.status() !== 200 || await page.locator('html').getAttribute('lang') !== lang ||
           await page.locator('link[rel=canonical]').getAttribute('href') !== productionOrigin + route) {

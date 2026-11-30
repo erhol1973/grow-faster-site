@@ -2,6 +2,8 @@ const { test, expect } = require('playwright/test');
 const AxeBuilder = require('@axe-core/playwright').default;
 const { createServer } = require('../../scripts/server.cjs');
 const { verifySeiHomepage } = require('../../scripts/verify-production.cjs');
+const { publicFiles } = require('../../scripts/sei-public-surface.cjs');
+const { publicPrimary } = require('../navigation-cases.json');
 
 let server;
 let baseURL;
@@ -81,32 +83,31 @@ test('old homepage language parameters reach the canonical locale', async ({page
   }
 });
 
-test('every published page offers six working primary destinations', async ({page}) => {
-  for (const route of ['/', '/framework/', '/diagnose/', '/over-grow-faster/', '/faq/', '/contact/', '/fr/', '/fr/framework/', '/en/', '/en/framework/', '/process-mining/', '/fr/process-mining/', '/en/process-mining/', '/executive-journal/', '/en/executive-journal/', '/fr/executive-journal/', '/uitvoering-resultaat/', '/fr/uitvoering-resultaat/', '/en/uitvoering-resultaat/', '/uitdagingen/', '/fr/defis/', '/en/challenges/', '/blog/', '/fr/blog/', '/en/blog/']) {
-    await page.goto(new URL(route, baseURL).href);
-    const links = page.locator('.sections a');
-    const labels = {
-      nl: ['Home', 'Aanpak', 'Uitdagingen', 'Uitvoering & resultaat', 'Executive Journal', 'Blog'],
-      fr: ['Accueil', 'Approche', 'Défis', 'Exécution et résultats', 'Executive Journal', 'Blog'],
-      en: ['Home', 'Approach', 'Challenges', 'Execution and results', 'Executive Journal', 'Blog'],
-    };
-    await expect(links).toHaveText(labels[route.split('/')[1]] || labels.nl);
-    const choices = page.locator('.language-picker summary');
-    await expect(page.locator('.language-options a')).toHaveText(['België - NL','Belgique - FR','Belgium - EN']);
-    const languageColors = await choices.evaluate(choice => ({
-      ink: getComputedStyle(choice).color,
-      background: getComputedStyle(choice.closest('header')).backgroundColor,
-    }));
-    const darkHeader = ['rgb(11, 37, 69)', 'rgb(16, 46, 80)'].includes(languageColors.background);
-    expect(languageColors.ink).toBe(darkHeader ? 'rgb(255, 255, 255)' : 'rgb(11, 37, 69)');
-    for (const href of await links.evaluateAll(nodes => nodes.map(node => node.href))) {
-      const target = new URL(href);
-      const response = await page.request.get(new URL(target.pathname, baseURL).href);
-      expect(response.ok()).toBeTruthy();
-      if (target.hash) expect(await response.text()).toContain('id="' + target.hash.slice(1) + '"');
+const publicPagesWithMenu = publicFiles.filter(file => file.endsWith('index.html'));
+for (const [locale, links] of Object.entries(publicPrimary)) {
+  const localized = file => (/^(fr|en)\//.exec(file)?.[1] ?? 'nl') === locale;
+  const cases = publicPagesWithMenu.filter(localized).map(file => '/' + file.slice(0, -'index.html'.length));
+  test('published pages offer seven working primary destinations in ' + locale, async ({page}) => {
+    for (const [href] of links) {
+      const response = await page.request.get(new URL(href, baseURL).href);
+      expect(response.status(), href).toBe(200);
     }
-  }
-});
+    for (const route of cases) {
+      await page.goto(new URL(route, baseURL).href, {waitUntil:'domcontentloaded'});
+      const items = page.locator('.sections a');
+      await expect(items).toHaveText(links.map(([, label]) => label));
+      expect(await items.evaluateAll(nodes => nodes.map(node => node.getAttribute('href')))).toEqual(links.map(([href]) => href));
+      const choices = page.locator('.language-picker summary');
+      await expect(page.locator('.language-options a')).toHaveText(['België - NL','Belgique - FR','Belgium - EN']);
+      const languageColors = await choices.evaluate(choice => ({
+        ink: getComputedStyle(choice).color,
+        background: getComputedStyle(choice.closest('header')).backgroundColor,
+      }));
+      const darkHeader = ['rgb(11, 37, 69)', 'rgb(16, 46, 80)'].includes(languageColors.background);
+      expect(languageColors.ink).toBe(darkHeader ? 'rgb(255, 255, 255)' : 'rgb(11, 37, 69)');
+    }
+  });
+}
 
 test('Blog opens six separate localized executive articles and keeps Journal anchors usable', async ({page}) => {
   await page.emulateMedia({reducedMotion:'reduce'});
@@ -249,10 +250,10 @@ test('the language selector sits alongside the logo above the mobile menu', asyn
   }
 });
 
-test('mobile menu shows six inset rows, the active page and a close icon', async ({page}) => {
+test('mobile menu shows seven inset rows, the active page and a close icon', async ({page}) => {
   for (const width of [320,390]) {
     await page.setViewportSize({width,height:844});
-    for (const route of ['/','/fr/framework/','/en/executive-journal/']) {
+    for (const route of ['/diensten/','/fr/framework/','/en/executive-journal/']) {
       await page.goto(new URL(route, baseURL).href);
       const toggle = page.locator('.menu-toggle');
       await toggle.click();
@@ -264,7 +265,7 @@ test('mobile menu shows six inset rows, the active page and a close icon', async
       const bounds = await panel.boundingBox();
       const rows = await panel.locator('a').evaluateAll(links =>
         links.map(link => link.getBoundingClientRect().toJSON()));
-      expect(rows).toHaveLength(6);
+      expect(rows).toHaveLength(7);
       rows.forEach((row,i) => {
         expect(row.x).toBe(rows[0].x);
         expect(row.width).toBe(rows[0].width);
@@ -279,12 +280,11 @@ test('mobile menu shows six inset rows, the active page and a close icon', async
   }
 });
 
-test('portfolio challenges open from the main menu in all three languages', async ({page}) => {
+test('portfolio challenges open from the homepage footer in all three languages', async ({page}) => {
   await page.setViewportSize({width:320,height:740});
   for (const [home, route] of [['/', '/uitdagingen/'], ['/fr/', '/fr/defis/'], ['/en/', '/en/challenges/']]) {
     await page.goto(new URL(home,baseURL).href);
-    await page.locator('.menu-toggle').click();
-    await page.locator('.sections a[href="' + route + '"]').click();
+    await page.locator('.bottom a[href="' + route + '"]').click();
     await expect(page).toHaveURL(new URL(route,baseURL).href);
     await expect(page.locator('main > .challenge')).toHaveCount(9);
     const sections = page.locator('main > .challenge:not(#silent-killers, #dynamic-capabilities)');
@@ -415,15 +415,13 @@ test('process mining is reachable from techniques and the framework in each lang
   }
 });
 
-test('Home is the first destination and shows an untinted hero photo', async ({page}) => {
+test('the brand opens the locale homepage with an untinted hero photo', async ({page}) => {
   for (const width of [390,1440]) {
     await page.setViewportSize({width,height:844});
     for (const prefix of ['/','/fr/','/en/']) {
       await page.goto(new URL(prefix+'framework/',baseURL).href);
-      const menu = page.locator('.menu-toggle');
-      if (await menu.isVisible()) await menu.click();
-      const home = page.locator('.sections a').first();
-      await expect(home).toHaveText(prefix === '/fr/' ? 'Accueil' : 'Home');
+      const home = page.locator('.top .brand');
+      await expect(home).toHaveAttribute('href', prefix);
       await home.click();
       await expect(page).toHaveURL(new URL(prefix,baseURL).href);
       await expect(home).toHaveAttribute('aria-current','page');

@@ -16,6 +16,15 @@ const blogPages = [
   'en/blog/which-project-should-you-pause/index.html',
   'en/blog/who-can-give-the-customer-an-answer/index.html',
   'en/blog/what-your-procedure-leaves-out/index.html',
+  'blog/marge-herstellen/index.html',
+  'blog/ai-naar-operationeel-resultaat/index.html',
+  'blog/opschalen-zonder-terugval/index.html',
+  'fr/blog/retablir-la-marge/index.html',
+  'fr/blog/ia-vers-resultats-operationnels/index.html',
+  'fr/blog/deployer-sans-perdre-les-gains/index.html',
+  'en/blog/recover-operating-margin/index.html',
+  'en/blog/turn-ai-investment-into-results/index.html',
+  'en/blog/scale-without-losing-gains/index.html',
 ];
 
 const publicFiles = [

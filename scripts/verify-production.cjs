@@ -129,13 +129,13 @@ async function verifySeiHomepage(page, site = productionOrigin) {
       }
       if (route === path + 'blog/') {
         const cards = page.locator('.blog-card');
-        if (await cards.count() !== 3) throw Error('Expected three Blog articles in ' + lang);
+        if (await cards.count() !== 6) throw Error('Expected six Blog articles in ' + lang);
         const href = await cards.first().getAttribute('href');
         if (!href?.startsWith(route)) throw Error('Unexpected Blog article route in ' + lang);
         const post = await page.goto(site + href);
         if (post?.status() !== 200 ||
             await page.locator('link[rel=canonical]').getAttribute('href') !== productionOrigin + href ||
-            !await page.locator('.blog-body p').count() ||
+            await page.locator('.blog-body section h2').count() !== 4 ||
             await page.locator('.blog-back').getAttribute('href') !== route) {
           throw Error('Blog article unavailable at ' + href);
         }

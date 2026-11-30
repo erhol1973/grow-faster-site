@@ -108,14 +108,12 @@ test('every published page offers six working primary destinations', async ({pag
   }
 });
 
-test('Blog opens three separate localized articles and keeps Journal anchors usable', async ({page}) => {
+test('Blog opens six separate localized executive articles and keeps Journal anchors usable', async ({page}) => {
   await page.emulateMedia({reducedMotion:'reduce'});
   for (const prefix of ['/', '/fr/', '/en/']) {
     const journal = await page.request.get(new URL(prefix + 'executive-journal/', baseURL).href);
     expect(journal.ok()).toBeTruthy();
-    const journalArticles = [...(await journal.text()).matchAll(/<div class="ej-article-text">([\s\S]*?)<\/div>/g)]
-      .map(match => match[1].replace(/\s+/g, ' ').trim());
-    expect(journalArticles).toHaveLength(3);
+    expect((await journal.text()).match(/class="ej-short-article"/g)).toHaveLength(3);
     await page.goto(new URL(prefix, baseURL).href);
     const toggle = page.locator('.menu-toggle');
     if (await toggle.isVisible()) await toggle.click();
@@ -123,18 +121,16 @@ test('Blog opens three separate localized articles and keeps Journal anchors usa
     const overview = new URL(prefix + 'blog/', baseURL);
     await expect(page).toHaveURL(overview.href);
     const cards = page.locator('.blog-card');
-    await expect(cards).toHaveCount(3);
-    for (let index = 0; index < 3; index++) {
+    await expect(cards).toHaveCount(6);
+    for (let index = 0; index < 6; index++) {
       const card = cards.nth(index);
       const title = await card.locator('h2').innerText();
-      const readingTime = await card.locator('.blog-time').innerText();
       const destination = new URL(await card.getAttribute('href'), baseURL);
       await card.click();
       await expect(page).toHaveURL(destination.href);
       await expect(page.locator('h1')).toHaveText(title);
-      await expect(page.locator('.blog-article .blog-time')).toHaveText(readingTime);
-      const body = await page.locator('.blog-body').innerHTML();
-      expect(body.replace(/\s+/g, ' ').trim()).toBe(journalArticles[index]);
+      await expect(page.locator('.blog-body section h2')).toHaveCount(4);
+      await expect(page.locator('.blog-body section p')).toHaveCount(4);
       await expect(page.locator('.blog-related a')).toHaveCount(2);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
       await page.locator('.blog-back').click();

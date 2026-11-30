@@ -30,6 +30,7 @@ test('SEI homepage reveals evidence by keyboard in all three languages', async (
     await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://grow-faster.be' + url);
     await expect(page.locator('meta[name=robots]')).toHaveCount(0);
     await expect(page.getByRole('heading', {level: 1})).toHaveCount(1);
+    if (docLang === 'nl-BE') await expect(page.locator('#hero-title')).toHaveText('Ontdek waarom uw strategisch doel buiten bereik blijft. Beslis wat er moet veranderen.');
     const disclosure = page.locator('summary').filter({hasText: label});
     const sources = page.locator('.layers strong').filter({hasText: evidence});
     await expect(sources).toBeHidden();
@@ -243,21 +244,23 @@ test('portfolio challenges open from the main menu in all three languages', asyn
   await page.getByRole('combobox').selectOption('/fr/defis/');
   await expect(page).toHaveURL(new URL('/fr/defis/',baseURL).href);
 
-  await page.setViewportSize({width:1201,height:850});
-  for (const route of ['/uitdagingen/', '/fr/defis/', '/en/challenges/']) {
-    await page.goto(new URL(route,baseURL).href);
-    await page.evaluate(() => document.fonts.ready);
-    const controls = await page.locator('.top :is(.brand,#site-menu,select.locales)').evaluateAll(nodes =>
-      nodes.map(node => {
-        const box = node.getBoundingClientRect();
-        return box.top + box.height / 2;
-      }));
-    const menu = page.locator('#site-menu .sections');
-    await expect(menu).toHaveCSS('column-gap','20px');
-    const rows = await menu.locator('a').evaluateAll(links => links.map(link => link.offsetTop));
-    expect(new Set(rows).size).toBe(1);
-    expect(controls).toHaveLength(3);
-    expect(Math.max(...controls) - Math.min(...controls)).toBeLessThan(2);
+  for (const [width, columnGap] of [[1201, '20px'], [1440, '20px']]) {
+    await page.setViewportSize({width,height:850});
+    for (const route of ['/uitdagingen/', '/fr/defis/', '/en/challenges/']) {
+      await page.goto(new URL(route,baseURL).href);
+      await page.evaluate(() => document.fonts.ready);
+      const controls = await page.locator('.top :is(.brand,#site-menu,select.locales)').evaluateAll(nodes =>
+        nodes.map(node => {
+          const box = node.getBoundingClientRect();
+          return box.top + box.height / 2;
+        }));
+      const menu = page.locator('#site-menu .sections');
+      await expect(menu).toHaveCSS('column-gap',columnGap);
+      const rows = await menu.locator('a').evaluateAll(links => links.map(link => link.offsetTop));
+      expect(new Set(rows).size).toBe(1);
+      expect(controls).toHaveLength(3);
+      expect(Math.max(...controls) - Math.min(...controls)).toBeLessThan(2);
+    }
   }
 });
 
@@ -433,6 +436,49 @@ test('process mining offers a decision check and a local diagnosis route', async
   }
 });
 
+test('the Executive Journal links to three short articles in each language', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'reduce'});
+  const locales = [
+    {prefix:'/', lang:'nl-BE', label:'Artikelen', back:'Naar het artikeloverzicht'},
+    {prefix:'/fr/', lang:'fr-BE', label:'Articles', back:'Retour au sommaire des articles'},
+    {prefix:'/en/', lang:'en-GB', label:'Articles', back:'Back to the article list'},
+  ];
+  for (const {prefix, lang, label, back} of locales) {
+    await page.goto(new URL(prefix, baseURL).href);
+    const toggle = page.locator('.menu-toggle');
+    if (await toggle.isVisible()) await toggle.click();
+    await page.locator('#site-menu').getByRole('link', {name:'Executive Journal', exact:true}).click();
+    const journal = new URL(prefix + 'executive-journal/', baseURL);
+    await expect(page).toHaveURL(journal.href);
+    await expect(page.locator('html')).toHaveAttribute('lang', lang);
+    const topic = page.locator('.sei-topics').getByRole('link', {name:label, exact:true});
+    await topic.focus();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(journal.href + '#articles');
+    const articles = page.locator('#articles');
+    await expect(articles.getByRole('heading', {name:label, level:2})).toBeInViewport();
+    const index = articles.locator('.ej-article-index a');
+    await expect(index).toHaveCount(3);
+    await expect(articles.getByRole('article')).toHaveCount(3);
+    for (const link of await index.all()) {
+      const href = await link.getAttribute('href');
+      const title = await link.innerText();
+      await link.click();
+      await expect(page).toHaveURL(journal.href + href);
+      const article = articles.locator(href);
+      await expect(article.getByRole('heading', {name:title, level:3})).toBeInViewport();
+      const words = (await article.locator('.ej-article-text').innerText()).match(/[\p{L}\p{N}]+(?:[’'-][\p{L}\p{N}]+)*/gu);
+      const titleWords = title.match(/[\p{L}\p{N}]+(?:[’'-][\p{L}\p{N}]+)*/gu);
+      const seconds = Math.ceil((words.length + titleWords.length) / 12.5) * 5;
+      expect(seconds).toBeLessThanOrEqual(100);
+      await expect(article.locator('.ej-read-time')).toContainText(String(seconds));
+      await article.getByRole('link', {name:back, exact:true}).click();
+      await expect(page).toHaveURL(journal.href + '#articles');
+    }
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+  }
+});
+
 test('the Executive Journal opens all 33 pages without a reader account', async ({page, browser}) => {
   await page.emulateMedia({reducedMotion:'no-preference'});
   for (const prefix of ['/', '/fr/', '/en/']) {
@@ -549,3 +595,4 @@ test('the Executive Journal opens all 33 pages without a reader account', async 
     await fallback.close();
   }
 });
+

@@ -1,27 +1,25 @@
 .scan {margin-block:1.25rem}
-.sample {
-  border-inline-start:3px solid var(--blue);
-  background:var(--paper);
-  padding:clamp(1.2rem,3.5vw,2.5rem);
-}
+.sample {border-inline-start:3px solid var(--blue);background:var(--paper);padding:clamp(1.2rem,3.5vw,2.5rem)}
 .sample h2 {font-size:clamp(1.6rem,3.1vw,2.4rem)}
 .signal {font-weight:650}
-.scan summary { min-height: 44px; display: list-item; padding-block: .7rem; cursor: pointer; color: var(--blue); font-weight: 800; }
-.layers { margin: .35rem 0 0; padding: 0; list-style: none; }
-.layers li { border-inline-start: 3px solid #3468a6; background: var(--white); padding: .7rem .85rem; margin-block: .55rem; }
-.layers strong { display: block; }
+.scan summary {min-height:44px;display:list-item;padding-block:.7rem;cursor:pointer;color:var(--blue);font-weight:800}
+.layers {margin:.35rem 0 0;padding:0;list-style:none}
+.layers li {border-inline-start:3px solid #3468a6;background:var(--white);padding:.7rem .85rem;margin-block:.55rem}
+.layers strong {display:block}
 .hero .action {background:#dcefff;color:#102e50}
 .darkband {background:#0b2545;color:white}
 .darkband details {border-bottom:1px solid #7189a2}
 .darkband summary {cursor:pointer;padding:1rem 2.5rem 1rem 0;font-size:1.2rem;font-weight:650;list-style-position:inside}
 .top {position:sticky;background:#0b2545;border:0;color:white;color-scheme:dark}
 .top a,.top .menu-toggle {color:white}
-.hero {color:white;background:#081e36}
-.hero-grid {padding-block:clamp(2.75rem,5.5vw,6rem)}
-.hero h1 {font-size:clamp(2.65rem,4.25vw,5rem);line-height:1.04;max-width:18ch;letter-spacing:-.045em}
-.hero .product {color:#a8dbff;font-size:.89rem;letter-spacing:.075em;font-weight:700}
-.hero .lead {color:#eef6ff;max-width:47ch;margin-bottom:1.65rem}
+.hero {color:white;background:#0a1e34}
+.hero-grid {display:grid;align-items:center;padding-block:clamp(3.5rem,6.6vw,8rem)}
+.hero h1 {font-size:clamp(2.65rem,3.65vw,5rem);line-height:1.08;max-width:17ch;text-wrap:wrap;letter-spacing:-.045em}
+.hero .product {display:inline-block;background:#146848;color:white;padding:.45rem .75rem;border-radius:.25rem;font-size:.75rem;letter-spacing:.095em;text-transform:uppercase;margin-bottom:1.6rem}
+.hero .lead {color:#c8daee;max-width:39ch;margin-bottom:1.9rem}
 .hero-photo {display:block;width:100%;height:auto;max-height:60svh;object-fit:cover;object-position:center 22%}
+.hero .case-link {display:flex;width:fit-content;margin:1rem 0 0;font-weight:700;text-decoration:none}
+.hero .case-link:hover {text-decoration:underline}
 .case-link {display:inline-flex;align-items:center;gap:.55rem;min-height:44px;margin-inline-start:1rem;color:white;text-underline-offset:.32em}
 #questions>div:first-child p {padding-block:.8rem;border-bottom:1px solid var(--line);margin:0;font-size:1.17rem}
 #case img,#about img {aspect-ratio:2.45}
@@ -50,7 +48,7 @@
 .outcomes dt {font-weight:750}
 .model-case {display:inline-flex;align-items:center;gap:.6rem;min-height:44px;margin-top:1rem;font-weight:700;text-underline-offset:.25em}
 #case h2,#questions h2,.model-head h2 {font-weight:620;letter-spacing:-.045em}
-@media(max-width:48rem){.model-head,.outcomes,.model-flow{grid-template-columns:1fr}.model-head{gap:1rem}.model-flow li{padding:0 0 1.4rem 3rem}.stage{position:absolute;left:0;top:0}.model-flow li:not(:last-child)::before{left:1rem;top:2.25rem;bottom:.25rem;width:1px;height:auto}.model-flow{margin-bottom:0}}
+@media(max-width:48rem){.model-head,.outcomes,.model-flow {grid-template-columns:1fr}.model-head {gap:1rem}.model-flow li {padding:0 0 1.4rem 3rem}.stage {position:absolute;left:0;top:0}.model-flow li:not(:last-child)::before {left:1rem;top:2.25rem;bottom:.25rem;width:1px;height:auto}.model-flow {margin-bottom:0}}
 
 .darkband .case-link {display:flex;width:fit-content;margin:.5rem 0 0;color:#a8dbff}
 .darkband summary::marker {content:"+  "}
@@ -64,4 +62,4 @@
   .case-link {display:flex;width:fit-content;margin:.55rem 0 0}
   .scan {margin-top:0}
 }
-.sei-topics { background:#102e50; border-block:1px solid rgba(211,229,248,.25); }
+.sei-topics {background:#102e50;border-block:1px solid rgba(211,229,248,.25)}

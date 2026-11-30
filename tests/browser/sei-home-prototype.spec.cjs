@@ -14,7 +14,14 @@ test.afterAll(async () => {
   await new Promise(resolve => server.close(resolve));
 });
 
+async function chooseLanguage(page, route) {
+  const picker = page.locator('.language-picker');
+  await picker.locator('summary').click();
+  await picker.locator('a[href="' + route + '"]').click();
+}
+
 test('SEI homepage reveals evidence by keyboard in all three languages', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'reduce'});
   const locales = [
     ['NL Nederlands', 'nl-BE', '/', 'Bekijk wat we onderzoeken', 'Bronnen'],
     ['FR Français', 'fr-BE', '/fr/', 'Voir ce que nous examinons', 'Sources'],
@@ -23,14 +30,14 @@ test('SEI homepage reveals evidence by keyboard in all three languages', async (
   await page.goto(new URL(locales[0][2], baseURL).href);
   for (const [language, docLang, url, label, evidence] of locales) {
     if (language !== 'NL Nederlands') {
-      await page.getByRole('combobox').selectOption(url);
+      await chooseLanguage(page, url);
     }
     await expect(page).toHaveURL(new URL(url, baseURL).href);
     await expect(page.locator('html')).toHaveAttribute('lang', docLang);
     await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://grow-faster.be' + url);
     await expect(page.locator('meta[name=robots]')).toHaveCount(0);
     await expect(page.getByRole('heading', {level: 1})).toHaveCount(1);
-    if (docLang === 'nl-BE') await expect(page.locator('#hero-title')).toHaveText('Ontdek waarom uw strategisch doel buiten bereik blijft. Beslis wat er moet veranderen.');
+    if (docLang === 'nl-BE') await expect(page.locator('#hero-title')).toHaveText('Waarom blijft uw strategisch doel buiten bereik?');
     const disclosure = page.locator('summary').filter({hasText: label});
     const sources = page.locator('.layers strong').filter({hasText: evidence});
     await expect(sources).toBeHidden();
@@ -72,8 +79,8 @@ test('every published page offers five working primary destinations', async ({pa
       en: ['Home', 'Approach', 'Challenges', 'Execution and results', 'Executive Journal'],
     };
     await expect(links).toHaveText(labels[route.split('/')[1]] || labels.nl);
-    const choices = page.locator('select.locales');
-    await expect(choices.locator('option')).toHaveText(['NL | BEL','FR | BEL','EN | GB']);
+    const choices = page.locator('.language-picker summary');
+    await expect(page.locator('.language-options a')).toHaveText(['België - NL','Belgique - FR','Belgium - EN']);
     const languageColors = await choices.evaluate(choice => ({
       ink: getComputedStyle(choice).color,
       background: getComputedStyle(choice.closest('header')).backgroundColor,
@@ -152,30 +159,43 @@ test('the approach guides leaders from a target to a tested decision in all thre
   }
 });
 
-test('the compact language selector sits to the left of the closed mobile menu', async ({page}) => {
+test('the language selector sits alongside the logo above the mobile menu', async ({page}) => {
   for (const width of [320,390]) {
     await page.setViewportSize({width,height:844});
     await page.goto(new URL('/framework/', baseURL).href);
     const toggle = page.locator('.menu-toggle');
-    const choices = page.getByRole('combobox');
-    await expect(toggle).toHaveAttribute('aria-expanded','false');
-    const languages = await choices.boundingBox();
+    const picker = page.locator('.language-picker');
+    const summary = picker.locator('summary');
+    const choices = picker.locator('.language-options');
+    const logo = await page.locator('.top .brand').boundingBox();
+    const language = await summary.boundingBox();
     const hamburger = await toggle.boundingBox();
-    expect(languages.x + languages.width).toBeLessThanOrEqual(hamburger.x + 1);
-    expect(Math.abs(languages.y + languages.height/2 - hamburger.y - hamburger.height/2)).toBeLessThan(2);
-    expect(languages.width).toBeLessThanOrEqual(80);
-    await expect(choices).toHaveCSS('height','44px');
-    await expect(choices).toHaveCSS('appearance','none');
-    await expect(choices.locator('option')).toHaveText(['NL | BEL','FR | BEL','EN | GB']);
-    await expect(choices.locator('option:checked')).toHaveText('NL | BEL');
-    await choices.selectOption('/fr/framework/');
+    expect(Math.abs(logo.y + logo.height/2 - language.y - language.height/2)).toBeLessThan(2);
+    expect(language.y + language.height).toBeLessThanOrEqual(hamburger.y);
+    await expect(summary).toHaveCSS('min-height','44px');
+    expect(Math.round(language.height)).toBeGreaterThanOrEqual(44);
+    await expect(summary).toHaveText('België - NL');
+    await expect(choices).toBeHidden();
+    await summary.focus();
+    await page.keyboard.press('Enter');
+    await expect(choices).toBeVisible();
+    await expect(choices.locator('a')).toHaveText(['België - NL','Belgique - FR','Belgium - EN']);
+    await page.keyboard.press('Escape');
+    await expect(summary).toBeFocused();
+    await expect(choices).toBeHidden();
+    await summary.press('Enter');
+    await choices.locator('a').last().focus();
+    await page.keyboard.press('Tab');
+    await expect(toggle).toBeFocused();
+    await expect(choices).toBeHidden();
+    await chooseLanguage(page, '/fr/framework/');
     await expect(page).toHaveURL(new URL('/fr/framework/',baseURL).href);
-    await expect(choices.locator('option:checked')).toHaveText('FR | BEL');
-    await choices.selectOption('/en/framework/');
+    await expect(summary).toHaveText('Belgique - FR');
+    await chooseLanguage(page, '/en/framework/');
     await expect(page).toHaveURL(new URL('/en/framework/',baseURL).href);
-    await expect(choices.locator('option:checked')).toHaveText('EN | GB');
+    await expect(summary).toHaveText('Belgium - EN');
     await page.goBack();
-    await expect(choices.locator('option:checked')).toHaveText('FR | BEL');
+    await expect(summary).toHaveText('Belgique - FR');
   }
 });
 
@@ -241,7 +261,7 @@ test('portfolio challenges open from the main menu in all three languages', asyn
     await expect(page.locator('#opschalen table')).toContainText(/92\s*%.*78\s*%/s);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   }
-  await page.getByRole('combobox').selectOption('/fr/defis/');
+  await chooseLanguage(page, '/fr/defis/');
   await expect(page).toHaveURL(new URL('/fr/defis/',baseURL).href);
 
   for (const [width, columnGap] of [[1201, '20px'], [1440, '20px']]) {
@@ -249,7 +269,7 @@ test('portfolio challenges open from the main menu in all three languages', asyn
     for (const route of ['/uitdagingen/', '/fr/defis/', '/en/challenges/']) {
       await page.goto(new URL(route,baseURL).href);
       await page.evaluate(() => document.fonts.ready);
-      const controls = await page.locator('.top :is(.brand,#site-menu,select.locales)').evaluateAll(nodes =>
+      const controls = await page.locator('.top :is(.brand,.language-picker)').evaluateAll(nodes =>
         nodes.map(node => {
           const box = node.getBoundingClientRect();
           return box.top + box.height / 2;
@@ -258,7 +278,8 @@ test('portfolio challenges open from the main menu in all three languages', asyn
       await expect(menu).toHaveCSS('column-gap',columnGap);
       const rows = await menu.locator('a').evaluateAll(links => links.map(link => link.offsetTop));
       expect(new Set(rows).size).toBe(1);
-      expect(controls).toHaveLength(3);
+      expect(controls).toHaveLength(2);
+      expect((await menu.boundingBox()).y).toBeGreaterThan(Math.max(...controls));
       expect(Math.max(...controls) - Math.min(...controls)).toBeLessThan(2);
     }
   }
@@ -269,9 +290,7 @@ test('language links reach the translated approach without JavaScript', async ({
   try {
     const page = await context.newPage();
     await page.goto(new URL('/framework/', baseURL).href);
-    await expect(page.locator('select.locales')).toBeHidden();
-    await expect(page.locator('nav.locales a')).toHaveText(['NL | BEL','FR | BEL','EN | GB']);
-    await page.getByRole('link',{name:'FR | BEL Français',exact:true}).click();
+    await chooseLanguage(page, '/fr/framework/');
     await expect(page).toHaveURL(new URL('/fr/framework/',baseURL).href);
   } finally {
     await context.close();
@@ -282,7 +301,7 @@ test('process mining keeps its context across languages and displays distinct ph
   await page.goto(new URL('/process-mining/',baseURL).href);
   const sources = new Set();
   for (const route of ['/process-mining/','/fr/process-mining/','/en/process-mining/']) {
-    if (new URL(page.url()).pathname !== route) await page.getByRole('combobox').selectOption(route);
+    if (new URL(page.url()).pathname !== route) await chooseLanguage(page, route);
     await expect(page).toHaveURL(new URL(route,baseURL).href);
     const parent = route.replace('process-mining/','framework/');
     await expect(page.locator('.sections [aria-current="true"]')).toHaveAttribute('href',parent);

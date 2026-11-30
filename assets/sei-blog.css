@@ -69,3 +69,6 @@
 @media (max-width: 48rem) {
   .blog-grid { grid-template-columns: 1fr; }
 }
+
+.blog-body section + section { margin-top: 1.6rem; }
+.blog-body h2 { font-size: 1.35rem; margin-bottom: .5rem; }

@@ -18,7 +18,7 @@
 .hero .product {display:inline-block;background:#146848;color:white;padding:.45rem .75rem;border-radius:.25rem;font-size:.75rem;letter-spacing:.095em;text-transform:uppercase;margin-bottom:1.6rem}
 .hero .lead {color:#c8daee;max-width:39ch;margin-bottom:1.9rem}
 .hero-photo {width:100%;max-height:60svh;object-fit:cover;object-position:center 22%}
-.hero-journeys {display:flex;flex-wrap:wrap;gap:0 1rem;font-weight:700}
+.hero nav {display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;font-weight:700;line-height:1.2}
 .case-link,main .sei-topics a {display:flex;align-items:center;min-height:44px;color:white}
 .case-link {width:fit-content;gap:.55rem;text-underline-offset:.32em}
 #questions>div:first-child p {padding-block:.8rem;border-bottom:1px solid var(--line);margin:0;font-size:1.17rem}
@@ -55,10 +55,10 @@
 .darkband details[open] summary::marker {content:"−  "}
 :is(.top,.hero,.darkband,main .sei-topics) :focus-visible {outline-color:white}
 @media(max-width:48rem){
-  .hero-grid {padding-block:clamp(1.4rem,6vw,2.7rem)}
-  .hero h1 {font-size:clamp(2rem,8.5vw,3.8rem);line-height:1.06;margin-bottom:.75rem}
-  .hero .product {margin-bottom:.55rem}
-  .hero .lead {margin-bottom:.8rem}
+  .hero-grid {padding-block:clamp(1rem,5vw,2.5rem)}
+  .hero h1 {font-size:clamp(1.8rem,8vw,3.8rem);margin-bottom:.6rem}
+  .hero .product {margin-bottom:.5rem}
+  .hero .lead {margin-bottom:.6rem;line-height:1.35}
   .scan {margin-top:0}
 }
 .sei-topics {background:#102e50;border-block:1px solid rgba(211,229,248,.25)}

@@ -260,16 +260,18 @@ test('homepage entry points fit on the first mobile screen and precede the custo
     await page.goto(new URL(route, baseURL).href);
     await expect(page.locator('.home-topics-desktop')).toBeVisible();
     await expect(page.locator('.home-topics-mobile')).toBeHidden();
-    await page.setViewportSize({width:390,height:844});
     const starts = page.locator('.hero-journeys a');
     await expect(starts).toHaveCount(3);
     await page.evaluate(async () => { await document.fonts.ready; });
     expect(await starts.evaluateAll(links => links.map(link => link.getAttribute('href')))).toEqual(destinations);
-    expect(await starts.evaluateAll(links => links.every(link => {
-      const bounds = link.getBoundingClientRect();
-      return bounds.top >= 0 && bounds.bottom <= innerHeight && bounds.left >= 0 &&
-        bounds.right <= document.documentElement.clientWidth && bounds.height >= 44;
-    }))).toBe(true);
+    for (const viewport of [{width:320,height:568}, {width:390,height:844}]) {
+      await page.setViewportSize(viewport);
+      expect(await starts.evaluateAll(links => links.every(link => {
+        const bounds = link.getBoundingClientRect();
+        return bounds.top >= 0 && bounds.bottom <= innerHeight && bounds.left >= 0 &&
+          bounds.right <= document.documentElement.clientWidth && bounds.height >= 44;
+      }))).toBe(true);
+    }
     await expect(page.locator('.hero + #questions')).toBeVisible();
     const mobile = page.locator('#questions + .home-topics-mobile');
     await expect(page.locator('.home-topics-desktop')).toBeHidden();

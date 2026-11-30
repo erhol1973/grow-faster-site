@@ -197,6 +197,13 @@ test('the approach guides leaders from a target to a tested decision in all thre
     await expect(methods.locator('a[href="' + diagnosis + '"]')).toHaveCount(1);
     await expect(methods.getByRole('link',{name:'Process mining',exact:true})).toHaveAttribute('href',prefix + 'process-mining/');
     await expect(page.locator('.approach-steps > li')).toHaveCount(3);
+    const suffix = prefix === '/' ? '' : '-' + prefix.split('/')[1];
+    const image = '/img/grow-faster-operating-model' + suffix + '.webp';
+    const model = page.locator('#dimensions .approach-model');
+    await expect(model.locator('img')).toHaveAttribute('src', image);
+    await expect(model.locator('img')).toHaveAttribute('alt', /Grow Faster/);
+    await expect(model.locator('a')).toHaveAttribute('href', image);
+    expect((await page.request.get(new URL(image, baseURL).href)).ok()).toBeTruthy();
     await expect(page.locator('#contact a.action')).toHaveAttribute('href',/^mailto:info@grow-faster\.be\?subject=/);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => innerWidth));
   }

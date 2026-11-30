@@ -21,6 +21,7 @@ async function chooseLanguage(page, route) {
 }
 
 test('SEI homepage reveals evidence by keyboard in all three languages', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'reduce'});
   const locales = [
     ['NL Nederlands', 'nl-BE', '/', 'Bekijk wat we onderzoeken', 'Bronnen'],
     ['FR Français', 'fr-BE', '/fr/', 'Voir ce que nous examinons', 'Sources'],

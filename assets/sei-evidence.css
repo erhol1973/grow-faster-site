@@ -1,0 +1,58 @@
+/* Source-backed charts share the site's palette and keep every value in the text. */
+.evidence-band {
+  background: var(--paper);
+  border-block: 1px solid var(--line);
+  padding-block: clamp(2.5rem, 5vw, 5rem);
+}
+
+.evidence-layout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: clamp(1.5rem, 5vw, 4rem);
+}
+
+.evidence-copy p {
+  max-width: 58ch;
+  color: var(--muted);
+}
+
+.evidence-figures {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.evidence-chart {
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: .5rem;
+  background: var(--white);
+  padding: clamp(1rem, 2.5vw, 1.8rem);
+}
+
+.evidence-chart h3 { text-wrap: initial; }
+.evidence-chart p { color: var(--muted); font-size: .95rem; }
+.evidence-bars { list-style: none; margin: 1rem 0; padding: 0; }
+.evidence-bars li + li { margin-block-start: .7rem; }
+
+.evidence-bar-label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: .65rem;
+  align-items: baseline;
+  font-size: .95rem;
+}
+
+.evidence-bar-label strong { color: var(--blue); font-variant-numeric: tabular-nums; }
+.evidence-bars meter { display: block; width: 100%; height: .55rem; margin-block-start: .25rem; }
+.evidence-bars meter::-webkit-meter-bar { border: 0; border-radius: 1rem; background: #dce8f5; }
+.evidence-bars meter::-webkit-meter-optimum-value { border-radius: 1rem; background: var(--blue); }
+.evidence-bars meter::-moz-meter-bar { border-radius: 1rem; background: var(--blue); }
+.evidence-chart figcaption p:last-child { margin: 0; }
+.evidence-links { margin-block: 1rem 0; padding-inline-start: 1.2rem; }
+.evidence-links li + li { margin-block-start: .5rem; }
+.evidence-links a { display: inline-block; padding-block: .25rem; font-weight: 700; }
+
+@media (max-width: 52rem) {
+  .evidence-layout { grid-template-columns: minmax(0, 1fr); }
+}

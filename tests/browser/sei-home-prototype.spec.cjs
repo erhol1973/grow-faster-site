@@ -362,9 +362,18 @@ test('language links reach the translated approach without JavaScript', async ({
 test('process mining keeps its context across languages and displays distinct photographs', async ({page}) => {
   await page.goto(new URL('/process-mining/',baseURL).href);
   const sources = new Set();
-  for (const route of ['/process-mining/','/fr/process-mining/','/en/process-mining/']) {
+  const locales = [
+    ['/process-mining/', 'Van procesinzicht naar een betere werkwijze'],
+    ['/fr/process-mining/', 'De l’analyse des processus à une meilleure façon de travailler'],
+    ['/en/process-mining/', 'From process evidence to a better way of working'],
+  ];
+  for (const [route, heading] of locales) {
     if (new URL(page.url()).pathname !== route) await chooseLanguage(page, route);
     await expect(page).toHaveURL(new URL(route,baseURL).href);
+    const improvement = page.locator('main .route-intro + #procesverbetering');
+    await expect(improvement.getByRole('heading', {level:2})).toHaveText(heading);
+    await expect(improvement.locator('p')).toHaveCount(3);
+    await expect(page.locator('#procesverbetering + #procesbeeld')).toBeVisible();
     const parent = route.replace('process-mining/','framework/');
     await expect(page.locator('.sections [aria-current="true"]')).toHaveAttribute('href',parent);
     const photos = page.locator('main img');

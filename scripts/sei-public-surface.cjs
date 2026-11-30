@@ -40,6 +40,7 @@ const commercialPages = [
 ];
 
 const publicFiles = [
+  ...commercialPages,
   '.nojekyll', 'CNAME', '404.html', 'index.html', 'fr/index.html', 'en/index.html',
   'favicon.ico', 'img/favicon.svg', 'img/grow-faster-logo-light.svg', 'img/grow-faster-logo-dark.svg',
   'assets/sei-route-actions.css', 'assets/sei-shell.css', 'assets/sei-navigation.js', 'assets/sei-homepage.css', 'assets/sei-home-language.js',
@@ -142,7 +143,6 @@ const publicFiles = [
   'img/sei-contact-2.webp',
   'img/sei-contact-3.webp',
   'assets/sei-blog.css', ...blogPages,
-  ...commercialPages,
   'robots.txt', 'sitemap.xml',
 ];
 

@@ -81,14 +81,14 @@ test('old homepage language parameters reach the canonical locale', async ({page
   }
 });
 
-test('every published page offers five working primary destinations', async ({page}) => {
-  for (const route of ['/', '/framework/', '/diagnose/', '/over-grow-faster/', '/faq/', '/contact/', '/fr/', '/fr/framework/', '/en/', '/en/framework/', '/process-mining/', '/fr/process-mining/', '/en/process-mining/', '/executive-journal/', '/en/executive-journal/', '/fr/executive-journal/', '/uitvoering-resultaat/', '/fr/uitvoering-resultaat/', '/en/uitvoering-resultaat/', '/uitdagingen/', '/fr/defis/', '/en/challenges/']) {
+test('every published page offers six working primary destinations', async ({page}) => {
+  for (const route of ['/', '/framework/', '/diagnose/', '/over-grow-faster/', '/faq/', '/contact/', '/fr/', '/fr/framework/', '/en/', '/en/framework/', '/process-mining/', '/fr/process-mining/', '/en/process-mining/', '/executive-journal/', '/en/executive-journal/', '/fr/executive-journal/', '/uitvoering-resultaat/', '/fr/uitvoering-resultaat/', '/en/uitvoering-resultaat/', '/uitdagingen/', '/fr/defis/', '/en/challenges/', '/blog/', '/fr/blog/', '/en/blog/']) {
     await page.goto(new URL(route, baseURL).href);
     const links = page.locator('.sections a');
     const labels = {
-      nl: ['Home', 'Aanpak', 'Uitdagingen', 'Uitvoering & resultaat', 'Executive Journal'],
-      fr: ['Accueil', 'Approche', 'Défis', 'Exécution et résultats', 'Executive Journal'],
-      en: ['Home', 'Approach', 'Challenges', 'Execution and results', 'Executive Journal'],
+      nl: ['Home', 'Aanpak', 'Uitdagingen', 'Uitvoering & resultaat', 'Executive Journal', 'Blog'],
+      fr: ['Accueil', 'Approche', 'Défis', 'Exécution et résultats', 'Executive Journal', 'Blog'],
+      en: ['Home', 'Approach', 'Challenges', 'Execution and results', 'Executive Journal', 'Blog'],
     };
     await expect(links).toHaveText(labels[route.split('/')[1]] || labels.nl);
     const choices = page.locator('.language-picker summary');
@@ -104,6 +104,41 @@ test('every published page offers five working primary destinations', async ({pa
       const response = await page.request.get(new URL(target.pathname, baseURL).href);
       expect(response.ok()).toBeTruthy();
       if (target.hash) expect(await response.text()).toContain('id="' + target.hash.slice(1) + '"');
+    }
+  }
+});
+
+test('Blog opens three separate localized articles and keeps Journal anchors usable', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'reduce'});
+  for (const prefix of ['/', '/fr/', '/en/']) {
+    const journal = await page.request.get(new URL(prefix + 'executive-journal/', baseURL).href);
+    expect(journal.ok()).toBeTruthy();
+    const journalArticles = [...(await journal.text()).matchAll(/<div class="ej-article-text">([\s\S]*?)<\/div>/g)]
+      .map(match => match[1].replace(/\s+/g, ' ').trim());
+    expect(journalArticles).toHaveLength(3);
+    await page.goto(new URL(prefix, baseURL).href);
+    const toggle = page.locator('.menu-toggle');
+    if (await toggle.isVisible()) await toggle.click();
+    await page.locator('.sections').getByRole('link', {name:'Blog', exact:true}).click();
+    const overview = new URL(prefix + 'blog/', baseURL);
+    await expect(page).toHaveURL(overview.href);
+    const cards = page.locator('.blog-card');
+    await expect(cards).toHaveCount(3);
+    for (let index = 0; index < 3; index++) {
+      const card = cards.nth(index);
+      const title = await card.locator('h2').innerText();
+      const readingTime = await card.locator('.blog-time').innerText();
+      const destination = new URL(await card.getAttribute('href'), baseURL);
+      await card.click();
+      await expect(page).toHaveURL(destination.href);
+      await expect(page.locator('h1')).toHaveText(title);
+      await expect(page.locator('.blog-article .blog-time')).toHaveText(readingTime);
+      const body = await page.locator('.blog-body').innerHTML();
+      expect(body.replace(/\s+/g, ' ').trim()).toBe(journalArticles[index]);
+      await expect(page.locator('.blog-related a')).toHaveCount(2);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+      await page.locator('.blog-back').click();
+      await expect(page).toHaveURL(overview.href);
     }
   }
 });
@@ -211,7 +246,7 @@ test('the language selector sits alongside the logo above the mobile menu', asyn
   }
 });
 
-test('mobile menu shows five inset rows, the active page and a close icon', async ({page}) => {
+test('mobile menu shows six inset rows, the active page and a close icon', async ({page}) => {
   for (const width of [320,390]) {
     await page.setViewportSize({width,height:844});
     for (const route of ['/','/fr/framework/','/en/executive-journal/']) {
@@ -226,7 +261,7 @@ test('mobile menu shows five inset rows, the active page and a close icon', asyn
       const bounds = await panel.boundingBox();
       const rows = await panel.locator('a').evaluateAll(links =>
         links.map(link => link.getBoundingClientRect().toJSON()));
-      expect(rows).toHaveLength(5);
+      expect(rows).toHaveLength(6);
       rows.forEach((row,i) => {
         expect(row.x).toBe(rows[0].x);
         expect(row.width).toBe(rows[0].width);

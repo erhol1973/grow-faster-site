@@ -103,7 +103,7 @@ async function verifySeiHomepage(page, site = productionOrigin) {
     }
     const approach = path + 'framework/';
     const mining = path + 'process-mining/';
-    const menu = [path, approach, challenges, path + 'uitvoering-resultaat/', path + 'executive-journal/'];
+    const menu = [path, approach, challenges, path + 'uitvoering-resultaat/', path + 'executive-journal/', path + 'blog/'];
     const links = await page.locator('.sections a').evaluateAll(items => items.map(item => item.getAttribute('href')));
     if (JSON.stringify(links) !== JSON.stringify(menu)) throw Error('Unexpected navigation at ' + path);
     for (const route of [...menu.slice(1), mining]) {
@@ -126,6 +126,20 @@ async function verifySeiHomepage(page, site = productionOrigin) {
       if (route === path + 'executive-journal/' &&
           !await page.locator(`main a[href="${journalIssuePath}#pagina-1"]`).count()) {
         throw Error('Missing direct link to the Executive Journal in ' + lang);
+      }
+      if (route === path + 'blog/') {
+        const cards = page.locator('.blog-card');
+        if (await cards.count() !== 3) throw Error('Expected three Blog articles in ' + lang);
+        const href = await cards.first().getAttribute('href');
+        if (!href?.startsWith(route)) throw Error('Unexpected Blog article route in ' + lang);
+        const post = await page.goto(site + href);
+        if (post?.status() !== 200 ||
+            await page.locator('link[rel=canonical]').getAttribute('href') !== productionOrigin + href ||
+            !await page.locator('.blog-body p').count() ||
+            await page.locator('.blog-back').getAttribute('href') !== route) {
+          throw Error('Blog article unavailable at ' + href);
+        }
+        results.push({route:href, language:lang, status:200});
       }
       results.push({route, language:lang, status:200});
     }

@@ -1,4 +1,52 @@
 const {test,expect}=require('playwright/test');
+const { verifyPublicJourneys } = require('../../scripts/verify-production.cjs');
+const executiveJourneys = [
+  { home:'/', lang:'nl-BE', challenge:'/uitdagingen/', services:'/diensten/',
+    blog:['/blog/marge-herstellen/', '/blog/wat-uw-procedure-niet-laat-zien/', '/blog/welk-project-zet-u-stil/'] },
+  { home:'/fr/', lang:'fr-BE', challenge:'/fr/defis/', services:'/fr/services/',
+    blog:['/fr/blog/retablir-la-marge/', '/fr/blog/ce-que-votre-procedure-ne-montre-pas/', '/fr/blog/quel-projet-mettre-en-pause/'] },
+  { home:'/en/', lang:'en-GB', challenge:'/en/challenges/', services:'/en/services/',
+    blog:['/en/blog/recover-operating-margin/', '/en/blog/what-your-procedure-leaves-out/', '/en/blog/which-project-should-you-pause/'] },
+];
+
+for (const journey of executiveJourneys) {
+  test('leaders reach commercial evidence and diagnosis in ' + journey.lang, async ({page, baseURL}) => {
+    const home = new URL(journey.home, baseURL).href;
+    await page.goto(home, {waitUntil:'domcontentloaded'});
+    await page.locator('.hero-journeys a[href="' + journey.challenge + '"]').press('Enter');
+    const challenge = new URL(journey.challenge, baseURL).href;
+    await expect(page).toHaveURL(challenge);
+    for (const [index, post] of journey.blog.entries()) {
+      const entry = page.locator('#directievraagstukken a').nth(index);
+      await expect(entry).toHaveAttribute('href', post);
+      await entry.press('Enter');
+      await expect(page).toHaveURL(new URL(post, baseURL).href);
+      await expect(page.locator('html')).toHaveAttribute('lang', journey.lang);
+      await expect(page.locator('main .blog-body section h2')).toHaveCount(4);
+      await page.goBack({waitUntil:'domcontentloaded'});
+      await expect(page).toHaveURL(challenge);
+    }
+    await page.locator('#directievraagstukken + .route-actions .action').press('Enter');
+    await expect(page).toHaveURL(new URL(journey.services + '#diagnose-start', baseURL).href);
+    const start = page.locator('#diagnose-start');
+    await expect(start).toBeFocused();
+    await expect(start.locator('p')).toHaveCount(2);
+    await expect(page.locator('#diagnose-uitkomst ul > li')).toHaveCount(3);
+    const contact = page.locator('#diagnose-start + .route-actions .action');
+    await contact.press('Enter');
+    await expect(page).toHaveURL(new URL(journey.home + 'contact/', baseURL).href);
+    await expect(page.locator('#contact-email')).toBeVisible();
+  });
+}
+
+test('the public verifier follows all 18 commercial link destinations', async ({page, baseURL}, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'The public verifier uses desktop Chromium');
+  const results = await verifyPublicJourneys(page, baseURL);
+  expect(results.map(({language, status}) => [language, status])).toEqual(
+    ['nl-BE', 'fr-BE', 'en-GB'].flatMap(language => Array.from({length:6}, () => [language, 200])),
+  );
+});
+
 // Release 2 (23 Nov 2026, owner decision): one flat menu without dropdowns: Home · Orion · Workflow-automatisering ·
 // Bedrijfsontwikkeling · Training · Maandelijks Magazine · Insights, plus one pilot mailto action. The Oplossingen disclosure
 // cases left with the dropdown; keyboard, resize and contrast coverage now applies to the flat list.

@@ -199,6 +199,10 @@ test('the service deliverables lead straight to the localized contact page', asy
     await expect(page).toHaveURL(new URL(contact, baseURL).href);
     await expect(page.locator('html')).toHaveAttribute('lang', lang);
     await expect(page.locator('main .route-intro a.action')).toHaveAttribute('href', /^mailto:info@grow-faster\.be\?subject=.+&body=.+/);
+    const draft = new URL(await page.locator('.route-intro a.action').getAttribute('href'));
+    const prompts = draft.searchParams.get('body').trim().split(/\r?\n/).filter(Boolean);
+    expect(prompts).toHaveLength(2);
+    await expect(page.locator('.contact-prompts li')).toHaveText(prompts);
     await expect(page.locator('#contact-email')).toHaveText('info@grow-faster.be');
     const copy = page.locator('#copy-email');
     const success = lang === 'nl-BE' ? 'E-mailadres gekopieerd.' : await copy.getAttribute('data-copy-success');
@@ -580,6 +584,16 @@ test('process mining keeps its context across languages and displays distinct ph
     }
   }
   expect(sources.size).toBe(9);
+});
+
+test('visitors can email directly from each homepage', async ({page}) => {
+  for (const home of ['/', '/fr/', '/en/']) {
+    await page.goto(new URL(home, baseURL).href);
+    const email = page.locator('.contact-address').getByRole('link', {name:'info@grow-faster.be'});
+    await expect(email).toHaveAttribute('href', 'mailto:info@grow-faster.be');
+    await email.focus();
+    await expect(email).toBeFocused();
+  }
 });
 
 test('process mining is reachable from techniques and the framework in each language', async ({page}) => {

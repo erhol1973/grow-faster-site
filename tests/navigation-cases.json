@@ -7,31 +7,31 @@
   ],
   "publicPrimary": {
     "nl": [
-      ["/diensten/", "Onze Diensten"],
-      ["/framework/", "Aanpak"],
-      ["/uitvoering-resultaat/", "Uitvoering & Resultaat"],
-      ["/expertise/", "Expertise"],
-      ["/visie/", "Onze visie"],
-      ["/executive-journal/", "Executive Journal"],
-      ["/blog/", "Blog"]
+      ["/", "Home"],
+      ["/uitdagingen/", "Uitdagingen"],
+      ["/diensten/", "Diensten"],
+      ["/framework/", "Werkwijze"],
+      ["/uitvoering-resultaat/", "Resultaten"],
+      ["/inzichten/", "Inzichten"],
+      ["/contact/", "Bespreek uw strategisch doel"]
     ],
     "fr": [
-      ["/fr/services/", "Nos services"],
-      ["/fr/framework/", "Approche"],
-      ["/fr/uitvoering-resultaat/", "Exécution et résultats"],
-      ["/fr/expertise/", "Expertise"],
-      ["/fr/vision/", "Notre vision"],
-      ["/fr/executive-journal/", "Executive Journal"],
-      ["/fr/blog/", "Blog"]
+      ["/fr/", "Accueil"],
+      ["/fr/defis/", "Défis"],
+      ["/fr/services/", "Services"],
+      ["/fr/framework/", "Démarche"],
+      ["/fr/uitvoering-resultaat/", "Résultats"],
+      ["/fr/perspectives/", "Perspectives"],
+      ["/fr/contact/", "Parlons de votre objectif"]
     ],
     "en": [
-      ["/en/services/", "Our services"],
-      ["/en/framework/", "Approach"],
-      ["/en/uitvoering-resultaat/", "Execution and results"],
-      ["/en/expertise/", "Expertise"],
-      ["/en/vision/", "Our vision"],
-      ["/en/executive-journal/", "Executive Journal"],
-      ["/en/blog/", "Blog"]
+      ["/en/", "Home"],
+      ["/en/challenges/", "Challenges"],
+      ["/en/services/", "Services"],
+      ["/en/framework/", "How we work"],
+      ["/en/uitvoering-resultaat/", "Results"],
+      ["/en/perspectives/", "Perspectives"],
+      ["/en/contact/", "Discuss your strategic goal"]
     ]
   },
   "primary": [

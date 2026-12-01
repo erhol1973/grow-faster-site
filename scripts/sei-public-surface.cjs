@@ -47,7 +47,15 @@ const approachDetails = [
   'en/framework/full-approach/index.html',
 ];
 
+const perspectivePages = [
+  'inzichten/index.html',
+  'fr/perspectives/index.html',
+  'en/perspectives/index.html',
+];
+
 const publicFiles = [
+  ...perspectivePages,
+  'assets/sei-structure.css', 'assets/sei-structure.js',
   ...approachDetails,
   ...commercialPages,
   '.nojekyll', 'CNAME', '404.html', 'index.html', 'fr/index.html', 'en/index.html',
@@ -216,4 +224,4 @@ function assertSeiPublicSurface(root) {
   }
 }
 
-module.exports = {publicFiles, blogPages, commercialPages, approachDetails, retiredRoutes, assertSeiPublicSurface, hasRetiredPositioning};
+module.exports = {publicFiles, blogPages, commercialPages, approachDetails, perspectivePages, retiredRoutes, assertSeiPublicSurface, hasRetiredPositioning};

@@ -94,9 +94,14 @@ async function followJourney(page, link, site, route, language) {
   let failure;
   try {
     [response] = await Promise.all([
-      page.waitForNavigation({waitUntil:'domcontentloaded', timeout:10000}),
-      link.click({timeout:10000}),
+      page.waitForResponse(candidate => candidate.request().isNavigationRequest() &&
+        candidate.frame() === page.mainFrame() && ![301, 302, 303, 307, 308].includes(candidate.status())),
+      link.press('Enter'),
     ]);
+    const documentUrl = new URL(response.url());
+    await page.waitForURL(url => url.origin === documentUrl.origin &&
+      url.pathname === documentUrl.pathname && url.search === documentUrl.search,
+    {waitUntil:'domcontentloaded'});
   } catch (error) {
     failure = error;
   }

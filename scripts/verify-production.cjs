@@ -110,7 +110,7 @@ async function followJourney(page, link, site, route, language) {
 
 async function verifyLocaleJourneys(page, site, {route:home, lang, challenges, locale}) {
   const destinations = [];
-  const services = publicPrimary[locale][0][0];
+  const services = publicPrimary[locale][1][0];
   const contact = home + 'contact/';
   const blog = home + 'blog/';
   const journal = home + 'executive-journal/';
@@ -224,7 +224,10 @@ async function verifySeiHomepage(page, site = productionOrigin) {
         await page.locator('.bottom a[href="' + challenges + '"]').count() !== 1) {
       throw Error('Home logo or Challenges footer link unavailable in ' + lang);
     }
-    for (const route of [...menu.map(([href]) => href), challenges, mining]) {
+    const services = menu[1][0];
+    const perspectives = menu[4][0];
+    const hubLinks = [path + 'blog/', path + 'executive-journal/', path === '/' ? '/visie/' : path + 'vision/'];
+    for (const route of [...menu.map(([href]) => href), mining, ...hubLinks]) {
       let destination;
       let failure;
       try {
@@ -233,11 +236,12 @@ async function verifySeiHomepage(page, site = productionOrigin) {
         failure = error;
       }
       await verifyDestination(page, destination, site, route, lang, failure);
-      if (route === menu[0][0] && (
+      if (route === services && (
           !await page.locator('header .sei-topics').isVisible() ||
           JSON.stringify(await page.locator('header .sei-topics a').evaluateAll(links =>
             links.map(link => link.getAttribute('href')))) !==
-              JSON.stringify(['#diagnose-uitkomst', '#erp-praktijkcase', '#diagnose-geschiktheid', contact]) ||
+              JSON.stringify(['#dienst-diagnose', '#dienst-processen', '#dienst-operating-model']) ||
+          await page.locator('.structure-grid > .structure-card').count() !== 3 ||
           await page.locator('.service-deliverables a[href="#voorbeeldbeslisnota"]').count() !== 1 ||
           await page.locator('.service-deliverables ul > li').count() !== 3 ||
           await page.locator('.framework-intro .route-actions a[href="#erp-praktijkcase"]').count() !== 1 ||
@@ -249,9 +253,15 @@ async function verifySeiHomepage(page, site = productionOrigin) {
       if (route === approach && (
           await page.locator('#business-context-title').count() !== 1 ||
           await page.locator('#dimensions h2').count() !== 1 ||
-          await page.locator(`.sei-topics a[href="${mining}"]`).count() !== 1 ||
+          await page.locator('#twee-sporen .structure-tracks > .structure-node').count() !== 2 ||
+          await page.locator('#proef-besluit .structure-outcomes a[href="#twee-sporen"]').count() !== 1 ||
           await page.locator('#contact a.action').getAttribute('href') !== contact)) {
         throw Error('Approach context, summary or links unavailable in ' + lang);
+      }
+      if (route === perspectives &&
+          JSON.stringify(await page.locator('main .structure-grid a').evaluateAll(links =>
+            links.map(link => link.getAttribute('href')))) !== JSON.stringify(hubLinks)) {
+        throw Error('Editorial destinations unavailable in ' + lang);
       }
       if (route === challenges && (await page.locator('main > .challenge').count() !== 9 ||
           await page.locator('main #haalbaarheid h2').count() !== 1 ||

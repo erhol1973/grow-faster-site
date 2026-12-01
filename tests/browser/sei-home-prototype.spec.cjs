@@ -90,7 +90,7 @@ const publicPagesWithMenu = publicFiles.filter(file => file.endsWith('index.html
 for (const [locale, links] of Object.entries(publicPrimary)) {
   const localized = file => (/^(fr|en)\//.exec(file)?.[1] ?? 'nl') === locale;
   const cases = publicPagesWithMenu.filter(localized).map(file => '/' + file.slice(0, -'index.html'.length));
-  test('published pages offer seven working primary destinations in ' + locale, async ({page}) => {
+  test('published pages offer five destinations and a contact action in ' + locale, async ({page}) => {
     for (const [href] of links) {
       const response = await page.request.get(new URL(href, baseURL).href);
       expect(response.status(), href).toBe(200);
@@ -99,6 +99,7 @@ for (const [locale, links] of Object.entries(publicPrimary)) {
       await page.goto(new URL(route, baseURL).href, {waitUntil:'domcontentloaded'});
       const items = page.locator('.sections a');
       await expect(items).toHaveText(links.map(([, label]) => label));
+      await expect(page.locator('.sections a.action')).toHaveAttribute('href', links.at(-1)[0]);
       expect(await items.evaluateAll(nodes => nodes.map(node => node.getAttribute('href')))).toEqual(links.map(([href]) => href));
       const choices = page.locator('.language-picker summary');
       await expect(page.locator('.language-options a')).toHaveText(['België - NL','Belgique - FR','Belgium - EN']);
@@ -118,7 +119,11 @@ test('Blog opens all six localized executive case pages', async ({page}) => {
     await page.goto(new URL(prefix, baseURL).href);
     const toggle = page.locator('.menu-toggle');
     if (await toggle.isVisible()) await toggle.click();
-    await page.locator('.sections').getByRole('link', {name:'Blog', exact:true}).click();
+    const perspective = prefix === '/' ? '/inzichten/' : prefix + 'perspectives/';
+    await page.locator('.sections a[href="' + perspective + '"]').click();
+    await expect(page).toHaveURL(new URL(perspective, baseURL).href);
+    await expect(page.locator('main .structure-card')).toHaveCount(3);
+    await page.locator('main .structure-card[href="' + prefix + 'blog/"]').click();
     const overview = new URL(prefix + 'blog/', baseURL);
     await expect(page).toHaveURL(overview.href);
     const cards = page.locator('.blog-card');
@@ -215,14 +220,14 @@ test('the service deliverables lead straight to the localized contact page', asy
   }
 });
 
-test('the services submenu keeps four clear destinations on desktop and mobile', async ({page}) => {
+test('the services submenu presents three offers on desktop and mobile', async ({page}) => {
   await page.emulateMedia({reducedMotion:'reduce'});
   const locales = [
-    ['/diensten/', '/contact/', 'Wat u krijgt', 'ERP-praktijkcase', 'Past dit bij uw vraag?', 'Bespreek uw doelstelling'],
-    ['/fr/services/', '/fr/contact/', 'Ce que vous recevez', 'Cas ERP', 'Est-ce adapté à votre situation ?', 'Discuter de votre objectif'],
-    ['/en/services/', '/en/contact/', 'What you get', 'ERP case study', 'Is it right for you?', 'Discuss your goal'],
+    ['/diensten/', '/contact/', 'Strategische diagnose', 'Processen verbeteren', 'Operating model verbeteren'],
+    ['/fr/services/', '/fr/contact/', 'Diagnostic stratégique', 'Améliorer les processus', 'Améliorer le modèle opérationnel'],
+    ['/en/services/', '/en/contact/', 'Strategic diagnosis', 'Improve processes', 'Improve the operating model'],
   ];
-  const anchors = ['#diagnose-uitkomst', '#erp-praktijkcase', '#diagnose-geschiktheid'];
+  const anchors = ['#dienst-diagnose', '#dienst-processen', '#dienst-operating-model'];
   for (const [service, contact, ...labels] of locales) {
     for (const width of [320,390,1200,1440]) {
       await page.setViewportSize({width,height:900});
@@ -240,7 +245,7 @@ test('the services submenu keeps four clear destinations on desktop and mobile',
       const links = nav.locator('a');
       await expect(links).toHaveText(labels);
       expect(await links.evaluateAll(nodes => nodes.map(node => node.getAttribute('href'))))
-        .toEqual([...anchors, contact]);
+        .toEqual(anchors);
       expect(await links.evaluateAll(nodes => nodes.every(node =>
         node.getBoundingClientRect().height >= 44 &&
         node.offsetTop === nodes[0].offsetTop))).toBe(true);
@@ -259,7 +264,7 @@ test('the services submenu keeps four clear destinations on desktop and mobile',
       }
       await page.locator('#diagnose-uitkomst a[href="#voorbeeldbeslisnota"]').click();
       await expect(page).toHaveURL(new URL(service + '#voorbeeldbeslisnota', baseURL).href);
-      await nav.locator('a[href="' + contact + '"]').click();
+      await page.locator('#diagnose-start + .route-actions .action').click();
       await expect(page).toHaveURL(new URL(contact, baseURL).href);
     }
   }
@@ -377,11 +382,11 @@ test('contextual reading links distinguish the six challenges from the current J
 test('the approach guides leaders from a target to a tested decision in all three languages', async ({page}) => {
   await page.emulateMedia({reducedMotion:'reduce'});
   const locales = [
-    ['/', 'Aanpak', 'Onze werkwijze', 'Wat u krijgt', 'Praktijkvoorbeeld', 'volledige-aanpak', '/diensten/', '/uitdagingen/'],
-    ['/fr/', 'Approche', 'Notre démarche', 'Ce que vous obtenez', 'Exemple pratique', 'demarche-complete', '/fr/services/', '/fr/defis/'],
-    ['/en/', 'Approach', 'How we work', 'What you get', 'Worked example', 'full-approach', '/en/services/', '/en/challenges/'],
+    ['/', 'Werkwijze', ['Doel en scope','Diagnose in twee sporen','Van proef naar besluit'], 'volledige-aanpak', '/diensten/', '/uitdagingen/'],
+    ['/fr/', 'Démarche', ['Objectif et périmètre','Diagnostic sur deux axes','Du test à la décision'], 'demarche-complete', '/fr/services/', '/fr/defis/'],
+    ['/en/', 'How we work', ['Goal and scope','Two diagnostic tracks','From pilot to decision'], 'full-approach', '/en/services/', '/en/challenges/'],
   ];
-  for (const [prefix, label, steps, output, example, slug, services, challenges] of locales) {
+  for (const [prefix, label, phases, slug, services, challenges] of locales) {
     await page.goto(new URL(prefix,baseURL).href);
     const toggle = page.locator('.menu-toggle');
     if (await toggle.isVisible()) await toggle.click();
@@ -390,24 +395,29 @@ test('the approach guides leaders from a target to a tested decision in all thre
     await expect(page).toHaveURL(route);
     await expect(page.locator('.sections [aria-current="page"]')).toHaveText(label);
     await expect(page.locator('main h1')).toHaveCount(1);
-    for (const [anchor, name] of [['dimensions',steps],['evidence',output],['voorbeeldanalyse',example]]) {
+    const anchors = ['doel-scope', 'twee-sporen', 'proef-besluit'];
+    for (const [index, anchor] of anchors.entries()) {
+      const name = phases[index];
       const topic = page.locator('.sei-topics').getByRole('link',{name,exact:true});
       await topic.focus();
       await page.keyboard.press('Enter');
       await expect(page).toHaveURL(route + '#' + anchor);
       const section = page.locator('#' + anchor);
       await expect(section).toBeFocused();
-      await expect(section.getByRole('heading',{level:2})).toBeInViewport();
+      await expect(section.getByRole('heading',{level:3}).first()).toBeInViewport();
     }
-    const methods = page.locator('.sei-topics');
+    await expect(page.locator('#twee-sporen .structure-tracks > .structure-node')).toHaveCount(2);
+    await expect(page.locator('#proef-besluit .structure-outcomes li')).toHaveCount(3);
+    await page.locator('#proef-besluit a[href="#twee-sporen"]').press('Enter');
+    await expect(page.locator('#twee-sporen')).toBeFocused();
+    await page.goto(route + '#digitalisering-in-cijfers');
+    await expect(page.locator('#digitalisering-in-cijfers .evidence-chart')).toBeVisible();
     const diagnosis = services + '#diagnose-start';
-    await expect(methods.locator('a[href="' + diagnosis + '"]')).toHaveCount(1);
-    await expect(methods.getByRole('link',{name:'Process mining',exact:true})).toHaveAttribute('href',prefix + 'process-mining/');
     const detail = prefix + 'framework/' + slug + '/';
     const choices = page.locator('main > section:first-child .approach-choices a');
     await expect(choices).toHaveCount(3);
     expect(await choices.evaluateAll(links => links.map(link => link.getAttribute('href')))).toEqual([detail, diagnosis, challenges]);
-    await expect(page.locator('#business-context-title')).toBeVisible();
+    await expect(page.locator('#business-context-title')).toBeAttached();
     await expect(page.locator('#contact a.action')).toHaveAttribute('href', prefix + 'contact/');
     await expect(page.locator('#digitalisering-in-cijfers .evidence-chart')).toBeVisible();
     await choices.nth(1).press('Enter');
@@ -422,7 +432,7 @@ test('the approach guides leaders from a target to a tested decision in all thre
     await expect(page.locator('.sections [aria-current="true"]')).toHaveText(label);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://grow-faster.be' + detail);
     expect(await page.locator('.language-options a').evaluateAll(links => links.map(link => link.getAttribute('href')))).toEqual(
-      locales.map(([language, , , , , detailSlug]) => language + 'framework/' + detailSlug + '/'));
+      locales.map(([language, , , detailSlug]) => language + 'framework/' + detailSlug + '/'));
     await expect(page.locator('#dimensions ol.approach-model-steps > li')).toHaveCount(4);
     const suffix = prefix === '/' ? '' : '-' + prefix.split('/')[1];
     const image = '/img/grow-faster-operating-model' + suffix + '.webp';
@@ -478,7 +488,7 @@ test('the language selector sits alongside the logo above the mobile menu', asyn
   }
 });
 
-test('mobile menu shows seven inset rows, the active page and a close icon', async ({page}) => {
+test('mobile menu shows five inset rows plus Contact, the active section and a close icon', async ({page}) => {
   for (const width of [320,390]) {
     await page.setViewportSize({width,height:844});
     for (const route of ['/diensten/','/fr/framework/','/en/executive-journal/']) {
@@ -487,13 +497,13 @@ test('mobile menu shows seven inset rows, the active page and a close icon', asy
       await toggle.click();
       await expect(toggle.locator('span')).toBeVisible();
       const panel = page.locator('#site-menu .sections');
-      const active = panel.locator('[aria-current="page"]');
+      const active = panel.locator('[aria-current]');
       await expect(active).toHaveCount(1);
       await expect(active).toHaveCSS('box-shadow', /inset/);
       const bounds = await panel.boundingBox();
       const rows = await panel.locator('a').evaluateAll(links =>
         links.map(link => link.getBoundingClientRect().toJSON()));
-      expect(rows).toHaveLength(7);
+      expect(rows).toHaveLength(6);
       rows.forEach((row,i) => {
         expect(row.x).toBe(rows[0].x);
         expect(row.width).toBe(rows[0].width);
@@ -517,6 +527,7 @@ test('portfolio challenges open from the homepage footer in all three languages'
     await expect(page.locator('main > .challenge')).toHaveCount(9);
     const sections = page.locator('main > .challenge:not(#silent-killers, #dynamic-capabilities)');
     for (const section of await sections.all()) await expect(section.locator('dl dt')).toHaveCount(3);
+    await page.locator('details.challenge-more > summary').click();
     await page.locator('.sei-topics a[href="#haalbaarheid"]').click();
     await expect(page).toHaveURL(new URL(route+'#haalbaarheid',baseURL).href);
     await expect(page.locator('#haalbaarheid .challenge-example')).toContainText(/180[\s\S]*168[\s\S]*184/);
@@ -600,7 +611,7 @@ test('process mining keeps its context across languages and displays distinct ph
     await expect(improvement.getByRole('heading', {level:2})).toHaveText(heading);
     await expect(improvement.locator('p')).toHaveCount(3);
     await expect(page.locator('#procesverbetering + #procesbeeld')).toBeVisible();
-    const parent = route.replace('process-mining/','framework/');
+    const parent = route === '/process-mining/' ? '/diensten/' : route.replace('process-mining/','services/');
     await expect(page.locator('.sections [aria-current="true"]')).toHaveAttribute('href',parent);
     const photos = page.locator('main img');
     await expect(photos).toHaveCount(3);

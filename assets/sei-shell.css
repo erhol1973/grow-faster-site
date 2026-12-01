@@ -51,6 +51,7 @@ p {margin-block:0 1rem}
 .top .language-options a:focus-visible {outline:2px solid var(--blue);outline-offset:-2px}
 .sections {display:flex;align-items:center;flex-wrap:wrap;gap:0 1.25rem;order:1}
 .sections a {display:flex;align-items:center;min-height:44px;font-weight:650;text-decoration:none;font-size:.94rem}
+.sections .action {margin-inline-start:auto}
 .sections a:hover,.sections [aria-current] {text-decoration:underline;text-underline-offset:.35em}
 .editorial {display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(2rem,7vw,8rem);padding-block:clamp(3rem,7vw,7rem);border-bottom:1px solid var(--line)}
 .editorial img {width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:1rem}
@@ -67,7 +68,7 @@ section[id] {scroll-margin-top:1rem}
   .menu-toggle {grid-column:1/-1;justify-self:end}
   #site-menu {max-height:calc(100dvh - 8rem);overflow:auto;padding-bottom:.65rem}
   #site-menu .sections {display:grid;gap:.2rem;padding:.35rem;background:var(--ink);border:1px solid #4a6a87;border-radius:.75rem}
-  #site-menu .sections a {min-height:48px;padding:.5rem .8rem;border-radius:.4rem;color:white;font-size:1rem;text-decoration:none}
+  #site-menu .sections a {margin:0;min-height:48px;padding:.5rem .8rem;border-radius:.4rem;color:white;font-size:1rem;text-decoration:none}
   #site-menu .sections :is(a:hover,[aria-current]) {background:#234d73}
   #site-menu .sections [aria-current] {box-shadow:inset 3px 0 #84cbff}
   #site-menu .sections a:focus-visible {outline:2px solid white;outline-offset:-3px}

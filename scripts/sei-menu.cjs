@@ -1,0 +1,105 @@
+'use strict';
+
+const menus = {
+  "nl": [
+    [
+      "/uitdagingen/",
+      "Uitdagingen"
+    ],
+    [
+      "/diensten/",
+      "Diensten"
+    ],
+    [
+      "/framework/",
+      "Werkwijze"
+    ],
+    [
+      "/uitvoering-resultaat/",
+      "Resultaten"
+    ],
+    [
+      "/inzichten/",
+      "Inzichten"
+    ],
+    [
+      "/contact/",
+      "Bespreek uw strategisch doel"
+    ]
+  ],
+  "fr": [
+    [
+      "/fr/defis/",
+      "Défis"
+    ],
+    [
+      "/fr/services/",
+      "Services"
+    ],
+    [
+      "/fr/framework/",
+      "Démarche"
+    ],
+    [
+      "/fr/uitvoering-resultaat/",
+      "Résultats"
+    ],
+    [
+      "/fr/perspectives/",
+      "Perspectives"
+    ],
+    [
+      "/fr/contact/",
+      "Parlons de votre objectif"
+    ]
+  ],
+  "en": [
+    [
+      "/en/challenges/",
+      "Challenges"
+    ],
+    [
+      "/en/services/",
+      "Services"
+    ],
+    [
+      "/en/framework/",
+      "How we work"
+    ],
+    [
+      "/en/uitvoering-resultaat/",
+      "Results"
+    ],
+    [
+      "/en/perspectives/",
+      "Perspectives"
+    ],
+    [
+      "/en/contact/",
+      "Discuss your strategic goal"
+    ]
+  ]
+};
+
+function renderSiteMenu(html, file) {
+  const locale = /^(fr|en)\//.exec(file)?.[1] ?? 'nl';
+  const route = '/' + file.replace(/index\.html$/, '');
+  const localRoute = locale === 'nl' ? route : route.slice(3);
+  const links = menus[locale];
+  // Section landing pages own their existing deeper destinations.
+  const parents = [
+    [links[1][0], ['/diagnose/', '/expertise/', '/process-mining/']],
+    [links[2][0], ['/framework/']],
+    [links[4][0], ['/blog/', '/executive-journal/', '/visie/', '/vision/']],
+  ];
+  const parent = parents.find(([, paths]) => paths.some(path => localRoute.startsWith(path)))?.[0];
+  const items = links.map(([href, label], index) => {
+    const current = route === href ? ' aria-current="page"' : parent === href ? ' aria-current="true"' : '';
+    const action = index === links.length - 1 ? ' class="action"' : '';
+    return '<a' + action + ' href="' + href + '"' + current + '>' + label + '</a>';
+  }).join('');
+  return html.replace(/(<nav class="sections" aria-label="[^"]+">)[\s\S]*?(<\/nav>)/,
+    (match, start, end) => start + items + end);
+}
+
+module.exports = {renderSiteMenu};

@@ -736,10 +736,10 @@ test('the Executive Journal offers the issue contents without the separate artic
   await page.emulateMedia({reducedMotion:'reduce'});
   const locales = [
     {prefix:'/', lang:'nl-BE', contents:'In dit nummer'},
-    {prefix:'/fr/', lang:'fr-BE', contents:'Au sommaire'},
-    {prefix:'/en/', lang:'en-GB', contents:'In this issue'},
+    {prefix:'/fr/', lang:'fr-BE', contents:'Au sommaire', readerLanguage:'Les chapitres ci-dessous s’ouvrent dans l’édition néerlandaise.'},
+    {prefix:'/en/', lang:'en-GB', contents:'In this issue', readerLanguage:'The chapters below open in the Dutch edition.'},
   ];
-  for (const {prefix, lang, contents} of locales) {
+  for (const {prefix, lang, contents, readerLanguage} of locales) {
     await page.goto(new URL(prefix, baseURL).href);
     const toggle = page.locator('.menu-toggle');
     if (await toggle.isVisible()) await toggle.click();
@@ -754,13 +754,30 @@ test('the Executive Journal offers the issue contents without the separate artic
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(journal.href + '#inhoud');
     await expect(page.locator('#issue-contents')).toBeVisible();
+    const chapters = page.locator('#inhoud h3 a');
+    expect(await chapters.evaluateAll(links => links.map(link => link.getAttribute('href')))).toEqual(
+      [4, 11, 17, 24, 31].map(number => '/executive-journal/issue-2026-11.html#pagina-' + number));
+    if (readerLanguage) {
+      await expect(page.locator('#journal-edition-language')).toHaveText(readerLanguage);
+      await expect(page.locator('#journal-edition-language')).toBeVisible();
+      await expect(page.locator('.ej-cover-foot a')).toHaveAttribute('hreflang', 'nl-BE');
+      for (const chapter of await chapters.all()) {
+        await expect(chapter).toHaveAttribute('hreflang', 'nl-BE');
+        await expect(chapter).toHaveAccessibleDescription(readerLanguage);
+      }
+    }
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
   }
 });
 
 test('the Executive Journal opens all 33 pages without a reader account', async ({page, browser}) => {
-  await page.emulateMedia({reducedMotion:'no-preference'});
-  for (const prefix of ['/', '/fr/', '/en/']) {
+  await page.emulateMedia({reducedMotion:'reduce'});
+  const locales = [
+    ['/', 'Terug naar Executive Journal', 'nl-BE'],
+    ['/fr/', 'Retour à Executive Journal', 'fr-BE'],
+    ['/en/', 'Back to Executive Journal', 'en-GB'],
+  ];
+  for (const [prefix, returnLabel, lang] of locales) {
     await page.goto(new URL(prefix + 'executive-journal/', baseURL).href);
     await expect(page.locator('main')).toContainText(/novemb(?:er|re) 2026/i);
     await expect(page.locator('[data-journal-access], [data-journal-dialog], [data-journal-reader]')).toHaveCount(0);
@@ -771,10 +788,11 @@ test('the Executive Journal opens all 33 pages without a reader account', async 
     const issueLink = page.locator('.ej-cover-foot a[href="/executive-journal/issue-2026-11.html#pagina-1"]');
     await expect(issueLink).toBeVisible();
     await issueLink.click();
-    const exit = page.getByRole('link', {name:'Terug naar Grow Faster'});
-    await expect(exit).toHaveAttribute('href', prefix);
+    const exit = page.getByRole('link', {name:returnLabel});
+    await expect(exit).toHaveAttribute('href', prefix + 'executive-journal/');
+    if (prefix !== '/') await expect(exit).toHaveAttribute('lang', lang);
     await exit.click();
-    await expect(page).toHaveURL(new URL(prefix, baseURL).href);
+    await expect(page).toHaveURL(new URL(prefix + 'executive-journal/', baseURL).href);
   }
   await page.goto(new URL('/executive-journal/issue-2026-11.html#pagina-1', baseURL).href);
   await expect(page.locator('main article[id^="pagina-"]')).toHaveCount(33);
@@ -789,40 +807,18 @@ test('the Executive Journal opens all 33 pages without a reader account', async 
   await expect(cover.getByRole('img')).toHaveAttribute('alt', /Collega’s.*werkplanning/);
   await expect(previous).toBeDisabled();
   await expect(page.locator('#pagina-2')).toBeHidden();
-  const returnLink = page.getByRole('link', {name:'Terug naar Grow Faster'});
+  const returnLink = page.getByRole('link', {name:'Terug naar Executive Journal'});
   await expect(returnLink).toBeVisible();
-  await expect(returnLink).toHaveAttribute('href', '/');
+  await expect(returnLink).toHaveAttribute('href', '/executive-journal/');
   if (page.viewportSize().width >= 940) {
     const [left, front, right] = await Promise.all([previous.boundingBox(), cover.boundingBox(), next.boundingBox()]);
     expect(left.x + left.width).toBeLessThanOrEqual(front.x + 1);
     expect(right.x).toBeGreaterThanOrEqual(front.x + front.width - 1);
   }
-  const turn = await next.evaluate(button => {
-    const animate = Element.prototype.animate;
-    let leafAnimation;
-    // WebKit can leave a new animation pending until the next rendering frame.
-    Element.prototype.animate = function (...args) {
-      const animation = animate.apply(this, args);
-      if (this.matches('.reader-turn-leaf')) leafAnimation = animation;
-      return animation;
-    };
-    try {
-      button.click();
-    } finally {
-      Element.prototype.animate = animate;
-    }
-    return {
-      faces: document.querySelectorAll('.reader-turn-leaf .reader-turn-face').length,
-      transforms: leafAnimation?.effect.getKeyframes().map(frame => frame.transform),
-      duration: leafAnimation?.effect.getTiming().duration,
-    };
-  });
-  expect(turn.faces).toBe(2);
-  expect(turn.transforms).toHaveLength(2);
-  expect(turn.transforms[1]).toContain('rotateY(-180deg)');
-  expect(turn.duration).toBeGreaterThan(0);
-  await expect(page.locator('.reader-turn')).toHaveCount(0);
-  await page.emulateMedia({reducedMotion:'reduce'});
+  await next.press('Enter');
+  await expect(page).toHaveURL(new URL('/executive-journal/issue-2026-11.html#pagina-2', baseURL).href);
+  await expect(page.locator('.reader-position')).toHaveText('2–3 / 33');
+  await expect(next).toBeFocused();
   await expect(page.locator('#pagina-2')).toBeVisible();
   await expect(page.locator('#pagina-3')).toBeVisible();
   await expect(cover).toBeHidden();
@@ -842,10 +838,12 @@ test('the Executive Journal opens all 33 pages without a reader account', async 
   const photoPages = await photos.evaluateAll(images => images.map(image => image.closest('article').id));
   for (const id of photoPages) {
     await page.goto(new URL('/executive-journal/issue-2026-11.html#' + id, baseURL).href);
-    const image = page.locator('#' + id + ' img');
-    await expect(image).toBeVisible();
+    const sheet = page.locator('#' + id);
+    await sheet.scrollIntoViewIfNeeded();
+    const image = sheet.locator('img');
     await image.scrollIntoViewIfNeeded();
     await expect.poll(() => image.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+    await expect(image).toBeVisible();
   }
   await page.goto(new URL('/executive-journal/issue-2026-11.html#pagina-33', baseURL).href);
   await expect(page.locator('#pagina-33')).toBeVisible();
@@ -857,15 +855,22 @@ test('the Executive Journal opens all 33 pages without a reader account', async 
   await expect(page.locator('#pagina-33')).toBeHidden();
   await page.keyboard.press('ArrowRight');
   await expect(page.locator('#pagina-33')).toBeVisible();
+  await page.emulateMedia({media:'print'});
+  await expect(page.locator('.reader-bar')).toBeHidden();
+  await expect(previous).toBeHidden();
+  await expect(next).toBeHidden();
+  await expect(cover).toBeVisible();
+  await expect(page.locator('#pagina-33')).toBeVisible();
+  await page.emulateMedia({media:'screen'});
   await returnLink.click();
-  await expect(page).toHaveURL(new URL('/', baseURL).href);
+  await expect(page).toHaveURL(new URL('/executive-journal/', baseURL).href);
 
   const fallback = await browser.newContext({javaScriptEnabled: false, viewport: {width: 320, height: 720}});
   try {
     const reader = await fallback.newPage();
     await reader.goto(new URL('/executive-journal/issue-2026-11.html#pagina-33', baseURL).href);
     await expect(reader.getByRole('button', {name:'Volgende pagina'})).toHaveCount(0);
-    await expect(reader.getByRole('link', {name:'Terug naar Grow Faster'})).toHaveAttribute('href', '/');
+    await expect(reader.getByRole('link', {name:'Terug naar Executive Journal'})).toHaveAttribute('href', '/executive-journal/');
     await expect(reader.locator('#pagina-1')).toBeVisible();
     await expect(reader.locator('#pagina-33')).toBeVisible();
     await expect(reader.locator('#pagina-33 .copy p').first()).toHaveCSS('font-size', '16px');
@@ -875,3 +880,158 @@ test('the Executive Journal opens all 33 pages without a reader account', async 
   }
 });
 
+async function observeJournalMotion(page, forceFallback = false) {
+  await page.addInitScript(({forceFallback}) => {
+    const trace = window.journalMotionTrace = [];
+    const start = document.startViewTransition;
+    if (forceFallback) {
+      Object.defineProperty(document, 'startViewTransition', {value:undefined});
+    } else if (typeof start === 'function') {
+      document.startViewTransition = function (update) {
+        const root = document.documentElement;
+        const entry = {mode:root.dataset.readerTransition, scroll:scrollY};
+        trace.push(entry);
+        const transition = start.call(this, update);
+        transition.ready.then(() => {
+          const incoming = getComputedStyle(root, '::view-transition-new(reader-spread)');
+          entry.name = incoming.animationName;
+          entry.enter = incoming.getPropertyValue('--reader-enter-x').trim();
+          entry.duration = parseFloat(incoming.animationDuration) * (incoming.animationDuration.endsWith('ms') ? 1 : 1000);
+        }, () => {});
+        transition.finished.then(() => { entry.finished = true; }, () => {});
+        return transition;
+      };
+    }
+    const animate = Element.prototype.animate;
+    if (typeof animate === 'function') {
+      Element.prototype.animate = function (...args) {
+        const animation = animate.apply(this, args);
+        if (this.id === 'journal-spread') {
+          window.journalFallbackAnimation = animation;
+          const frame = animation.effect.getKeyframes()[0];
+          trace.push({duration:animation.effect.getTiming().duration, transform:frame.transform});
+        }
+        return animation;
+      };
+    }
+  }, {forceFallback});
+}
+
+test('the Executive Journal animates only the reading area and keeps mobile spread navigation in place', async ({page}) => {
+  await page.setViewportSize({width:390, height:844});
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await observeJournalMotion(page);
+  const issue = new URL('/executive-journal/issue-2026-11.html', baseURL).href;
+  await page.goto(issue + '#pagina-3', {waitUntil:'domcontentloaded'});
+  await expect(page.locator('#pagina-3')).toBeVisible();
+  await page.locator('#pagina-3').scrollIntoViewIfNeeded();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
+  const startScroll = await page.evaluate(() => scrollY);
+  const native = await page.evaluate(() => typeof document.startViewTransition === 'function' &&
+    CSS.supports('selector(::view-transition-new(reader-spread))'));
+  const trace = () => page.evaluate(() => window.journalMotionTrace);
+  expect(await trace()).toEqual([]);
+
+  await page.keyboard.press('ArrowRight');
+  await expect(page).toHaveURL(issue + '#pagina-4');
+  await expect(page.locator('#pagina-4')).toBeVisible();
+  await expect(page.locator('#pagina-3')).toBeHidden();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+  if (native) {
+    await expect.poll(trace).toMatchObject([{mode:'next', scroll:startScroll, name:'reader-slide-in', enter:'16px', duration:200, finished:true}]);
+  }
+
+  await page.getByRole('button', {name:'Vorige pagina'}).click();
+  await expect(page).toHaveURL(issue + '#pagina-2');
+  await expect(page.locator('.reader-position')).toHaveText('2–3 / 33');
+  if (native) {
+    await expect.poll(trace).toMatchObject([{mode:'next'}, {mode:'previous', name:'reader-slide-in', enter:'-16px', duration:200, finished:true}]);
+  }
+
+  const chapter = page.getByRole('combobox', {name:'Ga naar'});
+  await chapter.focus();
+  await chapter.selectOption('4');
+  await expect(page).toHaveURL(issue + '#pagina-4');
+  await expect(page.locator('#pagina-4')).toBeVisible();
+  await expect(chapter).toBeFocused();
+  if (native) {
+    await expect.poll(trace).toMatchObject([{mode:'next'}, {mode:'previous'},
+      {mode:'chapter', name:'reader-fade-in', enter:'', duration:180, finished:true}]);
+  }
+
+  await chapter.selectOption('3');
+  await expect(page).toHaveURL(issue + '#pagina-3');
+  await expect(page.locator('#pagina-3')).toBeVisible();
+  if (native) await expect.poll(async () => (await trace())[3]?.finished).toBe(true);
+  await page.getByRole('link', {name:/Wat de procesdata vertellen/}).press('Enter');
+  await expect(page).toHaveURL(issue + '#pagina-17');
+  await expect(page.locator('#pagina-17 h1')).toBeFocused();
+  if (native) await expect.poll(async () => (await trace())[4]).toMatchObject(
+    {mode:'chapter', name:'reader-fade-in', enter:'', duration:180, finished:true});
+  await expect(page.locator('.reader-turn')).toHaveCount(0);
+});
+
+test('the Executive Journal keeps the latest page and preserves history with reduced motion', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await observeJournalMotion(page);
+  const issue = new URL('/executive-journal/issue-2026-11.html', baseURL).href;
+  await page.goto(issue + '#pagina-2', {waitUntil:'domcontentloaded'});
+  const next = page.getByRole('button', {name:'Volgende pagina'});
+  await next.focus();
+  await next.evaluate(button => {
+    button.click();
+    button.click();
+  });
+  await expect(page).toHaveURL(issue + '#pagina-6');
+  await expect(page.locator('.reader-position')).toHaveText('6–7 / 33');
+  await expect(next).toBeFocused();
+
+  const traceSize = () => page.evaluate(() => window.journalMotionTrace.length);
+  const turns = await traceSize();
+  await page.goBack();
+  await expect(page).toHaveURL(issue + '#pagina-4');
+  await expect(page.locator('.reader-position')).toHaveText('4–5 / 33');
+  await page.goBack();
+  await expect(page).toHaveURL(issue + '#pagina-2');
+  await expect(page.locator('.reader-position')).toHaveText('2–3 / 33');
+  await page.goForward();
+  await expect(page).toHaveURL(issue + '#pagina-4');
+  await expect(page.locator('.reader-position')).toHaveText('4–5 / 33');
+
+  expect(await traceSize()).toBe(turns);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.getByRole('button', {name:'Vorige pagina'}).click();
+  await expect(page).toHaveURL(issue + '#pagina-2');
+  const contents = page.getByRole('link', {name:/Wat de procesdata vertellen/});
+  await contents.press('Enter');
+  await expect(page).toHaveURL(issue + '#pagina-17');
+  await expect(page.locator('#pagina-17 h1')).toBeFocused();
+  expect(await traceSize()).toBe(0);
+});
+
+test('the Executive Journal navigates without native View Transitions', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await observeJournalMotion(page, true);
+  const issue = new URL('/executive-journal/issue-2026-11.html', baseURL).href;
+  await page.goto(issue + '#pagina-1', {waitUntil:'domcontentloaded'});
+  await page.getByRole('button', {name:'Volgende pagina'}).click();
+  await expect(page).toHaveURL(issue + '#pagina-2');
+  await expect(page.locator('.reader-position')).toHaveText('2–3 / 33');
+  await expect(page.locator('.reader-turn')).toHaveCount(0);
+  await expect(page.locator('article[id^="pagina-"]')).toHaveCount(33);
+  if (await page.evaluate(() => typeof Element.prototype.animate === 'function')) {
+    const [{duration, transform}] = await page.evaluate(() => window.journalMotionTrace);
+    expect(duration).toBe(200);
+    expect(transform).toBe('translateX(16px)');
+    await page.evaluate(() => {
+      const animation = window.journalFallbackAnimation;
+      animation.pause();
+      animation.currentTime = 20;
+    });
+    await page.emulateMedia({media:'print'});
+    const spread = page.locator('#journal-spread');
+    await expect(spread).toHaveCSS('opacity', '1');
+    await expect(spread).toHaveCSS('transform', 'none');
+  }
+});

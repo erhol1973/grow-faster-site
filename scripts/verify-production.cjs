@@ -65,6 +65,97 @@ async function verifyRadarPublicSurface(page,origin='https://grow-faster.be'){
   }finally{page.off('request',requestListener);}
 }
 
+async function verifyDestination(page, response, site, route, language, failure) {
+  const expectedUrl = site + route;
+  const expectedCanonical = productionOrigin + route.split('#')[0];
+  const actual = await page.evaluate(() => ({
+    language: document.documentElement.lang,
+    canonical: document.querySelector('link[rel="canonical"]')?.getAttribute('href') ?? null,
+  })).catch(() => ({language:null, canonical:null}));
+  const evidence = {
+    route,
+    status: response?.status() ?? null,
+    finalUrl: page.url(),
+    language: actual.language,
+    expectedLanguage: language,
+    canonical: actual.canonical,
+    expectedCanonical,
+    release: process.env.GITHUB_SHA ?? 'local',
+  };
+  if (failure || evidence.status !== 200 || evidence.finalUrl !== expectedUrl ||
+      actual.language !== language || actual.canonical !== expectedCanonical) {
+    throw Error('Unexpected published page ' + JSON.stringify(evidence), {cause:failure});
+  }
+  return evidence;
+}
+
+async function followJourney(page, link, site, route, language) {
+  let response;
+  let failure;
+  try {
+    [response] = await Promise.all([
+      page.waitForResponse(candidate => candidate.request().isNavigationRequest() &&
+        candidate.frame() === page.mainFrame() && ![301, 302, 303, 307, 308].includes(candidate.status())),
+      link.press('Enter'),
+    ]);
+    const documentUrl = new URL(response.url());
+    await page.waitForURL(url => url.origin === documentUrl.origin &&
+      url.pathname === documentUrl.pathname && url.search === documentUrl.search,
+    {waitUntil:'domcontentloaded'});
+  } catch (error) {
+    failure = error;
+  }
+  return verifyDestination(page, response, site, route, language, failure);
+}
+
+async function verifyLocaleJourneys(page, site, {route:home, lang, challenges, locale}) {
+  const destinations = [];
+  const services = publicPrimary[locale][0][0];
+  const contact = home + 'contact/';
+  const blog = home + 'blog/';
+  const journal = home + 'executive-journal/';
+  const deepCase = services + '#erp-praktijkcase';
+  const deepDiagnosis = services + '#diagnose-start';
+  const hero = page.locator('.hero-journeys');
+  const reading = page.locator('#verder-lezen');
+
+  destinations.push(await followJourney(page, hero.locator('a[href="' + challenges + '"]'), site, challenges, lang));
+  destinations.push(await followJourney(page, page.locator('#directievraagstukken + .route-actions .action'), site, deepDiagnosis, lang));
+  if (await page.locator('#diagnose-start p').count() !== 2 ||
+      await page.locator('#diagnose-uitkomst li').count() !== 3) {
+    throw Error('Diagnosis preparation or deliverables missing ' + JSON.stringify(destinations.at(-1)));
+  }
+  destinations.push(await followJourney(page, page.locator('#diagnose-start + .route-actions .action'), site, contact, lang));
+
+  await page.goto(site + home, {waitUntil:'domcontentloaded'});
+  destinations.push(await followJourney(page, hero.locator('a[href="' + deepCase + '"]'), site, deepCase, lang));
+  if (await page.locator('#erp-praktijkcase .service-case-metrics > li').count() !== 4) {
+    throw Error('ERP measurements missing ' + JSON.stringify(destinations.at(-1)));
+  }
+
+  await page.goto(site + home, {waitUntil:'domcontentloaded'});
+  destinations.push(await followJourney(page, reading.locator('a[href="' + blog + '"]'), site, blog, lang));
+  if (await page.locator('main .blog-card').count() !== 6) {
+    throw Error('Blog topics missing ' + JSON.stringify(destinations.at(-1)));
+  }
+
+  await page.goto(site + home, {waitUntil:'domcontentloaded'});
+  destinations.push(await followJourney(page, reading.locator('a[href="' + journal + '"]'), site, journal, lang));
+  if (await page.locator('main .ej-cover-sample').getAttribute('href') !== journalIssuePath + '#pagina-1') {
+    throw Error('Current Executive Journal issue missing ' + JSON.stringify(destinations.at(-1)));
+  }
+  return destinations;
+}
+
+async function verifyPublicJourneys(page, site = productionOrigin) {
+  const results = [];
+  for (const locale of seiLocales) {
+    await page.goto(site + locale.route, {waitUntil:'domcontentloaded'});
+    results.push(...await verifyLocaleJourneys(page, site, locale));
+  }
+  return results;
+}
+
 async function verifySeiHomepage(page, site = productionOrigin) {
   const headings = await readReleaseHeadings(page);
   const response = await page.goto(site + '/');
@@ -115,11 +206,14 @@ async function verifySeiHomepage(page, site = productionOrigin) {
       throw Error('Home logo or Challenges footer link unavailable in ' + lang);
     }
     for (const route of [...menu.map(([href]) => href), challenges, mining]) {
-      const destination = await page.goto(site + route);
-      if (destination?.status() !== 200 || await page.locator('html').getAttribute('lang') !== lang ||
-          await page.locator('link[rel=canonical]').getAttribute('href') !== productionOrigin + route) {
-        throw Error('Unexpected published page at ' + route);
+      let destination;
+      let failure;
+      try {
+        destination = await page.goto(site + route);
+      } catch (error) {
+        failure = error;
       }
+      await verifyDestination(page, destination, site, route, lang, failure);
       if (route === menu[0][0] && (
           !await page.locator('header .sei-topics').isVisible() ||
           JSON.stringify(await page.locator('header .sei-topics a').evaluateAll(links =>
@@ -169,7 +263,7 @@ async function verifySeiHomepage(page, site = productionOrigin) {
       results.push({route, language:lang, status:200});
     }
     await page.goto(site + path);
-    results.push({route:path, language:lang, reveal:'passed', contact:lang === 'nl-BE' ? 'contact page and email' : 'mailto'});
+    results.push({route:path, language:lang, reveal:'passed', contact:'contact page and email'});
   }
   return results;
 }
@@ -195,6 +289,7 @@ async function main(){
     const page=await browser.newPage();await page.addInitScript(()=>{localStorage.setItem('avs-lang','nl');localStorage.setItem('avs-consent',JSON.stringify({v:4,ext:false,ana:false,ts:Date.now()}))});
     const errors=[];page.on('pageerror',e=>errors.push(e.message));const results=[];
     results.push(...await verifySeiHomepage(page));
+    results.push(...await verifyPublicJourneys(page));
     results.push(await verifyPublicJournal(page));
     for(const route of require('./sei-public-surface.cjs').retiredRoutes){
       const prior=await page.request.get('https://grow-faster.be'+route+'?release-check='+Date.now(),{maxRedirects:0});
@@ -204,5 +299,5 @@ async function main(){
     if(errors.length)throw Error(errors.join('\n')); fs.mkdirSync('reports',{recursive:true});fs.writeFileSync('reports/production-smoke.json',JSON.stringify({results,errors,at:new Date().toISOString()},null,2));
   }finally{await browser.close()}
 }
-module.exports={verifyRadarPublicSurface,getRadarPublicPayload,verifySeiHomepage,readReleaseHeadings};
+module.exports={verifyRadarPublicSurface,getRadarPublicPayload,verifySeiHomepage,readReleaseHeadings,verifyDestination,verifyPublicJourneys};
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});

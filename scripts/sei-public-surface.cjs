@@ -41,7 +41,14 @@ const commercialPages = [
   'en/contact/index.html',
 ];
 
+const approachDetails = [
+  'framework/volledige-aanpak/index.html',
+  'fr/framework/demarche-complete/index.html',
+  'en/framework/full-approach/index.html',
+];
+
 const publicFiles = [
+  ...approachDetails,
   ...commercialPages,
   '.nojekyll', 'CNAME', '404.html', 'index.html', 'fr/index.html', 'en/index.html',
   'favicon.ico', 'img/favicon.svg', 'img/grow-faster-logo-light.svg', 'img/grow-faster-logo-dark.svg',
@@ -209,4 +216,4 @@ function assertSeiPublicSurface(root) {
   }
 }
 
-module.exports = {publicFiles, blogPages, commercialPages, retiredRoutes, assertSeiPublicSurface, hasRetiredPositioning};
+module.exports = {publicFiles, blogPages, commercialPages, approachDetails, retiredRoutes, assertSeiPublicSurface, hasRetiredPositioning};

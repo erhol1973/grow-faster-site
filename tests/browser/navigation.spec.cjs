@@ -39,11 +39,11 @@ for (const journey of executiveJourneys) {
   });
 }
 
-test('the public verifier follows all 18 commercial link destinations', async ({page, baseURL}, testInfo) => {
+test('the public verifier follows all 27 commercial link destinations', async ({page, baseURL}, testInfo) => {
   test.skip(testInfo.project.name !== 'chromium', 'The public verifier uses desktop Chromium');
   const results = await verifyPublicJourneys(page, baseURL);
   expect(results.map(({language, status}) => [language, status])).toEqual(
-    ['nl-BE', 'fr-BE', 'en-GB'].flatMap(language => Array.from({length:6}, () => [language, 200])),
+    ['nl-BE', 'fr-BE', 'en-GB'].flatMap(language => Array.from({length:9}, () => [language, 200])),
   );
 });
 

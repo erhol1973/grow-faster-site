@@ -87,3 +87,38 @@
 }
 
 .service-topics .sei-topics-inner {scroll-padding-inline:40%}
+
+.approach-entry {padding-block:clamp(1.5rem,4vw,4rem)}
+.approach-entry h1 {max-width:20ch;margin:.25rem 0 .65rem;font-size:clamp(2rem,4.5vw,4.25rem)}
+.approach-entry .lead {max-width:62ch;margin:0}
+.approach-back {display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+.approach-choices {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:clamp(.65rem,1.5vw,1.2rem);
+  margin-top:clamp(1.15rem,3vw,2.5rem);
+}
+.approach-choice {
+  display:grid;
+  align-content:start;
+  gap:.25rem;
+  min-inline-size:0;
+  padding:clamp(.75rem,2vw,1.7rem);
+  border:1px solid #c0d3e6;
+  border-radius:.75rem;
+  background:#edf4fc;
+  color:var(--ink);
+  text-decoration:none;
+}
+.approach-choice:nth-child(2) {border-color:#b8d5ca;background:#e8f4ef}
+.approach-choice:nth-child(3) {grid-column:1 / -1;border-color:#e1c9b8;background:#faf0e8}
+.approach-choice-title {font-weight:750;font-size:clamp(1.05rem,2vw,1.3rem)}
+.approach-choice:hover .approach-choice-title {text-decoration:underline;text-underline-offset:.2em}
+.approach-detail-steps {grid-template-columns:1fr;max-width:76ch}
+.approach-detail-steps > li > ul {margin:0 0 1rem;padding-inline-start:1.25rem}
+.approach-detail-steps > li > ul > li {border:0;padding:0;margin-block:.6rem}
+.approach-detail-steps + .approach-model {max-width:64rem}
+@media (max-width:40rem) {
+  .approach-choices {grid-template-columns:minmax(0,1fr)}
+  .approach-entry .lead {line-height:1.45}
+}

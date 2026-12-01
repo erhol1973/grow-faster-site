@@ -270,6 +270,42 @@ test('the services submenu presents three offers on desktop and mobile', async (
   }
 });
 
+test('the homepage decision diagram follows four steps and loops back to the explanation', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'reduce'});
+  for (const route of ['/', '/fr/', '/en/']) {
+    const home = new URL(route, baseURL).href;
+    await page.setViewportSize({width:1440,height:900});
+    await page.goto(home + '#approach');
+    const model = page.locator('#approach figure');
+    const stages = model.locator('.model-flow > li');
+    await expect(stages).toHaveCount(4);
+    await expect(stages.locator('.model-arrow')).toHaveCount(3);
+    await expect(model.locator('.outcomes dt')).toHaveCount(3);
+    const paints = await stages.evaluateAll(nodes => nodes.map(node => getComputedStyle(node).backgroundColor));
+    expect(new Set(paints).size).toBe(4);
+    const desktop = await stages.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().top));
+    expect(new Set(desktop).size).toBe(1);
+    await page.setViewportSize({width:320,height:568});
+    const mobile = await stages.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().top));
+    expect(new Set(mobile).size).toBe(4);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    const loop = model.locator('.model-loop');
+    await expect(loop).toHaveAttribute('href', '#model-verify');
+    expect((await loop.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    await loop.press('Enter');
+    const destination = stages.nth(1).getByRole('heading');
+    await expect(destination).toBeFocused();
+    await expect(page).toHaveURL(home + '#model-verify');
+    await expect(destination).toBeInViewport();
+    await page.locator('#approach .model-case[href="#case"]').press('Enter');
+    await expect(page).toHaveURL(home + '#case');
+    const method = route + 'framework/#twee-sporen';
+    await page.locator('#approach .model-case[href="' + method + '"]').press('Enter');
+    await expect(page).toHaveURL(new URL(method, baseURL).href);
+    await expect(page.locator('#twee-sporen')).toBeVisible();
+  }
+});
+
 test('homepage entry points fit on the first mobile screen and precede the customer example', async ({page}) => {
   const routes = [
     ['/', ['/uitdagingen/', '/framework/', '/diensten/#diagnose-start']],

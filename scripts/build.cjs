@@ -69,6 +69,19 @@ for (const file of publicFiles.filter(file => file.endsWith('index.html') && (!r
   const menu = renderSiteMenu(html, file);
   if (menu !== html) fs.writeFileSync(target, menu);
 }
+// Home uses the same shell rules, in their original cascade order, in one request.
+const homeStyles = path.join(out, 'assets/sei-homepage.css');
+const shellStyles = path.join(out, 'assets/sei-shell.css');
+const bundled = Buffer.concat([readRegularFile(shellStyles), Buffer.from('\n'), readRegularFile(homeStyles)]);
+fs.writeFileSync(homeStyles, bundled);
+const version = createHash('sha256').update(bundled).digest('hex').slice(0, 12);
+const links = /  <link rel="stylesheet" href="\/assets\/sei-shell\.css\?[^"]+">\r?\n  <link rel="stylesheet" href="\/assets\/sei-homepage\.css\?[^"]+">/;
+for (const file of ['index.html', 'fr/index.html', 'en/index.html']) {
+  const target = path.join(out, file);
+  const html = readRegularFile(target).toString('utf8');
+  if (!links.test(html)) throw Error('Expected homepage styles on ' + file);
+  fs.writeFileSync(target, html.replace(links, '  <link rel="stylesheet" href="/assets/sei-homepage.css?v=' + version + '">'));
+}
 if (!reference) assertSeiPublicSurface(out);
 assertPublicArtifact(out);
 fs.renameSync(out,destination);

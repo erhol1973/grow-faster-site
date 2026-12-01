@@ -7,8 +7,10 @@ test('every menu destination stays within its 85KB HTML transfer budget',()=>{
   const publicMenu = Object.values(navigation.publicPrimary).flat().map(([route]) => route.slice(1) || navigation.home);
   for(const file of [...new Set([...publicMenu,...navigation.pages,...navigation.primary,...navigation.retained,...navigation.homeLocales,navigation.homeArchive,'workshop.html'])].map(p=>p.endsWith('/')?p+'index.html':p))assert.ok(fs.statSync(path.join(root,file)).size<=85000,`${file} exceeds 85KB HTML budget`);
 });
-test('the SEI homepage loads a small dedicated stylesheet and local font',()=>{
-  const budgets={'assets/sei-homepage.css':7500,'assets/sei-home-language.js':750,'assets/fonts/hanken-grotesk-latin.woff2':40000};
+test('the SEI homepage has small authored styles and a local font',()=>{
+  const authored = fs.statSync(path.join(__dirname,'../assets/sei-homepage.css')).size;
+  assert.ok(authored <= 7500, 'authored homepage styles exceed their 7500-byte budget');
+  const budgets={'assets/sei-home-language.js':750,'assets/fonts/hanken-grotesk-latin.woff2':40000};
   for(const [file,limit] of Object.entries(budgets))assert.ok(fs.statSync(path.join(root,file)).size<=limit,`${file} exceeds its ${limit}-byte budget`);
 });
 // 25 Nov 2026: assets/home.css and assets/i18n-home.js (homepage redesign) join the measured set with 16 KB budgets each; existing budgets unchanged.
@@ -28,7 +30,7 @@ test('each SEI homepage stays below its combined CSS and JS gzip budget', () => 
     const html = fs.readFileSync(path.join(root, file), 'utf8');
     const urls = [...html.matchAll(/(?:src|href)="(\/assets\/[^"?]+\.(?:css|js))(?:\?[^"]*)?"/g)];
     const assets = new Set(urls.map(match => match[1]));
-    assert.ok(assets.size, file + ' has no measured assets');
+    assert.deepEqual([...assets].filter(asset => asset.endsWith('.css')), ['/assets/sei-homepage.css'], file + ' requests one stylesheet for the original shell and homepage rules');
     let bytes = 0;
     for (const asset of assets) bytes += gzipSync(fs.readFileSync(path.join(root, asset))).length;
     assert.ok(bytes <= budget, file + ' requests ' + bytes + ' compressed CSS/JS bytes');

@@ -24,6 +24,13 @@
 .route-band caption {text-align:left;font-weight:700;padding-bottom:.75rem}
 .route-band td,.route-band th {padding:.9rem .65rem;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
 .route-band thead {background:var(--ink);color:white}
+.result-case {padding-block:clamp(2rem,4vw,4rem)}
+.result-case h2 {max-width:31ch}
+.result-case p:not(.product) {max-width:66ch}
+.result-case-summary {display:grid;gap:1rem 2rem;max-width:66rem;margin:1.2rem 0 1rem}
+.result-case-summary div {border-inline-start:2px solid #4786b3;padding-inline-start:1rem}
+.result-case-summary dt {color:var(--blue);font-weight:750}
+.result-case-summary dd {margin:0;color:var(--muted)}
 .route-question {border-block-end:1px solid var(--line)}
 .route-question summary {padding:.9rem 0;font-weight:700;cursor:pointer}
 .route-question p {margin:0 0 1rem}
@@ -32,5 +39,6 @@
 .route-address button {min-height:44px;background:var(--white);border:1px solid var(--blue);color:var(--blue);border-radius:3rem;padding:.35rem 1rem;font:inherit;cursor:pointer}
 .route-address [role=status] {flex-basis:100%;margin:0}
 @media(min-width:48.01rem) {
+  .result-case-summary {grid-template-columns:repeat(2,minmax(0,1fr))}
   .route-intro {grid-template-columns:1.05fr 1fr;gap:clamp(2rem,6vw,6rem)}
 }

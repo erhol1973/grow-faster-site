@@ -19,7 +19,7 @@
 .hero .lead {color:#c8daee;max-width:39ch;margin-bottom:1.9rem}
 .hero-photo {width:100%;max-height:60svh;object-fit:cover;object-position:center 22%}
 .hero nav {display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;font-weight:700;line-height:1.2}
-.case-link,main .sei-topics a {display:flex;align-items:center;min-height:44px;color:white}
+.case-link {display:flex;align-items:center;min-height:44px;color:white}
 .case-link {width:fit-content;gap:.55rem;text-underline-offset:.32em}
 #questions>div:first-child p {padding-block:.8rem;border-bottom:1px solid var(--line);margin:0;font-size:1.17rem}
 #case img,#about img {aspect-ratio:2.45}
@@ -53,7 +53,7 @@
 .darkband .case-link {margin-top:.5rem;color:#a8dbff}
 .darkband summary::marker {content:"+  "}
 .darkband details[open] summary::marker {content:"−  "}
-:is(.top,.hero,.darkband,main .sei-topics) :focus-visible {outline-color:white}
+:is(.top,.hero,.darkband) :focus-visible {outline-color:white}
 @media(max-width:48rem){
   .hero-grid {padding-block:clamp(1rem,5vw,2.5rem)}
   .hero h1 {font-size:clamp(1.8rem,8vw,3.8rem);margin-bottom:.6rem}
@@ -61,11 +61,7 @@
   .hero .lead {margin-bottom:.6rem;line-height:1.35}
   .scan {margin-top:0}
 }
-.sei-topics {background:#102e50;border-block:1px solid rgba(211,229,248,.25)}
-
-main .sei-topics {display:none}
-@media(max-width:75rem){
-  .top .sei-topics {display:none}
-  main .sei-topics {display:block}
-  main .sei-topics>div {flex-wrap:wrap;overflow:visible}
-}
+.sei-topics {background:#eef4fb;border-block:1px solid #ccdaea}
+.top .sei-topics a {color:#173957}
+.top .sei-topics a:focus-visible {outline-color:var(--blue)}
+.sei-topics-inner {scroll-padding-inline:40%}

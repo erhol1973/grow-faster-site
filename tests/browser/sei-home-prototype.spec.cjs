@@ -224,22 +224,34 @@ test('the services submenu keeps four clear destinations on desktop and mobile',
   ];
   const anchors = ['#diagnose-uitkomst', '#erp-praktijkcase', '#diagnose-geschiktheid'];
   for (const [service, contact, ...labels] of locales) {
-    for (const {width, size} of [{width:1440,size:'desktop'}, {width:390,size:'mobile'}]) {
+    for (const width of [320,390,1200,1440]) {
       await page.setViewportSize({width,height:900});
       await page.goto(new URL(service, baseURL).href);
-      const nav = page.locator(size === 'desktop'
-        ? 'header .service-topics-desktop'
-        : 'main .framework-intro + .service-topics-mobile');
-      await expect(nav).toBeVisible();
-      await expect(page.locator('.service-topics-' + (size === 'desktop' ? 'mobile' : 'desktop'))).toBeHidden();
+      const nav = page.locator('header.top > .sei-topics');
+      await expect(page.locator('.sei-topics')).toHaveCount(1);
+      await expect(nav).toBeInViewport();
+      if (width <= 1200) {
+        const toggle = page.locator('.menu-toggle');
+        await toggle.click();
+        await expect(nav).toBeHidden();
+        await toggle.press('Escape');
+        await expect(nav).toBeInViewport();
+      }
       const links = nav.locator('a');
       await expect(links).toHaveText(labels);
       expect(await links.evaluateAll(nodes => nodes.map(node => node.getAttribute('href'))))
         .toEqual([...anchors, contact]);
-      expect(await links.evaluateAll(nodes => nodes.every(node => {
-        const bounds = node.getBoundingClientRect();
-        return bounds.left >= 0 && bounds.right <= document.documentElement.clientWidth && bounds.height >= 44;
-      }))).toBe(true);
+      expect(await links.evaluateAll(nodes => nodes.every(node =>
+        node.getBoundingClientRect().height >= 44 &&
+        node.offsetTop === nodes[0].offsetTop))).toBe(true);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      if (width <= 390) {
+        const strip = nav.locator('.sei-topics-inner');
+        expect(await strip.evaluate(node => node.scrollWidth > node.clientWidth)).toBe(true);
+        await links.last().focus();
+        await expect(links.last()).toBeInViewport({ratio:0.95});
+        expect(await strip.evaluate(node => node.scrollLeft)).toBeGreaterThan(0);
+      }
       for (const anchor of anchors) {
         await nav.locator('a[href="' + anchor + '"]').press('Enter');
         await expect(page).toHaveURL(new URL(service + anchor, baseURL).href);
@@ -262,8 +274,9 @@ test('homepage entry points fit on the first mobile screen and precede the custo
   for (const [route, destinations] of routes) {
     await page.setViewportSize({width:1440,height:900});
     await page.goto(new URL(route, baseURL).href);
-    await expect(page.locator('.home-topics-desktop')).toBeVisible();
-    await expect(page.locator('.home-topics-mobile')).toBeHidden();
+    const topics = page.locator('header.top > .sei-topics');
+    await expect(page.locator('.sei-topics')).toHaveCount(1);
+    await expect(topics).toBeInViewport();
     const starts = page.locator('.hero-journeys a');
     await expect(starts).toHaveCount(3);
     expect(await starts.evaluateAll(links => links.map(link => link.getAttribute('href')))).toEqual(destinations);
@@ -272,6 +285,13 @@ test('homepage entry points fit on the first mobile screen and precede the custo
       // Load at the target width so mobile browsers compute text sizing for that screen.
       await page.goto(new URL(route, baseURL).href);
       await expect(starts).toHaveCount(3);
+      await expect(topics).toBeInViewport();
+      const toggle = page.locator('.menu-toggle');
+      await toggle.click();
+      await expect(topics).toBeHidden();
+      await toggle.press('Escape');
+      await expect(topics).toBeInViewport();
+      await expect(page.locator('.hero a.action')).toBeInViewport({ratio:1});
       await page.evaluate(async () => { await document.fonts.ready; });
       await expect.poll(() => starts.evaluateAll(links => links.flatMap(link => {
         const {top, bottom, left, right, height} = link.getBoundingClientRect();
@@ -281,20 +301,69 @@ test('homepage entry points fit on the first mobile screen and precede the custo
       })), {message:route + ' first screen at ' + viewport.width + ' × ' + viewport.height}).toEqual([]);
     }
     await expect(page.locator('.hero + #questions')).toBeVisible();
-    const mobile = page.locator('#questions + .home-topics-mobile');
-    await expect(page.locator('.home-topics-desktop')).toBeHidden();
-    await expect(mobile).toBeVisible();
-    await expect(mobile.locator('a')).toHaveCount(5);
-    expect(await mobile.locator('a').evaluateAll(links => links.every(link => {
-      const rect = link.getBoundingClientRect();
-      return rect.left >= 0 && rect.right <= document.documentElement.clientWidth;
-    }))).toBe(true);
-    await mobile.locator('a[href="#questions"]').press('Enter');
-    await expect(page).toHaveURL(new URL(route + '#questions', baseURL).href);
-    await expect(page.locator('#questions')).toBeFocused();
+    const anchors = ['#questions','#approach','#techniques','#case','#about'];
+    const links = topics.locator('a');
+    expect(await links.evaluateAll(nodes => nodes.map(node => node.hash))).toEqual(anchors);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await links.last().focus();
+    await expect(links.last()).toBeInViewport({ratio:0.95});
+    for (const anchor of anchors) {
+      await topics.locator('a[href="' + anchor + '"]').press('Enter');
+      await expect(page).toHaveURL(new URL(route + anchor, baseURL).href);
+      await expect(page.locator(anchor)).toBeFocused();
+    }
     const vision = route === '/' ? '/visie/' : route + 'vision/';
     await page.locator('#questions a[href="' + vision + '"]').press('Enter');
     await expect(page).toHaveURL(new URL(vision, baseURL).href);
+  }
+});
+
+test('execution leads with the reported ERP case before the worked example', async ({page}) => {
+  const cases = [
+    ['/', '/diensten/', 'Gerapporteerde uitkomst'],
+    ['/fr/', '/fr/services/', 'Résultat rapporté'],
+    ['/en/', '/en/services/', 'Reported outcome'],
+  ];
+  for (const [prefix, services, outcome] of cases) {
+    await page.goto(new URL(prefix + 'uitvoering-resultaat/', baseURL).href);
+    const section = page.locator('main > .route-intro + #erp-resultaat');
+    await expect(section.getByRole('heading', {level:2})).toBeVisible();
+    await expect(section.locator('dt').last()).toHaveText(outcome);
+    const opening = await section.locator('.lead').innerText();
+    await expect(page.locator('#erp-resultaat ~ .route-band #outcome')).toBeVisible();
+    const jump = page.locator('.sei-topics a').first();
+    await expect(jump).toHaveAttribute('href', '#erp-resultaat');
+    await jump.press('Enter');
+    await expect(page).toHaveURL(new URL(prefix + 'uitvoering-resultaat/#erp-resultaat', baseURL).href);
+    await section.locator('a').press('Enter');
+    await expect(page).toHaveURL(new URL(services + '#erp-praktijkcase', baseURL).href);
+    const fullCase = page.locator('#erp-praktijkcase');
+    expect(await fullCase.locator('.lead').innerText()).toContain(opening);
+    await expect(fullCase.locator('.service-case-metrics > li')).toHaveCount(4);
+  }
+});
+
+test('contextual reading links distinguish the six challenges from the current Journal issue', async ({page}) => {
+  const locales = [
+    ['/', 'Zes directievraagstukken', 'Lees de huidige editie'],
+    ['/fr/', 'Six défis pour la direction', 'Lire l’édition en cours'],
+    ['/en/', 'Six leadership challenges', 'Read the current issue'],
+  ];
+  for (const [prefix, blogLabel, journalLabel] of locales) {
+    const home = new URL(prefix, baseURL).href;
+    await page.goto(home);
+    const reading = page.locator('#case #verder-lezen');
+    const blog = reading.getByRole('link', {name:blogLabel, exact:true});
+    await expect(blog).toHaveAttribute('href', prefix + 'blog/');
+    await blog.press('Enter');
+    await expect(page).toHaveURL(new URL(prefix + 'blog/', baseURL).href);
+    await expect(page.locator('main .blog-card')).toHaveCount(6);
+    await page.goto(home);
+    const journal = reading.getByRole('link', {name:journalLabel, exact:true});
+    await expect(journal).toHaveAttribute('href', prefix + 'executive-journal/');
+    await journal.press('Enter');
+    await expect(page).toHaveURL(new URL(prefix + 'executive-journal/', baseURL).href);
+    await expect(page.locator('main .ej-cover-sample')).toHaveAttribute('href', /^\/executive-journal\/issue-.*#pagina-1$/);
   }
 });
 

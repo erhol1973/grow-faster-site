@@ -90,7 +90,7 @@ const publicPagesWithMenu = publicFiles.filter(file => file.endsWith('index.html
 for (const [locale, links] of Object.entries(publicPrimary)) {
   const localized = file => (/^(fr|en)\//.exec(file)?.[1] ?? 'nl') === locale;
   const cases = publicPagesWithMenu.filter(localized).map(file => '/' + file.slice(0, -'index.html'.length));
-  test('published pages offer five destinations and a contact action in ' + locale, async ({page}) => {
+  test('published pages offer Home, five sections and a contact action in ' + locale, async ({page}) => {
     for (const [href] of links) {
       const response = await page.request.get(new URL(href, baseURL).href);
       expect(response.status(), href).toBe(200);
@@ -488,7 +488,7 @@ test('the language selector sits alongside the logo above the mobile menu', asyn
   }
 });
 
-test('mobile menu shows five inset rows plus Contact, the active section and a close icon', async ({page}) => {
+test('mobile menu shows Home, five sections, Contact, the active section and a close icon', async ({page}) => {
   for (const width of [320,390]) {
     await page.setViewportSize({width,height:844});
     for (const route of ['/diensten/','/fr/framework/','/en/executive-journal/']) {
@@ -503,7 +503,7 @@ test('mobile menu shows five inset rows plus Contact, the active section and a c
       const bounds = await panel.boundingBox();
       const rows = await panel.locator('a').evaluateAll(links =>
         links.map(link => link.getBoundingClientRect().toJSON()));
-      expect(rows).toHaveLength(6);
+      expect(rows).toHaveLength(7);
       rows.forEach((row,i) => {
         expect(row.x).toBe(rows[0].x);
         expect(row.width).toBe(rows[0].width);
@@ -514,6 +514,25 @@ test('mobile menu shows five inset rows plus Contact, the active section and a c
       });
       await toggle.click();
       await expect(page.locator('#site-menu')).toBeHidden();
+    }
+  }
+});
+
+test('Home and the logo lead to the same localized homepage', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'reduce'});
+  for (const [home, label] of [['/', 'Home'], ['/fr/', 'Accueil'], ['/en/', 'Home']]) {
+    for (const width of [320,1440]) {
+      await page.setViewportSize({width,height:844});
+      await page.goto(new URL(home + 'framework/', baseURL).href);
+      const toggle = page.locator('.menu-toggle');
+      if (await toggle.isVisible()) await toggle.click();
+      const homeLink = page.locator('.sections a').first();
+      await expect(homeLink).toHaveText(label);
+      await expect(homeLink).toHaveAttribute('href', home);
+      await expect(page.locator('.top .brand')).toHaveAttribute('href', home);
+      await homeLink.press('Enter');
+      await expect(page).toHaveURL(new URL(home, baseURL).href);
+      await expect(page.locator('.sections a[aria-current="page"]')).toHaveText(label);
     }
   }
 });
@@ -782,7 +801,10 @@ test('the Executive Journal offers the issue contents without the separate artic
     await page.goto(new URL(prefix, baseURL).href);
     const toggle = page.locator('.menu-toggle');
     if (await toggle.isVisible()) await toggle.click();
-    await page.locator('#site-menu').getByRole('link', {name:'Executive Journal', exact:true}).click();
+    const perspectives = prefix === '/' ? '/inzichten/' : prefix + 'perspectives/';
+    await page.locator('#site-menu a[href="' + perspectives + '"]').click();
+    await expect(page).toHaveURL(new URL(perspectives, baseURL).href);
+    await page.locator('main .structure-card[href="' + prefix + 'executive-journal/"]').click();
     const journal = new URL(prefix + 'executive-journal/', baseURL);
     await expect(page).toHaveURL(journal.href);
     await expect(page.locator('html')).toHaveAttribute('lang', lang);

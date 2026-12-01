@@ -84,7 +84,9 @@ const menus = {
 function renderSiteMenu(html, file) {
   const locale = /^(fr|en)\//.exec(file)?.[1] ?? 'nl';
   const route = '/' + file.replace(/index\.html$/, '');
+  const home = locale === 'nl' ? '/' : '/' + locale + '/';
   const localRoute = locale === 'nl' ? route : route.slice(3);
+  const homeLink = [home, locale === 'fr' ? 'Accueil' : 'Home'];
   const links = menus[locale];
   // Section landing pages own their existing deeper destinations.
   const parents = [
@@ -93,9 +95,9 @@ function renderSiteMenu(html, file) {
     [links[4][0], ['/blog/', '/executive-journal/', '/visie/', '/vision/']],
   ];
   const parent = parents.find(([, paths]) => paths.some(path => localRoute.startsWith(path)))?.[0];
-  const items = links.map(([href, label], index) => {
+  const items = [homeLink, ...links].map(([href, label]) => {
     const current = route === href ? ' aria-current="page"' : parent === href ? ' aria-current="true"' : '';
-    const action = index === links.length - 1 ? ' class="action"' : '';
+    const action = href === links.at(-1)[0] ? ' class="action"' : '';
     return '<a' + action + ' href="' + href + '"' + current + '>' + label + '</a>';
   }).join('');
   return html.replace(/(<nav class="sections" aria-label="[^"]+">)[\s\S]*?(<\/nav>)/,

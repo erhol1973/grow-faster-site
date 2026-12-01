@@ -7,6 +7,7 @@
   ],
   "publicPrimary": {
     "nl": [
+      ["/", "Home"],
       ["/uitdagingen/", "Uitdagingen"],
       ["/diensten/", "Diensten"],
       ["/framework/", "Werkwijze"],
@@ -15,6 +16,7 @@
       ["/contact/", "Bespreek uw strategisch doel"]
     ],
     "fr": [
+      ["/fr/", "Accueil"],
       ["/fr/defis/", "Défis"],
       ["/fr/services/", "Services"],
       ["/fr/framework/", "Démarche"],
@@ -23,6 +25,7 @@
       ["/fr/contact/", "Parlons de votre objectif"]
     ],
     "en": [
+      ["/en/", "Home"],
       ["/en/challenges/", "Challenges"],
       ["/en/services/", "Services"],
       ["/en/framework/", "How we work"],

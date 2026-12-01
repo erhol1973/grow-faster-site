@@ -6,9 +6,9 @@ const {publicPrimary} = require('../tests/navigation-cases.json');
 const productionOrigin = 'https://grow-faster.be';
 const journalIssuePath = '/executive-journal/issue-2026-11.html';
 const seiLocales = [
-  { route: '/', locale: 'nl', lang: 'nl-BE', sources: 'Bronnen', challenges: '/uitdagingen/' },
-  { route: '/fr/', locale: 'fr', lang: 'fr-BE', sources: 'Sources', challenges: '/fr/defis/' },
-  { route: '/en/', locale: 'en', lang: 'en-GB', sources: 'Evidence', challenges: '/en/challenges/' },
+  { route: '/', locale: 'nl', lang: 'nl-BE', sources: 'Bronnen', challenges: '/uitdagingen/', services: '/diensten/', perspectives: '/inzichten/' },
+  { route: '/fr/', locale: 'fr', lang: 'fr-BE', sources: 'Sources', challenges: '/fr/defis/', services: '/fr/services/', perspectives: '/fr/perspectives/' },
+  { route: '/en/', locale: 'en', lang: 'en-GB', sources: 'Evidence', challenges: '/en/challenges/', services: '/en/services/', perspectives: '/en/perspectives/' },
 ];
 
 async function readReleaseHeadings(page, sourceRoot = path.resolve(__dirname, '..')) {
@@ -108,9 +108,8 @@ async function followJourney(page, link, site, route, language) {
   return verifyDestination(page, response, site, route, language, failure);
 }
 
-async function verifyLocaleJourneys(page, site, {route:home, lang, challenges, locale}) {
+async function verifyLocaleJourneys(page, site, {route:home, lang, challenges, services}) {
   const destinations = [];
-  const services = publicPrimary[locale][1][0];
   const contact = home + 'contact/';
   const blog = home + 'blog/';
   const journal = home + 'executive-journal/';
@@ -180,7 +179,7 @@ async function verifySeiHomepage(page, site = productionOrigin) {
   const response = await page.goto(site + '/');
   if (response?.status() !== 200) throw Error('SEI homepage unavailable');
   const results = [];
-  for (const { route: path, locale, lang, sources, challenges } of seiLocales) {
+  for (const { route: path, locale, lang, sources, challenges, services, perspectives } of seiLocales) {
     if (new URL(page.url()).pathname !== path) {
       const picker = page.locator('.language-picker');
       await picker.locator('summary').click();
@@ -224,8 +223,6 @@ async function verifySeiHomepage(page, site = productionOrigin) {
         await page.locator('.bottom a[href="' + challenges + '"]').count() !== 1) {
       throw Error('Home logo or Challenges footer link unavailable in ' + lang);
     }
-    const services = menu[1][0];
-    const perspectives = menu[4][0];
     const hubLinks = [path + 'blog/', path + 'executive-journal/', path === '/' ? '/visie/' : path + 'vision/'];
     for (const route of [...menu.map(([href]) => href), mining, ...hubLinks]) {
       let destination;

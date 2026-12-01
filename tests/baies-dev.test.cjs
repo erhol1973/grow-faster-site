@@ -254,6 +254,13 @@ test('Radar build publishes only a complete policy-approved artifact and removes
   const files=require('node:vm').runInNewContext(expression,{blogPages,commercialPages,approachDetails,require:id=>{assert.equal(id,'../tests/legacy-redirects.json');return [];}});
   for(const file of files){const dest=policyPath.join(fixture,file);policyFs.mkdirSync(policyPath.dirname(dest),{recursive:true});policyFs.writeFileSync(dest,file==='executive-radar/index.html'?html:'');}
   for(const directory of ['assets','media','boek','img','books'])policyFs.mkdirSync(policyPath.join(fixture,directory),{recursive:true});policyFs.writeFileSync(policyPath.join(fixture,'assets/i18n.js'),'window.I18N={};\nwindow.I18N_HTML={};\n');
+  const homeStyleLinks = ['sei-shell.css', 'sei-homepage.css'].map(asset => {
+    policyFs.writeFileSync(policyPath.join(fixture,'assets',asset),'');
+    return '  <link rel="stylesheet" href="/assets/' + asset + '?v=fixture">';
+  }).join('\n');
+  for (const file of ['index.html', 'fr/index.html', 'en/index.html']) {
+    policyFs.writeFileSync(policyPath.join(fixture,file),homeStyleLinks);
+  }
   policyFs.copyFileSync(policyPath.join(policyRoot,'assets/i18n-orion.js'),policyPath.join(fixture,'assets/i18n-orion.js'));
   const run=()=>policyCp.spawnSync(process.execPath,['scripts/build.cjs','--reference'],{cwd:fixture,encoding:'utf8'});
   let result=run();assert.equal(result.status,0,result.stderr);const destination=policyPath.join(fixture,'dist-reference');assert.ok(policyFs.existsSync(policyPath.join(destination,'executive-radar/index.html')));assert.equal(policyFs.readFileSync(policyPath.join(destination,'baies-dev/index.html'),'utf8'),html);

@@ -91,7 +91,7 @@
 .approach-entry {padding-block:clamp(1.5rem,4vw,4rem)}
 .approach-entry h1 {max-width:20ch;margin:.25rem 0 .65rem;font-size:clamp(2rem,4.5vw,4.25rem)}
 .approach-entry .lead {max-width:62ch;margin:0}
-.approach-back {display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+.approach-back, .approach-diagnosis a {display:inline-flex;align-items:center;min-height:44px;font-weight:700}
 .approach-choices {
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));

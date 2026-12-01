@@ -158,7 +158,7 @@ test('compact menu returns keyboard focus on Escape and opens the selected page'
 test('Dutch leadership journey reaches the diagnosis, questions and email contact', async ({page}) => {
   await page.goto(baseURL);
   await page.locator('.hero a[href="/framework/"]').click();
-  await page.locator('.route-next a[href="/diagnose/"]').click();
+  await page.locator('.bottom a[href="/diagnose/"]').click();
   await expect(page.locator('h1')).toHaveText('Welke keuze kunt u na de diagnose maken?');
   await page.getByRole('link', {name:'Lees de veelgestelde vragen'}).click();
   const question = page.getByText('Wat kost een diagnose en hoe lang duurt ze?', {exact:true});
@@ -267,9 +267,9 @@ test('the services submenu keeps four clear destinations on desktop and mobile',
 
 test('homepage entry points fit on the first mobile screen and precede the customer example', async ({page}) => {
   const routes = [
-    ['/', ['/uitdagingen/', '/framework/', '/diensten/#erp-praktijkcase']],
-    ['/fr/', ['/fr/defis/', '/fr/framework/', '/fr/services/#erp-praktijkcase']],
-    ['/en/', ['/en/challenges/', '/en/framework/', '/en/services/#erp-praktijkcase']]
+    ['/', ['/uitdagingen/', '/framework/', '/diensten/#diagnose-start']],
+    ['/fr/', ['/fr/defis/', '/fr/framework/', '/fr/services/#diagnose-start']],
+    ['/en/', ['/en/challenges/', '/en/framework/', '/en/services/#diagnose-start']]
   ];
   for (const [route, destinations] of routes) {
     await page.setViewportSize({width:1440,height:900});
@@ -312,6 +312,13 @@ test('homepage entry points fit on the first mobile screen and precede the custo
       await expect(page).toHaveURL(new URL(route + anchor, baseURL).href);
       await expect(page.locator(anchor)).toBeFocused();
     }
+    const caseRoute = destinations[2].replace('#diagnose-start', '#erp-praktijkcase');
+    const caseLink = page.locator('#questions a[href="' + caseRoute + '"]');
+    await expect(caseLink).toBeVisible();
+    await caseLink.press('Enter');
+    await expect(page).toHaveURL(new URL(caseRoute, baseURL).href);
+    await expect(page.locator('#erp-praktijkcase .service-case-metrics > li')).toHaveCount(4);
+    await page.goto(new URL(route, baseURL).href);
     const vision = route === '/' ? '/visie/' : route + 'vision/';
     await page.locator('#questions a[href="' + vision + '"]').press('Enter');
     await expect(page).toHaveURL(new URL(vision, baseURL).href);
@@ -370,11 +377,11 @@ test('contextual reading links distinguish the six challenges from the current J
 test('the approach guides leaders from a target to a tested decision in all three languages', async ({page}) => {
   await page.emulateMedia({reducedMotion:'reduce'});
   const locales = [
-    ['/', 'Aanpak', 'Onze werkwijze', 'Wat u krijgt', 'Praktijkvoorbeeld'],
-    ['/fr/', 'Approche', 'Notre démarche', 'Ce que vous obtenez', 'Exemple pratique'],
-    ['/en/', 'Approach', 'How we work', 'What you get', 'Worked example'],
+    ['/', 'Aanpak', 'Onze werkwijze', 'Wat u krijgt', 'Praktijkvoorbeeld', 'volledige-aanpak', '/diensten/', '/uitdagingen/'],
+    ['/fr/', 'Approche', 'Notre démarche', 'Ce que vous obtenez', 'Exemple pratique', 'demarche-complete', '/fr/services/', '/fr/defis/'],
+    ['/en/', 'Approach', 'How we work', 'What you get', 'Worked example', 'full-approach', '/en/services/', '/en/challenges/'],
   ];
-  for (const [prefix, label, steps, output, example] of locales) {
+  for (const [prefix, label, steps, output, example, slug, services, challenges] of locales) {
     await page.goto(new URL(prefix,baseURL).href);
     const toggle = page.locator('.menu-toggle');
     if (await toggle.isVisible()) await toggle.click();
@@ -393,11 +400,30 @@ test('the approach guides leaders from a target to a tested decision in all thre
       await expect(section.getByRole('heading',{level:2})).toBeInViewport();
     }
     const methods = page.locator('.sei-topics');
-    const diagnosis = prefix === '/' ? '/diagnose/' : prefix + '#approach';
+    const diagnosis = services + '#diagnose-start';
     await expect(methods.locator('a[href="' + diagnosis + '"]')).toHaveCount(1);
     await expect(methods.getByRole('link',{name:'Process mining',exact:true})).toHaveAttribute('href',prefix + 'process-mining/');
-    await expect(page.locator('#dimensions ol.approach-model-steps > li')).toHaveCount(4);
+    const detail = prefix + 'framework/' + slug + '/';
+    const choices = page.locator('main > section:first-child .approach-choices a');
+    await expect(choices).toHaveCount(3);
+    expect(await choices.evaluateAll(links => links.map(link => link.getAttribute('href')))).toEqual([detail, diagnosis, challenges]);
     await expect(page.locator('#business-context-title')).toBeVisible();
+    await expect(page.locator('#contact a.action')).toHaveAttribute('href', prefix + 'contact/');
+    await expect(page.locator('#digitalisering-in-cijfers .evidence-chart')).toBeVisible();
+    await choices.nth(1).press('Enter');
+    await expect(page).toHaveURL(new URL(diagnosis, baseURL).href);
+    await expect(page.locator('#diagnose-start + .route-actions .action')).toHaveAttribute('href', prefix + 'contact/');
+    await page.goto(route);
+    await choices.last().press('Enter');
+    await expect(page).toHaveURL(new URL(challenges, baseURL).href);
+    await page.goto(route);
+    await choices.first().press('Enter');
+    await expect(page).toHaveURL(new URL(detail, baseURL).href);
+    await expect(page.locator('.sections [aria-current="true"]')).toHaveText(label);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://grow-faster.be' + detail);
+    expect(await page.locator('.language-options a').evaluateAll(links => links.map(link => link.getAttribute('href')))).toEqual(
+      locales.map(([language, , , , , detailSlug]) => language + 'framework/' + detailSlug + '/'));
+    await expect(page.locator('#dimensions ol.approach-model-steps > li')).toHaveCount(4);
     const suffix = prefix === '/' ? '' : '-' + prefix.split('/')[1];
     const image = '/img/grow-faster-operating-model' + suffix + '.webp';
     const model = page.locator('#dimensions .approach-model');
@@ -406,7 +432,8 @@ test('the approach guides leaders from a target to a tested decision in all thre
     await expect(model.locator('a')).toHaveAttribute('href', image);
     await expect(page.locator('#dimensions .approach-model-next a')).toHaveAttribute('href', prefix + 'blog/');
     expect((await page.request.get(new URL(image, baseURL).href)).ok()).toBeTruthy();
-    await expect(page.locator('#contact a.action')).toHaveAttribute('href',prefix + 'contact/');
+    await page.locator('.approach-back').press('Enter');
+    await expect(page).toHaveURL(route);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => innerWidth));
   }
 });
@@ -629,6 +656,7 @@ test('process mining is reachable from techniques and the framework in each lang
     await expect(page.locator('#example')).toBeInViewport();
     await expect(main.locator('a.action').last()).toHaveAttribute('href',home + 'contact/');
     await main.locator('a[href="' + home + 'framework/"]').click();
+    await page.locator('.approach-choices a').first().click();
     await page.locator('#dimensions .approach-model-steps a[href="' + destination + '"]').click();
     await expect(page).toHaveURL(new URL(destination, baseURL).href);
   }

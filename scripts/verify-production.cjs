@@ -118,6 +118,7 @@ async function verifyLocaleJourneys(page, site, {route:home, lang, challenges, l
   const deepDiagnosis = services + '#diagnose-start';
   const hero = page.locator('.hero-journeys');
   const reading = page.locator('#verder-lezen');
+  const approach = home + 'framework/';
 
   destinations.push(await followJourney(page, hero.locator('a[href="' + challenges + '"]'), site, challenges, lang));
   destinations.push(await followJourney(page, page.locator('#directievraagstukken + .route-actions .action'), site, deepDiagnosis, lang));
@@ -128,7 +129,25 @@ async function verifyLocaleJourneys(page, site, {route:home, lang, challenges, l
   destinations.push(await followJourney(page, page.locator('#diagnose-start + .route-actions .action'), site, contact, lang));
 
   await page.goto(site + home, {waitUntil:'domcontentloaded'});
-  destinations.push(await followJourney(page, hero.locator('a[href="' + deepCase + '"]'), site, deepCase, lang));
+  destinations.push(await followJourney(page, hero.locator('a[href="' + deepDiagnosis + '"]'), site, deepDiagnosis, lang));
+
+  await page.goto(site + home, {waitUntil:'domcontentloaded'});
+  destinations.push(await followJourney(page, hero.locator('a[href="' + approach + '"]'), site, approach, lang));
+  const choices = page.locator('.approach-choices a');
+  const detail = await choices.first().getAttribute('href');
+  if (!detail?.startsWith(approach) || detail === approach ||
+      JSON.stringify(await choices.evaluateAll(links => links.map(link => link.getAttribute('href')))) !==
+        JSON.stringify([detail, deepDiagnosis, challenges])) {
+    throw Error('Unexpected Approach choices ' + JSON.stringify(destinations.at(-1)));
+  }
+  destinations.push(await followJourney(page, choices.first(), site, detail, lang));
+  if (await page.locator('#dimensions ol.approach-model-steps > li').count() !== 4 ||
+      await page.locator('#dimensions .approach-model img').count() !== 1) {
+    throw Error('Approach steps or model unavailable ' + JSON.stringify(destinations.at(-1)));
+  }
+
+  await page.goto(site + home, {waitUntil:'domcontentloaded'});
+  destinations.push(await followJourney(page, page.locator('#questions a[href="' + deepCase + '"]'), site, deepCase, lang));
   if (await page.locator('#erp-praktijkcase .service-case-metrics > li').count() !== 4) {
     throw Error('ERP measurements missing ' + JSON.stringify(destinations.at(-1)));
   }
@@ -229,10 +248,10 @@ async function verifySeiHomepage(page, site = productionOrigin) {
       }
       if (route === approach && (
           await page.locator('#business-context-title').count() !== 1 ||
-          await page.locator('#dimensions ol.approach-model-steps > li').count() !== 4 ||
+          await page.locator('#dimensions h2').count() !== 1 ||
           await page.locator(`.sei-topics a[href="${mining}"]`).count() !== 1 ||
           await page.locator('#contact a.action').getAttribute('href') !== contact)) {
-        throw Error('Approach context, four work steps or links unavailable in ' + lang);
+        throw Error('Approach context, summary or links unavailable in ' + lang);
       }
       if (route === challenges && (await page.locator('main > .challenge').count() !== 9 ||
           await page.locator('main #haalbaarheid h2').count() !== 1 ||

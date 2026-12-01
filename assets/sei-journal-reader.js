@@ -1,12 +1,15 @@
 (() => {
   const layout = document.querySelector('.reader-layout');
-  const pages = [...layout.querySelectorAll('.frame > article.sheet')];
+  const spreadFrame = layout.querySelector('#journal-spread');
+  const pages = [...spreadFrame.querySelectorAll('article.sheet')];
   const previous = layout.querySelector('[data-reader-previous]');
   const next = layout.querySelector('[data-reader-next]');
   const blank = layout.querySelector('[data-reader-blank]');
-  const controls = document.querySelector('.reader-controls');
+  const toolbar = document.querySelector('.reader-bar');
+  const controls = toolbar.querySelector('.reader-controls');
   const chapter = controls.querySelector('select');
   const position = controls.querySelector('output');
+  const root = document.documentElement;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const narrow = matchMedia('(max-width: 939px)');
   const total = pages.length;
@@ -29,108 +32,46 @@
     return number === null ? blank : pages[number - 1];
   }
 
-  function leafOnEdge(spread, direction) {
-    const sides = narrow.matches ? spread.filter(Boolean) : spread;
-    const edge = sheet(direction > 0 ? sides.at(-1) : sides[0]);
-    if (narrow.matches && sides.length > 1) {
-      const bounds = edge.getBoundingClientRect();
-      if (bounds.top >= innerHeight || bounds.bottom <= 0) {
-        return sheet(direction > 0 ? sides[0] : sides.at(-1));
-      }
-    }
-    return edge;
-  }
-
-  function clearTurn() {
-    if (!activeTurn) return;
-    activeTurn.run.cancel();
-    activeTurn.layer.remove();
-    activeTurn.incoming.classList.remove('reader-under-leaf');
+  function finishTurn(turn) {
+    if (activeTurn !== turn) return;
     activeTurn = undefined;
+    delete root.dataset.readerTransition;
+    for (const property of ['--reader-old-x', '--reader-old-y', '--reader-old-width', '--reader-turn-clip']) {
+      root.style.removeProperty(property);
+    }
   }
 
-  function snapshot(source) {
-    const clone = source.cloneNode(true);
-    if (source === pages.at(-1)) clone.classList.add('reader-back-cover');
-    clone.removeAttribute('hidden');
-    clone.removeAttribute('id');
-    clone.removeAttribute('aria-labelledby');
-    clone.removeAttribute('data-reader-blank');
-    for (const node of clone.querySelectorAll('[id]')) node.removeAttribute('id');
-    for (const image of clone.querySelectorAll('img[loading]')) image.removeAttribute('loading');
-    return clone;
+  function stopTurn() {
+    const turn = activeTurn;
+    if (!turn) return;
+    finishTurn(turn);
+    turn.stop();
+    return turn;
   }
 
-  function createFace(content) {
-    const face = document.createElement('div');
-    face.className = 'reader-turn-face';
-    face.append(content);
-    return face;
+  function settleTurn() {
+    const turn = stopTurn();
+    if (turn?.pendingPage) showPage(turn.pendingPage);
   }
 
-  function placeSnapshot(container, bounds) {
-    container.style.left = bounds.left + 'px';
-    container.style.top = bounds.top + 'px';
-    container.style.width = bounds.width + 'px';
-    container.style.height = bounds.height + 'px';
+  function warmNextIllustration() {
+    if (typeof requestIdleCallback !== 'function' || navigator.connection?.saveData) return;
+    const spreadIndex = current;
+    const candidate = spreads[spreadIndex + 1];
+    if (!candidate) return;
+    const image = candidate.filter(Boolean).flatMap(number => [...sheet(number).querySelectorAll('img')])[0];
+    if (image?.loading !== 'lazy') return;
+    requestIdleCallback(() => {
+      if (current !== spreadIndex || document.visibilityState !== 'visible') return;
+      image.fetchPriority = 'low';
+      image.loading = 'eager';
+    });
   }
 
-  function turnLeaf(start, front, incoming, direction, stationary) {
-    const end = incoming.getBoundingClientRect();
-    if (!start.width || !end.width || start.bottom <= 0 || end.bottom <= 0 || start.top >= innerHeight) return;
-
-    const layer = document.createElement('div');
-    layer.className = 'reader-turn';
-    layer.setAttribute('aria-hidden', 'true');
-    layer.inert = true;
-    if (stationary) layer.append(stationary);
-
-    const leaf = document.createElement('div');
-    leaf.className = 'reader-turn-leaf';
-    placeSnapshot(leaf, start);
-    leaf.style.transformOrigin = direction > 0 ? 'left center' : 'right center';
-    leaf.style.setProperty('--turn-shade-angle', direction > 0 ? '90deg' : '270deg');
-    leaf.append(createFace(front), createFace(snapshot(incoming)));
-    layer.append(leaf);
-    document.body.append(layer);
-    incoming.classList.add('reader-under-leaf');
-
-    const x = direction > 0 ? end.right - start.left : end.left - start.right;
-    const y = end.top + end.height / 2 - start.top - start.height / 2;
-    const run = leaf.animate([
-      {transform: 'translate(0, 0) perspective(1500px) rotateY(0deg) scale(1, 1)'},
-      {transform: `translate(${x}px, ${y}px) perspective(1500px) rotateY(${-180 * direction}deg) scale(${end.width / start.width}, ${end.height / start.height})`},
-    ], {duration: 620, easing: 'cubic-bezier(.36,.1,.28,1)'});
-
-    activeTurn = {run, layer, incoming};
-    const finish = () => {
-      layer.remove();
-      if (activeTurn?.run === run) {
-        incoming.classList.remove('reader-under-leaf');
-        activeTurn = undefined;
-      }
-    };
-    run.finished.then(finish, finish);
-  }
-
-  function showPage(number, animate = false) {
-    clearTurn();
+  function showPage(number) {
     const index = spreads.findIndex(spread => spread.includes(number));
-    const direction = Math.sign(index - current);
-    const mayTurn = animate && direction !== 0 && !motion.matches && typeof layout.animate === 'function';
-    const outgoing = mayTurn ? leafOnEdge(spreads[current], direction) : null;
-    const start = outgoing?.getBoundingClientRect();
-    const front = outgoing ? snapshot(outgoing) : null;
     const anchorSheet = document.activeElement?.closest('.sheet');
     const spread = spreads[index];
-    let stationary;
-    if (front && !narrow.matches && spreads[current].length === 2 && spread.length === 2) {
-      const other = leafOnEdge(spreads[current], -direction);
-      stationary = document.createElement('div');
-      stationary.className = 'reader-turn-stationary';
-      placeSnapshot(stationary, other.getBoundingClientRect());
-      stationary.append(snapshot(other));
-    }
 
     current = index;
     const visible = spread.filter(Boolean);
@@ -156,26 +97,113 @@
       scrollTo({top: 0, behavior: 'instant'});
     }
 
-    if (front) turnLeaf(start, front, leafOnEdge(spread, -direction), direction, stationary);
+    warmNextIllustration();
   }
 
-  function navigate(number, animate = false) {
+  function turnClip() {
+    const edge = Math.max(0, toolbar.getBoundingClientRect().bottom);
+    const origin = '0 ' + edge + 'px';
+    const points = [origin, '0 100%', '100% 100%', '100% ' + edge + 'px', origin];
+    // The snapshots paint above the page. Leave both live controls uncovered.
+    for (const button of [previous, next]) {
+      const box = button.getBoundingClientRect();
+      const top = Math.max(edge, box.top - 2);
+      const bottom = Math.min(innerHeight, box.bottom + 2);
+      if (top >= bottom) continue;
+      const left = Math.max(0, box.left - 2) + 'px ';
+      const right = Math.min(innerWidth, box.right + 2) + 'px ';
+      points.push(left + top + 'px', left + bottom + 'px', right + bottom + 'px',
+        right + top + 'px', left + top + 'px', origin);
+    }
+    return 'polygon(evenodd, ' + points.join(', ') + ')';
+  }
+
+  function animateWithFallback(mode) {
+    if (typeof spreadFrame.animate !== 'function') return;
+    const distance = mode === 'chapter' ? 0 : mode === 'previous' ? -16 : 16;
+    const animation = spreadFrame.animate([
+      {opacity: .45, transform: 'translateX(' + distance + 'px)'},
+      {opacity: 1, transform: 'translateX(0)'},
+    ], {duration: mode === 'chapter' ? 180 : 200, easing: 'ease-out'});
+    const turn = {stop: () => animation.cancel()};
+    activeTurn = turn;
+    animation.finished.then(() => finishTurn(turn), () => finishTurn(turn));
+  }
+
+  function animatePage(number, mode) {
+    if (typeof document.startViewTransition !== 'function' ||
+        !CSS.supports('selector(::view-transition-new(reader-spread))')) {
+      showPage(number);
+      animateWithFallback(mode);
+      return;
+    }
+
+    const before = spreadFrame.getBoundingClientRect();
+    const turn = {pendingPage: number, stop: () => {}};
+    activeTurn = turn;
+    root.dataset.readerTransition = mode;
+    try {
+      const transition = document.startViewTransition(() => {
+        if (activeTurn !== turn) return;
+        turn.pendingPage = undefined;
+        showPage(number);
+
+        // Cancel the browser's size/position interpolation. Paint the outgoing
+        // spread at its actual viewport position, even after a deep scroll.
+        const after = spreadFrame.getBoundingClientRect();
+        root.style.setProperty('--reader-old-x', before.left - after.left + 'px');
+        root.style.setProperty('--reader-old-y', before.top - after.top + 'px');
+        root.style.setProperty('--reader-old-width', before.width + 'px');
+        root.style.setProperty('--reader-turn-clip', turnClip());
+      });
+      turn.stop = () => transition.skipTransition();
+      transition.ready.catch(() => {});
+      transition.finished.then(() => finishTurn(turn), () => finishTurn(turn));
+    } catch {
+      finishTurn(turn);
+      showPage(number);
+      animateWithFallback(mode);
+    }
+  }
+
+  function navigate(number, mode) {
+    const index = spreads.findIndex(spread => spread.includes(number));
+    if (index < 0) return;
+    const willAnimate = index !== current && !motion.matches;
+    const interrupted = stopTurn();
+    current = index;
     const hash = '#pagina-' + number;
     if (location.hash !== hash) history.pushState(null, '', hash);
-    showPage(number, animate);
+
+    if (willAnimate && !interrupted) animatePage(number, mode);
+    else showPage(number);
   }
 
   function changeSpread(step) {
     const target = spreads[current + step];
-    if (target) navigate(target[0], true);
+    if (target) navigate(target[0], step < 0 ? 'previous' : 'next');
   }
 
   previous.addEventListener('click', () => changeSpread(-1));
   next.addEventListener('click', () => changeSpread(1));
-  chapter.addEventListener('change', () => navigate(Number(chapter.value)));
-  addEventListener('hashchange', () => showPage(currentPage()));
-  narrow.addEventListener('change', clearTurn);
-  motion.addEventListener('change', clearTurn);
+  chapter.addEventListener('change', () => navigate(Number(chapter.value), 'chapter'));
+  spreadFrame.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button !== 0 || event.altKey || event.ctrlKey ||
+        event.metaKey || event.shiftKey) return;
+    const link = event.target.closest('a[href^="#pagina-"]');
+    const match = /^#pagina-(\d+)$/.exec(link?.getAttribute('href') || '');
+    if (!match || link.hasAttribute('download') || link.hasAttribute('target')) return;
+    const number = Number(match[1]);
+    if (number < 1 || number > total) return;
+    event.preventDefault();
+    navigate(number, 'chapter');
+  });
+  addEventListener('hashchange', () => {
+    stopTurn();
+    showPage(currentPage());
+  });
+  addEventListener('resize', settleTurn);
+  motion.addEventListener('change', settleTurn);
   document.addEventListener('keydown', event => {
     if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey ||
         event.target.closest('select, input, textarea, [contenteditable]')) return;
@@ -185,10 +213,19 @@
     }
   });
 
-  if (document.referrer) {
-    const origin = new URL(document.referrer);
-    if (origin.origin === location.origin && /^\/(fr|en)\/executive-journal\/?$/.test(origin.pathname)) {
-      document.querySelector('.reader-return').href = '/' + origin.pathname.split('/')[1] + '/';
+  const referrer = document.referrer && new URL(document.referrer);
+  const localReturns = {
+    '/fr/executive-journal': ['/fr/executive-journal/', 'fr-BE', 'Retour à Executive Journal'],
+    '/en/executive-journal': ['/en/executive-journal/', 'en-GB', 'Back to Executive Journal'],
+  };
+  if (referrer?.origin === location.origin) {
+    const localReturn = localReturns[referrer.pathname.replace(/\/$/, '')];
+    if (localReturn) {
+      const [href, language, label] = localReturn;
+      const returnLink = toolbar.querySelector('.reader-return');
+      returnLink.href = href;
+      returnLink.lang = language;
+      returnLink.lastChild.replaceWith(' ' + label);
     }
   }
 

@@ -74,12 +74,51 @@
         </div></section>
     <section id="approach" tabindex="-1" class="shell method" aria-labelledby="method-title">
       <header class="model-head"><h2 id="method-title">Van strategisch doel naar onderbouwd besluit</h2><p class="intro">Stel dat klanten binnen twee dagen een offerte moeten krijgen. Spreek af hoe u de wachttijd meet, wie uitzonderingen mag goedkeuren en wanneer de directie beslist of de proef wordt uitgebreid.</p></header>
-      <figure class="model"><figcaption>Ons beslismodel</figcaption><ol class="model-flow">
-        <li><span class="stage" aria-hidden="true">01</span><h3>Doel bepalen</h3><p>Leg het gewenste bedrijfsresultaat, de nulmeting en de verantwoordelijke vast.</p></li>
-        <li><span class="stage" aria-hidden="true">02</span><h3>Verklaring toetsen</h3><p>Vergelijk procesgegevens met wat teams ervaren. Onderzoek welke beslissingen het patroon in stand houden.</p></li>
-        <li><span class="stage" aria-hidden="true">03</span><h3>Ingreep testen</h3><p>Verander één prioriteit of beslisregel in een afgebakende proef.</p></li>
-        <li><span class="stage" aria-hidden="true">04</span><h3>Effect beoordelen</h3><p>Vergelijk met de nulmeting en kijk ook naar de gevolgen voor andere teams.</p></li>
-      </ol><h3 class="decision">Wat beslist de directie na de proef?</h3><dl class="outcomes"><div><dt>Opschalen</dt><dd>Het resultaat verbetert en de neveneffecten zijn aanvaardbaar.</dd></div><div><dt>Bijsturen</dt><dd>Het effect is onzeker. Verfijn de verklaring en herhaal de proef.</dd></div><div><dt>Stoppen</dt><dd>De ingreep schaadt het resultaat of verplaatst het probleem.</dd></div></dl></figure><a class="model-case" href="#case">Bekijk de afweging bij schaarse capaciteit <span aria-hidden="true">→</span></a>
+      <figure class="model">
+        <figcaption>Ons beslismodel</figcaption>
+        <ol class="model-flow" role="list">
+          <li>
+            <span class="stage" aria-hidden="true">01</span>
+            <h3>Doel bepalen</h3>
+            <p>Leg het gewenste bedrijfsresultaat, de nulmeting en de verantwoordelijke vast.</p>
+            <span class="model-arrow" aria-hidden="true">→</span>
+          </li>
+          <li>
+            <span class="stage" aria-hidden="true">02</span>
+            <h3 id="model-verify" tabindex="-1">Verklaring toetsen</h3>
+            <p>Vergelijk procesgegevens met wat teams ervaren. Onderzoek welke beslissingen het patroon in stand houden.</p>
+            <span class="model-arrow" aria-hidden="true">→</span>
+          </li>
+          <li>
+            <span class="stage" aria-hidden="true">03</span>
+            <h3>Ingreep testen</h3>
+            <p>Verander één prioriteit of beslisregel in een afgebakende proef.</p>
+            <span class="model-arrow" aria-hidden="true">→</span>
+          </li>
+          <li>
+            <span class="stage" aria-hidden="true">04</span>
+            <h3>Effect beoordelen</h3>
+            <p>Vergelijk met de nulmeting en kijk ook naar de gevolgen voor andere teams.</p>
+          </li>
+        </ol>
+        <div class="model-branch">
+          <h3 class="decision">Wat beslist de directie na de proef?</h3>
+          <dl class="outcomes">
+            <div>
+              <dt>Opschalen</dt>
+              <dd>Het resultaat verbetert en de neveneffecten zijn aanvaardbaar.</dd>
+            </div>
+            <div>
+              <dt>Bijsturen</dt>
+              <dd>Het effect is onzeker. Verfijn de verklaring en herhaal de proef.<br><a class="model-loop" href="#model-verify"><span aria-hidden="true">↶ </span>Terug naar stap 2</a></dd>
+            </div>
+            <div>
+              <dt>Stoppen</dt>
+              <dd>De ingreep schaadt het resultaat of verplaatst het probleem.</dd>
+            </div>
+          </dl>
+        </div>
+      </figure><a class="model-case" href="#case">Bekijk de afweging bij schaarse capaciteit <span aria-hidden="true">→</span></a>
     </section>
     <section class="darkband" id="techniques" tabindex="-1"><div class="shell editorial"><h2>Welke techniek beantwoordt uw vraag?</h2><div><details><summary>Process mining</summary><p>Volg hoe werk door teams en systemen loopt. Objectgerichte process mining verbindt dossiers, activiteiten en besluiten. <a class="case-link" href="/process-mining/#procesbeeld">Bekijk hoe process mining wachttijden zichtbaar maakt</a></p></details><details><summary>Systeemdenken en beslismodellen</summary><p>Onderzoek welke afdelingsdoelen elkaar tegenwerken. Leg met DMN vast wie bij een uitzondering beslist.</p></details><details><summary>Simulatie en effectmeting</summary><p>Vergelijk ingrepen in een simulatie. Toets de gekozen ingreep in een proef en volg ook de gevolgen voor andere klanten.</p></details><details><summary>AI en machine learning</summary><p>Een assistent ordent dossierbewijs. Machine learning signaleert risico’s. Een AI-agent kan ontbrekende informatie ophalen binnen een vooraf bepaald mandaat.</p></details></div></div></section><section class="shell editorial" id="case" tabindex="-1"><img loading="lazy" src="/img/sei-review.webp" alt=""><div><p class="product">Praktijkvoorbeeld</p><h2>Welk initiatief krijgt de schaarse capaciteit?</h2><p>Fictief voorbeeld. Drie programma’s rekenen op dezelfde specialisten. Elk programma ligt volgens de eigen planning op koers, maar de gezamenlijke mijlpaal schuift op. De directie test wat er verandert als één initiatief voorrang krijgt.</p>
         <nav id="verder-lezen" aria-label="Verder lezen">

@@ -1,0 +1,94 @@
+.contact-request[hidden],
+.contact-request [hidden] {
+  display: none;
+}
+
+.contact-request {
+  margin-block: 1.5rem;
+  max-width: 35rem;
+  min-width: 0;
+}
+
+#aanvraag,
+#contact-request-success,
+#contact-request-preview-email summary {
+  scroll-margin-top: 9rem;
+}
+
+.contact-request h2 {
+  margin: 0 0 .75rem;
+  font-size: clamp(1.3rem, 3vw, 1.75rem);
+}
+
+.contact-request-field {
+  display: grid;
+  gap: .35rem;
+  margin-bottom: .85rem;
+}
+
+.contact-request-field label,
+.contact-request dt {
+  font-weight: 700;
+}
+
+.contact-request-field :is(input, textarea) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: .6rem .75rem;
+  border: 1px solid #536a85;
+  border-radius: .35rem;
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+}
+
+.contact-request-field textarea {
+  resize: vertical;
+}
+
+.contact-request button {
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 750;
+}
+
+.contact-request button[aria-disabled=true] {
+  cursor: wait;
+}
+
+#contact-request-status {
+  margin: .5rem 0 0;
+}
+
+#contact-request-status:empty {
+  margin: 0;
+}
+
+.contact-request dd {
+  margin: 0 0 .8rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.contact-request:not([hidden]) ~ .contact-prompts {
+  display: none;
+}
+
+.contact-request:not([hidden]) ~ .route-actions .action {
+  background: transparent;
+  color: var(--blue);
+  padding-inline: 0;
+  border-radius: 0;
+  text-decoration: underline;
+}
+
+#contact-request-email-subject {
+  font-weight: 700;
+}
+
+#contact-request-email-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

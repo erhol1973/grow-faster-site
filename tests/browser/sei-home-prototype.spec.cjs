@@ -8,7 +8,7 @@ const { publicPrimary } = require('../navigation-cases.json');
 let server;
 let baseURL;
 test.beforeAll(async () => {
-  server = createServer();
+  server = createServer({contactTestMode:true});
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   baseURL = 'http://127.0.0.1:' + server.address().port;
 });
@@ -51,7 +51,7 @@ test('SEI homepage reveals evidence by keyboard in all three languages', async (
     await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://grow-faster.be' + url);
     await expect(page.locator('meta[name=robots]')).toHaveCount(0);
     await expect(page.getByRole('heading', {level: 1})).toHaveCount(1);
-    if (docLang === 'nl-BE') await expect(page.locator('#hero-title')).toHaveText('Waarom blijft uw strategisch doel buiten bereik?');
+    if (docLang === 'nl-BE') await expect(page.locator('#hero-title')).toHaveText('Elke afdeling haalt haar doel. Waarom wacht uw klant dan langer?');
     const disclosure = page.locator('summary').filter({hasText: label});
     const sources = page.locator('.layers strong').filter({hasText: evidence});
     await expect(sources).toBeHidden();
@@ -60,7 +60,7 @@ test('SEI homepage reveals evidence by keyboard in all three languages', async (
     await expect(sources).toBeVisible();
     await disclosure.click();
     await expect(sources).toBeHidden();
-    for (const link of await page.locator('main .action').all()) {
+    for (const link of await page.locator('.hero .action, #contact .action').all()) {
       await expect(link).toHaveAttribute('href', url + 'contact/');
     }
     const font = await page.evaluate(async () => {
@@ -190,6 +190,8 @@ test('the service deliverables lead straight to the localized contact page', asy
     const start = page.locator('#diagnose-start');
     await expect(start.getByRole('heading', { level: 2 })).toHaveText(diagnosisTitle);
     await expect(start.locator('p')).toHaveCount(2);
+    await expect(start.getByRole('heading', {level:3})).toBeVisible();
+    await expect(start.locator('li')).toHaveCount(3);
     await expect(page.locator('#diagnose-start + .route-actions .action')).toHaveAttribute('href', contact);
     const caseLink = page.locator('.framework-intro .route-actions a[href="#erp-praktijkcase"]');
     await caseLink.click();
@@ -306,6 +308,63 @@ test('the homepage decision diagram follows four steps and loops back to the exp
   }
 });
 
+test('the localized intake accepts only preview data and displays the confirmation', async ({page}) => {
+  for (const [prefix, lang] of [['/', 'nl'], ['/fr/', 'fr'], ['/en/', 'en']]) {
+    const target = new URL(prefix + 'contact/?from=erp#aanvraag', baseURL);
+    await page.setViewportSize({width:390,height:844});
+    await page.goto(new URL(prefix, baseURL).href);
+    const evidence = page.locator('.hero + #erp-bewijs');
+    await expect(evidence).toBeVisible();
+    await evidence.locator('a[href="' + prefix + 'uitvoering-resultaat/#erp-resultaat"]').click();
+    await expect(page.locator('#erp-resultaat')).toBeVisible();
+    await page.locator('#erp-resultaat a.action').click();
+    await expect(page).toHaveURL(target.href);
+    const form = page.locator('#aanvraag');
+    await expect(form.locator('input:not([name=website]), textarea')).toHaveCount(3);
+    await expect(form.locator('label')).toHaveCount(3);
+    await expect(page.locator('#contact-request-preview')).toBeVisible();
+    const email = form.locator('[name=email]');
+    const result = 'Offertes nemen zes werkdagen in beslag.';
+    const decision = 'Mag verkoop de uitzondering zelf goedkeuren?';
+    await email.fill('test@company.test');
+    await form.locator('[name=result]').fill(result);
+    await form.locator('[name=decision]').fill(decision);
+    await form.locator('button[type=submit]').click();
+    expect(await email.evaluate(node => node.validity.customError)).toBe(true);
+    await email.fill('directie@example.com');
+
+    const api = '**/api/contact-request';
+    let failedPayload;
+    await page.route(api, async route => {
+      failedPayload = route.request().postDataJSON();
+      await route.fulfill({status:503, json:{error:'test-failure'}});
+    });
+    await form.locator('button[type=submit]').click();
+    await expect(form).not.toHaveAttribute('aria-busy', 'true');
+    await expect(page.locator('#contact-request-status')).not.toBeEmpty();
+    await expect(form.locator('[name=result]')).toHaveValue(result);
+    await expect(email).toHaveValue('directie@example.com');
+    await page.unroute(api);
+    const posted = page.waitForRequest(request => request.url().endsWith('/api/contact-request') && request.method()==='POST');
+    await form.locator('button[type=submit]').click();
+    expect((await posted).postDataJSON()).toEqual({...failedPayload, lang, source:'erp', device:'mobile'});
+    await expect(page.locator('#contact-request-success')).toBeFocused();
+    await expect(page.locator('[data-contact-answer=result]')).toHaveText(result);
+    await expect(page.locator('[data-contact-answer=decision]')).toHaveText(decision);
+    await expect(page.locator('.route-intro a[href^="mailto:"]')).toBeVisible();
+    await page.locator('#contact-request-preview-email summary').click();
+    const mail = page.locator('#contact-request-email-text');
+    await expect(mail).toContainText(result);
+    await expect(mail).toContainText(decision);
+    await expect(mail).toContainText('Erlend Hollebosch');
+
+    await page.goto(new URL(prefix + 'executive-journal/', baseURL).href);
+    await page.locator('main a.journal-contact').click();
+    await expect(page).toHaveURL(new URL(prefix + 'contact/?from=journal#aanvraag', baseURL).href);
+    await expect(page.locator('#aanvraag')).toBeVisible();
+  }
+});
+
 test('homepage entry points fit on the first mobile screen and precede the customer example', async ({page}) => {
   const routes = [
     ['/', ['/uitdagingen/', '/framework/', '/diensten/#diagnose-start']],
@@ -341,7 +400,7 @@ test('homepage entry points fit on the first mobile screen and precede the custo
         return fits ? [] : [{text:link.textContent.trim(), top, bottom, left, right, height}];
       })), {message:route + ' first screen at ' + viewport.width + ' × ' + viewport.height}).toEqual([]);
     }
-    await expect(page.locator('.hero + #questions')).toBeVisible();
+    await expect(page.locator('.hero + #erp-bewijs + #questions')).toBeVisible();
     const anchors = ['#questions','#approach','#techniques','#case','#about'];
     const links = topics.locator('a');
     expect(await links.evaluateAll(nodes => nodes.map(node => node.hash))).toEqual(anchors);
@@ -383,7 +442,7 @@ test('execution leads with the reported ERP case before the worked example', asy
     await expect(jump).toHaveAttribute('href', '#erp-resultaat');
     await jump.press('Enter');
     await expect(page).toHaveURL(new URL(prefix + 'uitvoering-resultaat/#erp-resultaat', baseURL).href);
-    await section.locator('a').press('Enter');
+    await section.locator('a[href="' + services + '#erp-praktijkcase"]').press('Enter');
     await expect(page).toHaveURL(new URL(services + '#erp-praktijkcase', baseURL).href);
     const fullCase = page.locator('#erp-praktijkcase');
     expect(await fullCase.locator('.lead').innerText()).toContain(opening);
@@ -888,6 +947,9 @@ test('the Executive Journal opens all 33 pages without a reader account', async 
     const exit = page.getByRole('link', {name:returnLabel});
     await expect(exit).toHaveAttribute('href', prefix + 'executive-journal/');
     if (prefix !== '/') await expect(exit).toHaveAttribute('lang', lang);
+    for (const number of [27,33]) {
+      await expect(page.locator('#pagina-' + number + ' a.journal-contact')).toHaveAttribute('href', prefix + 'contact/?from=journal#aanvraag');
+    }
     await exit.click();
     await expect(page).toHaveURL(new URL(prefix + 'executive-journal/', baseURL).href);
   }

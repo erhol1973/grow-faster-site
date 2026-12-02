@@ -49,7 +49,7 @@ if (reference) {
 } else {
   fs.writeFileSync(path.join(out,'404.html'),readRegularFile(path.join(root,'sei-not-found.html')));
   const navigationVersions = new Map(
-    ['assets/sei-shell.css', 'assets/sei-route-actions.css', 'assets/sei-homepage.css', 'assets/sei-structure.css'].map(file => [
+    ['assets/sei-shell.css', 'assets/sei-route-actions.css', 'assets/sei-homepage.css', 'assets/sei-structure.css', 'assets/framework-decision-flow.css'].map(file => [
       file, createHash('sha256').update(readRegularFile(path.join(out, file))).digest('hex').slice(0, 12)
     ])
   );

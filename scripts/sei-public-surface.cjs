@@ -96,7 +96,7 @@ const publicFiles = [
   'img/framework-en-dialogue.webp',
   'img/framework-en-evidence.webp',
   'img/framework-en-decision.webp',
-  'assets/sei-framework.css',
+  'assets/sei-framework.css', 'assets/framework-decision-flow.css',
   'assets/sei-evidence.css',
   'assets/cms-config.js',
   'assets/sei-journal-edition.css',

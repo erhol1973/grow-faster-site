@@ -55,6 +55,7 @@
 }
 .model-flow li,.outcomes div {--wash:#fff;--accent:var(--blue)}
 .model-flow li:nth-child(2),.outcomes div:nth-child(2) {--wash:#dcefff}
+.model-flow li:nth-child(3) {--wash:#f3f5f9}
 .model-flow li:last-child {--wash:var(--ink);color:#fff}
 .model-flow li:last-child h3 {color:inherit}
 .stage {

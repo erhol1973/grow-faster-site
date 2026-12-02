@@ -252,7 +252,7 @@ async function verifySeiHomepage(page, site = productionOrigin) {
           await page.locator('#business-context-title').count() !== 1 ||
           await page.locator('#dimensions h2').count() !== 1 ||
           await page.locator('#twee-sporen .structure-tracks > .structure-node').count() !== 2 ||
-          await page.locator('#proef-besluit .structure-outcomes a[href="#twee-sporen"]').count() !== 1 ||
+          await page.locator('#dimensions .structure-method a[href="#twee-sporen"]').count() !== 1 ||
           await page.locator('#contact a.action').getAttribute('href') !== contact)) {
         throw Error('Approach context, summary or links unavailable in ' + lang);
       }

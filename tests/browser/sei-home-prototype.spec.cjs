@@ -443,8 +443,11 @@ test('the approach guides leaders from a target to a tested decision in all thre
       await expect(section.getByRole('heading',{level:3}).first()).toBeInViewport();
     }
     await expect(page.locator('#twee-sporen .structure-tracks > .structure-node')).toHaveCount(2);
-    await expect(page.locator('#proef-besluit .structure-outcomes li')).toHaveCount(3);
-    await page.locator('#proef-besluit a[href="#twee-sporen"]').press('Enter');
+    const outcomes = page.locator('#dimensions .structure-method .structure-outcomes li');
+    await expect(outcomes).toHaveCount(3);
+    const feedback = page.locator('#dimensions .structure-method a[href="#twee-sporen"]');
+    await expect(feedback).toHaveCount(1);
+    await feedback.press('Enter');
     await expect(page.locator('#twee-sporen')).toBeFocused();
     await page.goto(route + '#digitalisering-in-cijfers');
     await expect(page.locator('#digitalisering-in-cijfers .evidence-chart')).toBeVisible();

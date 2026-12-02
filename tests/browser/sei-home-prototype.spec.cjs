@@ -442,7 +442,7 @@ test('execution leads with the reported ERP case before the worked example', asy
     await expect(jump).toHaveAttribute('href', '#erp-resultaat');
     await jump.press('Enter');
     await expect(page).toHaveURL(new URL(prefix + 'uitvoering-resultaat/#erp-resultaat', baseURL).href);
-    await section.locator('a').press('Enter');
+    await section.locator('a[href="' + services + '#erp-praktijkcase"]').press('Enter');
     await expect(page).toHaveURL(new URL(services + '#erp-praktijkcase', baseURL).href);
     const fullCase = page.locator('#erp-praktijkcase');
     expect(await fullCase.locator('.lead').innerText()).toContain(opening);
@@ -947,6 +947,9 @@ test('the Executive Journal opens all 33 pages without a reader account', async 
     const exit = page.getByRole('link', {name:returnLabel});
     await expect(exit).toHaveAttribute('href', prefix + 'executive-journal/');
     if (prefix !== '/') await expect(exit).toHaveAttribute('lang', lang);
+    for (const number of [27,33]) {
+      await expect(page.locator('#pagina-' + number + ' a.journal-contact')).toHaveAttribute('href', prefix + 'contact/?from=journal#aanvraag');
+    }
     await exit.click();
     await expect(page).toHaveURL(new URL(prefix + 'executive-journal/', baseURL).href);
   }

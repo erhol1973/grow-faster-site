@@ -1135,9 +1135,9 @@ test('the Executive Journal navigates without native View Transitions', async ({
 
 test('diagnosis links clear the header and intake confirms a stored request', async ({page}) => {
   for (const [prefix, service, label] of [
-    ['', '/diensten/', 'Zo start u een diagnose'],
-    ['/fr', '/fr/services/', 'Comment démarrer un diagnostic'],
-    ['/en', '/en/services/', 'How to start a diagnosis'],
+    ['', '/diensten/', 'Diagnose uitgelegd'],
+    ['/fr', '/fr/services/', 'Le diagnostic'],
+    ['/en', '/en/services/', 'Diagnosis guide'],
   ]) {
     await page.goto(baseURL + prefix + '/');
     await page.getByRole('link', {name:label, exact:true}).click();

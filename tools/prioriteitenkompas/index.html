@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="nl-BE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prioriteitenkompas | Grow Faster</title>
+  <meta name="seo-title" content="Prioriteitenkompas | Grow Faster">
+  <meta name="description" content="Welke doelstelling verdient nu uw aandacht? Vergelijk maximaal drie doelen en kies één ingreep voor de komende twee weken.">
+  <link rel="canonical" href="https://grow-faster.be/tools/prioriteitenkompas/">
+  <link rel="alternate" hreflang="nl-BE" href="https://grow-faster.be/tools/prioriteitenkompas/">
+  <link rel="alternate" hreflang="fr-BE" href="https://grow-faster.be/fr/outils/boussole-des-priorites/">
+  <link rel="alternate" hreflang="en-GB" href="https://grow-faster.be/en/tools/priority-compass/">
+  <link rel="alternate" hreflang="x-default" href="https://grow-faster.be/tools/prioriteitenkompas/">
+  <meta property="og:url" content="https://grow-faster.be/tools/prioriteitenkompas/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Grow Faster">
+  <meta property="og:locale" content="nl_BE">
+  <meta property="og:title" content="Prioriteitenkompas | Grow Faster">
+  <meta property="og:description" content="Welke doelstelling verdient nu uw aandacht? Vergelijk maximaal drie doelen en kies één ingreep voor de komende twee weken.">
+  <meta name="theme-color" content="#0b2545">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/sei-route-actions.css?v=header-5">
+  <link rel="stylesheet" href="/assets/sei-shell.css?v=header-5">
+  <script defer blocking="render" src="/assets/sei-navigation.js?v=header-3"></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://grow-faster.be/tools/prioriteitenkompas/#webpage","url":"https://grow-faster.be/tools/prioriteitenkompas/","name":"Prioriteitenkompas | Grow Faster","description":"Welke doelstelling verdient nu uw aandacht? Vergelijk maximaal drie doelen en kies één ingreep voor de komende twee weken.","inLanguage":"nl-BE","isPartOf":{"@id":"https://grow-faster.be/#website"},"publisher":{"@id":"https://grow-faster.be/#organization"}}]}</script>
+  <link rel="stylesheet" href="/assets/priority-compass.css">
+  <script defer src="/assets/priority-compass.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#top">Naar de inhoud</a>
+  <header class="top sei-masthead">
+    <div class="shell">
+      <a class="brand" href="/" aria-label="Grow Faster startpagina"><img src="/img/grow-faster-kompas.webp" alt="Grow Faster" width="720" height="240"></a>
+      <details class="language-picker">
+        <summary><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span lang="nl-BE">België - NL</span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false"><path d="m4 6 4 4 4-4"/></svg></summary>
+        <nav class="language-options" aria-label="Talen">
+          <a href="/tools/prioriteitenkompas/" hreflang="nl-BE" lang="nl-BE" aria-current="page">België - NL</a>
+          <a href="/fr/outils/boussole-des-priorites/" hreflang="fr-BE" lang="fr-BE">Belgique - FR</a>
+          <a href="/en/tools/priority-compass/" hreflang="en-GB" lang="en-GB">Belgium - EN</a>
+        </nav>
+      </details>
+      <button type="button" class="menu-toggle" aria-label="Menu" aria-controls="site-menu" aria-expanded="false" hidden><svg width="28" height="24" viewBox="0 0 28 24" aria-hidden="true" focusable="false"><path d="M2 4h24 M2 12h24 M2 20h24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg><span hidden aria-hidden="true">×</span></button>
+      <div id="site-menu">
+        <nav class="sections" aria-label="Hoofdmenu"><a href="/">Home</a><a href="/uitdagingen/">Uitdagingen</a><a href="/diensten/">Diensten</a><a href="/framework/">Werkwijze</a><a href="/uitvoering-resultaat/">Resultaten</a><a href="/inzichten/">Inzichten</a><a href="/tools/" aria-current="true">Tools</a><a class="action" href="/contact/">Bespreek uw strategisch doel</a></nav>
+      </div>
+    </div>
+  <nav class="sei-topics" aria-label="Tools"><div class="sei-topics-inner"><a href="/tools/prioriteitenkompas/" aria-current="page">Prioriteitenkompas</a></div></nav>
+  </header>
+  <main id="top" tabindex="-1" class="shell compass">
+    <h1>Prioriteitenkompas</h1>
+    <p class="lead">Welke doelstelling verdient nu uw aandacht? Vergelijk maximaal drie doelen en kies één ingreep voor de komende twee weken.</p>
+    <noscript><p>Dit interactieve kompas vereist JavaScript.</p></noscript>
+    <div class="compass-grid">
+      <form id="compare" class="panel">
+        <h2>Vergelijk uw doelen</h2>
+        <div id="goals" data-required="Vul een doel in."></div>
+        <button type="button" class="action secondary" id="add-goal">Doel toevoegen</button>
+        <button class="action">Bepaal mijn prioriteit</button>
+      </form>
+      <aside class="panel map">
+        <h2>Uw prioriteitenkaart</h2>
+        <div>Grotere achterstand ↑</div><div class="plot" id="plot" aria-hidden="true"></div><p class="axis-end">Grotere bedrijfsimpact →</p>
+        <p id="empty-map">Uw doelen verschijnen hier zodra u ze invult.</p><ul id="map-key"></ul><p>Rechtsboven staan doelen met zowel grote bedrijfsimpact als grote achterstand.</p>
+      </aside>
+    </div>
+    <article id="result" class="panel" hidden>
+      <h2 id="winner" tabindex="-1">Uw focus · <span></span></h2>
+      <p>De score is uw inschatting van impact maal achterstand (elk 1–3). Bij een gelijke score telt impact eerst, daarna de invoervolgorde.</p><p id="scores"></p>
+      <label for="block">Wat merkt uw team bij dit doel?</label>
+      <select id="block"><option value="0">Te veel initiatieven vragen dezelfde mensen</option><option value="1">Beslissingen blijven liggen</option><option value="2">Werk stokt tussen afdelingen</option><option value="3" selected>We weten nog niet waar het vastloopt</option></select>
+      <h3>Uw proef voor twee weken</h3><ol id="steps"></ol>
+      <div class="no-print"><button type="button" class="action secondary" id="print">Bewaar als PDF of druk af</button>
+        <h3>Laat Grow Faster met u meekijken</h3><p>Bespreek uw proef met Grow Faster. U kunt de conceptmail met uw doel, knelpunt en actieplan aanpassen vóór u verzendt.</p>
+        <form id="review" data-reply="U kunt mij bereiken op" data-subject="Bespreking van mijn strategisch doel">
+          <label for="email">Op welk e-mailadres wilt u antwoord?</label><input type="email" id="email" required autocomplete="email">
+          <button class="action">Open mijn conceptmail</button>
+        </form><p>Uw mailprogramma verzorgt de verzending naar info@grow-faster.be.</p>
+      </div>
+    </article>
+    <template id="goal-template">
+      <fieldset><legend>Doel <span></span></legend>
+        <label>Wat wilt u bereiken?<input required maxlength="120" placeholder="Bijv. offertes binnen twee werkdagen bezorgen"></label>
+        <div class="dimensions">
+          <label>Bedrijfsimpact<select class="impact"><option value="1">Beperkt</option><option value="2" selected>Gemiddeld</option><option value="3">Groot</option></select></label>
+          <label>Achterstand op plan<select class="delay"><option value="1">Beperkt</option><option value="2" selected>Gemiddeld</option><option value="3">Groot</option></select></label>
+        </div>
+        <button type="button" class="action secondary">Laatste doel verwijderen</button>
+      </fieldset>
+    </template>
+    <template id="trial-0"><li>Breng in kaart welke initiatieven deze week dezelfde specialist nodig hebben. Noteer de wachttijd voor uw doel.</li><li>Kies met de opdrachtgever één taak die twee weken voorrang krijgt. Spreek af welk ander werk mag wachten.</li><li>Vergelijk de wachttijd en de voortgang na twee weken. Controleer wat de uitgestelde taak heeft gekost.</li></template>
+    <template id="trial-1"><li>Bekijk vijf recente dossiers en noteer hoe lang elke beslissing op goedkeuring wachtte.</li><li>Geef één eigenaar voor twee weken het mandaat om een afgebakend type dossier af te handelen.</li><li>Vergelijk wachttijd en aantal correcties met de vijf eerdere dossiers. Beslis of het mandaat kan blijven.</li></template>
+    <template id="trial-2"><li>Volg vijf dossiers over één overdracht en meet de tijd tussen klaarzetten en oppakken.</li><li>Laat beide teams één acceptatiecriterium en één vast overdrachtsmoment testen.</li><li>Vergelijk de wachttijd en het aantal teruggestuurde dossiers na twee weken.</li></template>
+    <template id="trial-3"><li>Kies een meetbare uitkomst en noteer de huidige waarde en uw streefwaarde.</li><li>Volg met de betrokken teams drie concrete dossiers. Noteer waar werk wacht, terugkeert of opnieuw moet.</li><li>Bespreek het terugkerende patroon en kies één vermoedelijke oorzaak om als volgende proef te toetsen.</li></template>
+  </main>
+  <footer class="bottom">
+    <div class="shell">
+      <a href="/">Grow Faster</a>
+      <nav aria-label="Voetnavigatie"><a href="/framework/">Aanpak</a><a href="/blog/">Zes directievraagstukken</a><a href="/contact/">Contact</a></nav>
+    </div>
+  </footer>
+</body>
+</html>

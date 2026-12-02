@@ -90,7 +90,7 @@ const publicPagesWithMenu = publicFiles.filter(file => file.endsWith('index.html
 for (const [locale, links] of Object.entries(publicPrimary)) {
   const localized = file => (/^(fr|en)\//.exec(file)?.[1] ?? 'nl') === locale;
   const cases = publicPagesWithMenu.filter(localized).map(file => '/' + file.slice(0, -'index.html'.length));
-  test('published pages offer Home, five sections and a contact action in ' + locale, async ({page}) => {
+  test('published pages offer Home, the primary sections and a contact action in ' + locale, async ({page}) => {
     for (const [href] of links) {
       const response = await page.request.get(new URL(href, baseURL).href);
       expect(response.status(), href).toBe(200);
@@ -527,7 +527,7 @@ test('the language selector sits alongside the logo above the mobile menu', asyn
   }
 });
 
-test('mobile menu shows Home, five sections, Contact, the active section and a close icon', async ({page}) => {
+test('mobile menu shows the localized navigation, active section and close icon', async ({page}) => {
   for (const width of [320,390]) {
     await page.setViewportSize({width,height:844});
     for (const route of ['/diensten/','/fr/framework/','/en/executive-journal/']) {
@@ -542,7 +542,8 @@ test('mobile menu shows Home, five sections, Contact, the active section and a c
       const bounds = await panel.boundingBox();
       const rows = await panel.locator('a').evaluateAll(links =>
         links.map(link => link.getBoundingClientRect().toJSON()));
-      expect(rows).toHaveLength(7);
+      const locale = (await page.locator('html').getAttribute('lang')).split('-')[0];
+      expect(rows).toHaveLength(publicPrimary[locale].length);
       rows.forEach((row,i) => {
         expect(row.x).toBe(rows[0].x);
         expect(row.width).toBe(rows[0].width);

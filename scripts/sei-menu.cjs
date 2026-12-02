@@ -23,6 +23,10 @@ const menus = {
       "Inzichten"
     ],
     [
+      "/tools/",
+      "Tools"
+    ],
+    [
       "/contact/",
       "Bespreek uw strategisch doel"
     ]
@@ -47,6 +51,10 @@ const menus = {
     [
       "/fr/perspectives/",
       "Perspectives"
+    ],
+    [
+      "/fr/outils/",
+      "Outils"
     ],
     [
       "/fr/contact/",
@@ -75,6 +83,10 @@ const menus = {
       "Perspectives"
     ],
     [
+      "/en/tools/",
+      "Tools"
+    ],
+    [
       "/en/contact/",
       "Discuss your strategic goal"
     ]
@@ -92,6 +104,7 @@ function renderSiteMenu(html, file) {
   const parents = [
     [links[1][0], ['/diagnose/', '/expertise/', '/process-mining/']],
     [links[2][0], ['/framework/']],
+    [links[5][0], ['/tools/', '/outils/']],
     [links[4][0], ['/blog/', '/executive-journal/', '/visie/', '/vision/']],
   ];
   const parent = parents.find(([, paths]) => paths.some(path => localRoute.startsWith(path)))?.[0];

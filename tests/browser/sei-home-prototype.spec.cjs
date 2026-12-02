@@ -203,8 +203,8 @@ test('the service deliverables lead straight to the localized contact page', asy
     await action.click();
     await expect(page).toHaveURL(new URL(contact, baseURL).href);
     await expect(page.locator('html')).toHaveAttribute('lang', lang);
-    await expect(page.locator('main .route-intro a.action')).toHaveAttribute('href', /^mailto:info@grow-faster\.be\?subject=.+&body=.+/);
-    const draft = new URL(await page.locator('.route-intro a.action').getAttribute('href'));
+    await expect(page.locator('main .route-intro a[href^="mailto:"]')).toHaveAttribute('href', /^mailto:info@grow-faster\.be\?subject=.+&body=.+/);
+    const draft = new URL(await page.locator('.route-intro a[href^="mailto:"]').getAttribute('href'));
     const prompts = draft.searchParams.get('body').trim().split(/\r?\n/).filter(Boolean);
     expect(prompts).toHaveLength(2);
     await expect(page.locator('.contact-prompts li')).toHaveText(prompts);
@@ -1130,5 +1130,40 @@ test('the Executive Journal navigates without native View Transitions', async ({
     const spread = page.locator('#journal-spread');
     await expect(spread).toHaveCSS('opacity', '1');
     await expect(spread).toHaveCSS('transform', 'none');
+  }
+});
+
+test('diagnosis links clear the header and intake confirms a stored request', async ({page}) => {
+  for (const [prefix, service, label] of [
+    ['', '/diensten/', 'Diagnose uitgelegd'],
+    ['/fr', '/fr/services/', 'Le diagnostic'],
+    ['/en', '/en/services/', 'Diagnosis guide'],
+  ]) {
+    await page.goto(baseURL + prefix + '/');
+    await page.getByRole('link', {name:label, exact:true}).click();
+    await expect(page).toHaveURL(baseURL + service + '#diagnose-start');
+    await expect.poll(() => page.evaluate(() =>
+      document.querySelector('#diagnose-start-title').getBoundingClientRect().top -
+      document.querySelector('header.top').getBoundingClientRect().bottom)).toBeGreaterThanOrEqual(0);
+    await page.goto(baseURL + prefix + '/contact/');
+    const endpoint = '**/rest/v1/rpc/submit_strategy_request';
+    const requests = [];
+    await page.route(endpoint, route => {
+      requests.push(route.request().postDataJSON());
+      return route.fulfill({json: requests.length > 1});
+    });
+    const form = page.locator('#strategy-request');
+    await form.getByRole('textbox').first().fill('test@example.invalid');
+    await form.getByRole('textbox').last().fill('Test strategic question');
+    await form.getByRole('button').click();
+    await expect(page.locator('#request-status')).toHaveText(await form.getAttribute('data-error'));
+    await expect(form.getByRole('textbox').last()).toHaveValue('Test strategic question');
+    await form.getByRole('button').click();
+    await expect(page.locator('#request-status')).toHaveText(await form.getAttribute('data-success'));
+    await expect(form).toBeHidden();
+    expect(requests).toHaveLength(2);
+    expect(requests[0]).toEqual(requests[1]);
+    expect(requests[0].language).toBe(prefix.slice(1) || 'nl');
+    await page.unroute(endpoint);
   }
 });

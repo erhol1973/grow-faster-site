@@ -524,7 +524,7 @@ test('the language selector sits alongside the logo above the mobile menu', asyn
   }
 });
 
-test('mobile menu shows Home, five sections, Contact, the active section and a close icon', async ({page}) => {
+test('mobile menu shows the localized navigation, active section and close icon', async ({page}) => {
   for (const width of [320,390]) {
     await page.setViewportSize({width,height:844});
     for (const route of ['/diensten/','/fr/framework/','/en/executive-journal/']) {
@@ -539,7 +539,8 @@ test('mobile menu shows Home, five sections, Contact, the active section and a c
       const bounds = await panel.boundingBox();
       const rows = await panel.locator('a').evaluateAll(links =>
         links.map(link => link.getBoundingClientRect().toJSON()));
-      expect(rows).toHaveLength(7);
+      const locale = (await page.locator('html').getAttribute('lang')).split('-')[0];
+      expect(rows).toHaveLength(publicPrimary[locale].length);
       rows.forEach((row,i) => {
         expect(row.x).toBe(rows[0].x);
         expect(row.width).toBe(rows[0].width);

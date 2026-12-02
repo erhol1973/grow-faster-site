@@ -90,7 +90,7 @@ const publicPagesWithMenu = publicFiles.filter(file => file.endsWith('index.html
 for (const [locale, links] of Object.entries(publicPrimary)) {
   const localized = file => (/^(fr|en)\//.exec(file)?.[1] ?? 'nl') === locale;
   const cases = publicPagesWithMenu.filter(localized).map(file => '/' + file.slice(0, -'index.html'.length));
-  test('published pages offer Home, five sections and a contact action in ' + locale, async ({page}) => {
+  test('published pages offer Home, the primary sections and a contact action in ' + locale, async ({page}) => {
     for (const [href] of links) {
       const response = await page.request.get(new URL(href, baseURL).href);
       expect(response.status(), href).toBe(200);

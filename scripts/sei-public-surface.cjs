@@ -53,7 +53,18 @@ const perspectivePages = [
   'en/perspectives/index.html',
 ];
 
+const toolPages = [
+  'tools/index.html',
+  'tools/prioriteitenkompas/index.html',
+  'fr/outils/index.html',
+  'fr/outils/boussole-des-priorites/index.html',
+  'en/tools/index.html',
+  'en/tools/priority-compass/index.html',
+];
+
 const publicFiles = [
+  ...toolPages,
+  'assets/priority-compass.css', 'assets/priority-compass.js', 'img/grow-faster-kompas.webp',
   ...perspectivePages,
   'assets/sei-structure.css', 'assets/sei-structure.js',
   ...approachDetails,
@@ -224,4 +235,4 @@ function assertSeiPublicSurface(root) {
   }
 }
 
-module.exports = {publicFiles, blogPages, commercialPages, approachDetails, perspectivePages, retiredRoutes, assertSeiPublicSurface, hasRetiredPositioning};
+module.exports = {publicFiles, toolPages, blogPages, commercialPages, approachDetails, perspectivePages, retiredRoutes, assertSeiPublicSurface, hasRetiredPositioning};

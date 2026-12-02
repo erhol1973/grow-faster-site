@@ -5,7 +5,7 @@ test('shared calculation and consent modules remain small standalone assets',()=
 test('every menu destination stays within its 85KB HTML transfer budget',()=>{
   const navigation=require('./navigation-cases.json');
   const publicMenu = Object.values(navigation.publicPrimary).flat().map(([route]) => route.slice(1) || navigation.home);
-  for(const file of [...new Set([...publicMenu,...navigation.pages,...navigation.primary,...navigation.retained,...navigation.homeLocales,navigation.homeArchive,'workshop.html'])].map(p=>p.endsWith('/')?p+'index.html':p))assert.ok(fs.statSync(path.join(root,file)).size<=85000,`${file} exceeds 85KB HTML budget`);
+  for(const file of [...new Set([...publicMenu,...require('../scripts/sei-public-surface.cjs').toolPages,...navigation.pages,...navigation.primary,...navigation.retained,...navigation.homeLocales,navigation.homeArchive,'workshop.html'])].map(p=>p.endsWith('/')?p+'index.html':p))assert.ok(fs.statSync(path.join(root,file)).size<=85000,`${file} exceeds 85KB HTML budget`);
 });
 test('the SEI homepage has small authored styles and a local font',()=>{
   const authored = fs.statSync(path.join(__dirname,'../assets/sei-homepage.css')).size;

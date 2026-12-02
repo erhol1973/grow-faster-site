@@ -141,3 +141,37 @@
 .top .sei-topics a {color:#173957}
 .top .sei-topics a:focus-visible {outline-color:var(--blue)}
 .sei-topics-inner {scroll-padding-inline:40%}
+
+@media (max-width: 48rem) {
+  .hero .hero-journeys {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    max-width: 28rem;
+    margin-block-start: 1rem;
+  }
+  .hero-journeys .case-link {
+    width: 100%;
+    min-height: 48px;
+    padding-block: .65rem;
+    justify-content: space-between;
+    color: #dcefff;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .hero-journeys .case-link + .case-link {
+    border-block-start: 1px solid #345069;
+  }
+  .hero-journeys .case-link::after {
+    content: "";
+    flex: 0 0 auto;
+    width: .45rem;
+    height: .45rem;
+    margin-inline-end: .35rem;
+    border: solid #a8c8e3;
+    border-width: 1.5px 1.5px 0 0;
+    transform: rotate(45deg);
+  }
+  .hero-journeys .case-link:is(:hover, :focus-visible, :active) {
+    text-decoration: underline;
+  }
+}

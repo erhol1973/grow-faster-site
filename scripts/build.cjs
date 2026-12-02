@@ -72,7 +72,11 @@ for (const file of publicFiles.filter(file => file.endsWith('index.html') && (!r
 // Home uses the same shell rules, in their original cascade order, in one request.
 const homeStyles = path.join(out, 'assets/sei-homepage.css');
 const shellStyles = path.join(out, 'assets/sei-shell.css');
-const bundled = Buffer.concat([readRegularFile(shellStyles), Buffer.from('\n'), readRegularFile(homeStyles)]);
+// Remove spacing around CSS delimiters while preserving strings, comments and descendant selectors.
+const cssDelimiters = /"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|\/\*[\s\S]*?\*\/|\s*[{};,]\s*/g;
+const bundled = Buffer.from([shellStyles, homeStyles]
+  .map(file => readRegularFile(file).toString('utf8').replace(cssDelimiters, token => token.trim()))
+  .join('\n'));
 fs.writeFileSync(homeStyles, bundled);
 const version = createHash('sha256').update(bundled).digest('hex').slice(0, 12);
 const links = /  <link rel="stylesheet" href="\/assets\/sei-shell\.css\?[^"]+">\r?\n  <link rel="stylesheet" href="\/assets\/sei-homepage\.css\?[^"]+">/;

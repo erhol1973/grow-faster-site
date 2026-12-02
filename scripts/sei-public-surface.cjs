@@ -147,7 +147,7 @@ const publicFiles = [
   'assets/sei-challenges.css',
   'uitdagingen/index.html', 'fr/defis/index.html', 'en/challenges/index.html',
   'assets/sei-process-map.css',
-  'assets/sei-contact.js',
+  'assets/sei-contact.js', 'assets/sei-contact-request.css', 'assets/sei-contact-request.js',
   'img/sei-diagnose-1.webp',
   'img/sei-diagnose-2.webp',
   'img/sei-diagnose-3.webp',

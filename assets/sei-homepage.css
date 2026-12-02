@@ -14,13 +14,12 @@
 .top a,.top .menu-toggle {color:white}
 .hero {color:white;background:#0a1e34}
 .hero-grid {display:grid;align-items:center;padding-block:clamp(3.5rem,6.6vw,8rem)}
-.hero h1 {font-size:clamp(2.65rem,3.65vw,5rem);line-height:1.08;max-width:17ch;text-wrap:wrap;letter-spacing:-.045em}
+.hero h1 {font-size:clamp(2.65rem,3.65vw,5rem);line-height:1.08;max-width:18ch;text-wrap:wrap;letter-spacing:-.045em}
 .hero .product {display:inline-block;background:#146848;color:white;padding:.45rem .75rem;border-radius:.25rem;font-size:.75rem;letter-spacing:.095em;text-transform:uppercase;margin-bottom:1.6rem}
 .hero .lead {color:#c8daee;max-width:39ch;margin-bottom:1.9rem}
 .hero-photo {width:100%;max-height:60svh;object-fit:cover;object-position:center 22%}
 .hero nav {display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;font-weight:700;line-height:1.2}
-.case-link {display:flex;align-items:center;min-height:44px;color:white}
-.case-link {width:fit-content;gap:.55rem;text-underline-offset:.32em}
+.case-link {display:flex;align-items:center;min-height:44px;color:white;width:fit-content;gap:.55rem;text-underline-offset:.32em}
 #questions>div:first-child p {padding-block:.8rem;border-bottom:1px solid var(--line);margin:0;font-size:1.17rem}
 #case img,#about img {aspect-ratio:2.45}
 
@@ -128,7 +127,7 @@
   .hero-grid {padding-block:clamp(1rem,5vw,2.5rem)}
   .hero h1 {font-size:clamp(1.8rem,8vw,3.8rem);margin-bottom:.6rem}
   .hero .product {margin-bottom:.5rem}
-  .hero .lead {margin-bottom:.6rem;line-height:1.35}
+  .hero .lead {margin-bottom:.5rem;line-height:1.35}
   .scan {margin-top:0}
 }
 .sei-topics {background:#eef4fb;border-block:1px solid #ccdaea}

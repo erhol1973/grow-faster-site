@@ -24,6 +24,7 @@
   <script defer blocking="render" src="/assets/sei-navigation.js?v=header-3"></script>
 <link rel="stylesheet" href="/assets/sei-content.css">
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"ContactPage","@id":"https://grow-faster.be/contact/#webpage","url":"https://grow-faster.be/contact/","name":"Contact over uw strategische doelstelling | Grow Faster","description":"Schrijf Grow Faster welk resultaat achterblijft en voor welke beslissing uw directie staat. Samen bepalen we wat een eerste onderzoek moet uitwijzen.","inLanguage":"nl-BE","isPartOf":{"@id":"https://grow-faster.be/#website"},"publisher":{"@id":"https://grow-faster.be/#organization"}}]}</script>
+  <link rel="stylesheet" href="/assets/sei-contact-request.css">
 </head>
 <body>
   <a class="skip-link" href="#top">Naar de inhoud</a>
@@ -45,9 +46,47 @@
   </header>
   <main id="top" tabindex="-1">
 <section class="shell route-intro"><div><h1>Welke beslissing wilt u kunnen nemen?</h1><p class="lead">Twee zinnen volstaan om het gesprek te starten.</p>
+        <div class="contact-request" hidden>
+          <form id="aanvraag" aria-labelledby="contact-request-title" method="post">
+            <h2 id="contact-request-title">Bespreek uw doelstelling</h2>
+            <p id="contact-request-preview" hidden>Dit is een proef. Gebruik een fictief adres op example.com, example.org of example.net en verzin beide antwoorden. Er wordt geen e-mail verstuurd.</p>
+            <div class="contact-request-field">
+              <label for="contact-request-email">Uw e-mailadres voor een antwoord</label>
+              <input type="email" id="contact-request-email" name="email" autocomplete="email" maxlength="254" required>
+            </div>
+            <div class="contact-request-field">
+              <label for="contact-request-result">Welk resultaat blijft achter?</label>
+              <textarea id="contact-request-result" name="result" rows="3" maxlength="1000" required></textarea>
+            </div>
+            <div class="contact-request-field">
+              <label for="contact-request-decision">Welke beslissing ligt voor?</label>
+              <textarea id="contact-request-decision" name="decision" rows="3" maxlength="1000" required></textarea>
+            </div>
+            <div hidden><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
+            <button type="submit" class="action">Bespreek mijn doelstelling</button>
+          </form>
+          <p id="contact-request-status" role="status" aria-atomic="true"></p>
+          <section id="contact-request-confirmation" aria-labelledby="contact-request-success" hidden>
+            <h2 id="contact-request-success" tabindex="-1"></h2>
+            <p id="contact-request-preview-success" hidden>Uw proefaanvraag is ontvangen. Er is geen e-mail verstuurd.</p>
+            <h3>Uw antwoorden</h3>
+            <dl>
+              <div><dt>Uw e-mailadres voor een antwoord</dt><dd data-contact-answer="email"></dd></div>
+              <div><dt>Welk resultaat blijft achter?</dt><dd data-contact-answer="result"></dd></div>
+              <div><dt>Welke beslissing ligt voor?</dt><dd data-contact-answer="decision"></dd></div>
+            </dl>
+            <details id="contact-request-preview-email" hidden>
+              <summary>Bekijk de bevestigingsmail van deze proef</summary>
+              <p id="contact-request-email-subject"></p>
+              <p id="contact-request-email-text"></p>
+            </details>
+          </section>
+        </div>
         <ol class="contact-prompts"><li>Welk resultaat willen we bereiken?</li><li>Welke beslissing ligt voor?</li></ol><div class="route-actions"><a class="action" href="mailto:info@grow-faster.be?subject=Verkennend%20gesprek%20over%20een%20strategische%20doelstelling&amp;body=Welk%20resultaat%20willen%20we%20bereiken%3F%0A%0AWelke%20beslissing%20ligt%20voor%3F%0A">Open een e-mail met de twee vragen</a> <a href="#adres">Bekijk het e-mailadres</a></div></div><img src="/img/sei-contact-1.webp" width="508" height="252" alt=""></section><section class="shell editorial route-row"><img src="/img/sei-contact-2.webp" width="508" height="252" alt="" loading="lazy">
 <div><h2>Welk e-mailadres gebruikt u?</h2><p>Werkt u met webmail? Kopieer het adres hieronder en stuur ons uw vraag vanuit uw eigen mailbox.</p><div id="adres" class="route-address"><span id="contact-email">info@grow-faster.be</span><button type="button" id="copy-email" hidden>Kopieer e-mailadres</button><p role="status" id="copy-status"></p></div></div></section><section class="shell editorial route-row"><div><h2 id="vervolg">Na uw bericht</h2><p>We nemen contact op om uw vraag af te bakenen. Welk verschil ziet u tussen doel en resultaat? Wat heeft uw team al onderzocht? Na dat gesprek beslist u of u een voorstel wilt met de aanpak, prijs en gevraagde inzet.</p><a href="/diagnose/">Bekijk hoe de diagnose werkt</a></div>
 <img src="/img/sei-contact-3.webp" width="508" height="252" alt="" loading="lazy"></section><script defer src="/assets/sei-contact.js?v=contact-2"></script>
+  <script defer src="/assets/cms-config.js"></script>
+  <script defer src="/assets/sei-contact-request.js"></script>
 </main>
 <footer class="bottom"><div class="shell"><a href="/">Grow Faster</a><nav aria-label="Voetnavigatie"><a href="/framework/">Aanpak</a><a href="/diagnose/">Diagnose</a><a href="/over-grow-faster/">Over Grow Faster</a><a href="/faq/">Veelgestelde vragen</a><a href="/contact/">Contact</a></nav></div></footer>
 </body>

@@ -19,7 +19,7 @@
   <meta property="og:description" content="Indiquez à Grow Faster quel résultat tarde à se concrétiser et quelle décision votre comité de direction doit prendre. Nous définissons ensemble ce que le premier examen doit éclairer.">
   <meta name="theme-color" content="#0b2545">
   <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/sei-route-actions.css?v=header-5">
+  <link rel="stylesheet" href="/assets/sei-route-actions.css?v=contact-3">
   <link rel="stylesheet" href="/assets/sei-shell.css?v=header-5">
   <link rel="stylesheet" href="/assets/sei-content.css">
   <script defer blocking="render" src="/assets/sei-navigation.js?v=header-3"></script>
@@ -51,8 +51,17 @@
         <h1 id="contact-title">Quelle décision souhaitez-vous pouvoir prendre ?</h1>
         <p class="lead">Deux phrases suffisent pour engager la discussion.</p>
         <ol class="contact-prompts"><li>Quel résultat voulons-nous atteindre ?</li><li>Quelle décision devons-nous prendre ?</li></ol>
+        <form id="strategy-request" hidden data-success="Nous avons reçu votre demande. Nous vous répondrons à l’adresse indiquée." data-error="La réception de votre demande reste à confirmer. Réessayez ou utilisez le lien e-mail ci-dessous.">
+          <label for="reply-email">Votre adresse e-mail</label>
+          <input id="reply-email" name="reply_email" type="email" autocomplete="email" required maxlength="254">
+          <label for="strategy-question">Votre question stratégique</label>
+          <textarea id="strategy-question" name="question" rows="3" required maxlength="2000"></textarea>
+          <button class="action" type="submit">Envoyer ma demande</button>
+        </form>
+        <p id="request-status" role="status" aria-live="polite" tabindex="-1"></p>
+
         <div class="route-actions">
-          <a class="action" href="mailto:info@grow-faster.be?subject=Premier%20%C3%A9change%20sur%20un%20objectif%20strat%C3%A9gique&amp;body=Quel%20r%C3%A9sultat%20voulons-nous%20atteindre%20%3F%0D%0A%0D%0AQuelle%20d%C3%A9cision%20devons-nous%20prendre%20%3F%0D%0A">Ouvrir un e-mail avec les deux questions</a>
+          <a href="mailto:info@grow-faster.be?subject=Premier%20%C3%A9change%20sur%20un%20objectif%20strat%C3%A9gique&amp;body=Quel%20r%C3%A9sultat%20voulons-nous%20atteindre%20%3F%0D%0A%0D%0AQuelle%20d%C3%A9cision%20devons-nous%20prendre%20%3F%0D%0A">Ouvrir un e-mail avec les deux questions</a>
           <a href="#address">Voir l’adresse e-mail</a>
         </div>
       </div>
@@ -73,7 +82,7 @@
         <a href="/fr/framework/">Découvrir notre approche</a>
       </div>
     </section>
-    <script defer src="/assets/sei-contact.js?v=contact-2"></script>
+    <script defer src="/assets/sei-contact.js?v=contact-3"></script>
   </main>
   <footer class="bottom">
     <div class="shell">

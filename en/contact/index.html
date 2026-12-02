@@ -19,7 +19,7 @@
   <meta property="og:description" content="Tell Grow Faster which result is falling behind and which decision your leadership team needs to make. Together we agree what an initial review needs to establish.">
   <meta name="theme-color" content="#0b2545">
   <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/sei-route-actions.css?v=header-5">
+  <link rel="stylesheet" href="/assets/sei-route-actions.css?v=contact-3">
   <link rel="stylesheet" href="/assets/sei-shell.css?v=header-5">
   <link rel="stylesheet" href="/assets/sei-content.css">
   <script defer blocking="render" src="/assets/sei-navigation.js?v=header-3"></script>
@@ -51,8 +51,17 @@
         <h1 id="contact-title">Which decision do you need to make?</h1>
         <p class="lead">Two sentences are enough to start the conversation.</p>
         <ol class="contact-prompts"><li>What result do we want to achieve?</li><li>Which decision do we need to make?</li></ol>
+        <form id="strategy-request" hidden data-success="We received your request. We will reply to the email address you provided." data-error="We could not confirm receipt. Try again or use the email link below.">
+          <label for="reply-email">Your email address</label>
+          <input id="reply-email" name="reply_email" type="email" autocomplete="email" required maxlength="254">
+          <label for="strategy-question">Your strategic question</label>
+          <textarea id="strategy-question" name="question" rows="3" required maxlength="2000"></textarea>
+          <button class="action" type="submit">Send my request</button>
+        </form>
+        <p id="request-status" role="status" aria-live="polite" tabindex="-1"></p>
+
         <div class="route-actions">
-          <a class="action" href="mailto:info@grow-faster.be?subject=Initial%20conversation%20about%20a%20strategic%20goal&amp;body=What%20result%20do%20we%20want%20to%20achieve%3F%0D%0A%0D%0AWhich%20decision%20do%20we%20need%20to%20make%3F%0D%0A">Open an email with the two questions</a>
+          <a href="mailto:info@grow-faster.be?subject=Initial%20conversation%20about%20a%20strategic%20goal&amp;body=What%20result%20do%20we%20want%20to%20achieve%3F%0D%0A%0D%0AWhich%20decision%20do%20we%20need%20to%20make%3F%0D%0A">Open an email with the two questions</a>
           <a href="#address">View the email address</a>
         </div>
       </div>
@@ -73,7 +82,7 @@
         <a href="/en/framework/">See our approach</a>
       </div>
     </section>
-    <script defer src="/assets/sei-contact.js?v=contact-2"></script>
+    <script defer src="/assets/sei-contact.js?v=contact-3"></script>
   </main>
   <footer class="bottom">
     <div class="shell">

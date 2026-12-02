@@ -1,5 +1,14 @@
 
 (function () {
+  const header = document.querySelector('header.top');
+  if (header && document.getElementById('diagnose-start')) {
+    const updateOffset = () => {
+      document.documentElement.style.scrollPaddingBlockStart = header.offsetHeight + 'px';
+    };
+    updateOffset();
+    new ResizeObserver(updateOffset).observe(header);
+  }
+
   function revealFragment() {
     const target = document.getElementById(location.hash.slice(1));
     const disclosure = target?.closest('details.structure-more');

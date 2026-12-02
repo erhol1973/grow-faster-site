@@ -18,3 +18,10 @@ h1 { max-width:16ch; font-size:clamp(2.5rem,5vw,5.4rem); letter-spacing:-.055em;
 
 .contact-prompts {padding-inline-start:1.4rem;margin-block:.75rem 1rem}
 .contact-prompts li + li {margin-top:.4rem}
+
+#strategy-request:not([hidden]) {display:grid;gap:.45rem;max-width:36rem;margin-block:1.25rem}
+#strategy-request label {font-weight:700}
+#strategy-request :is(input,textarea) {width:100%;min-height:44px;padding:.65rem;border:1px solid var(--muted);border-radius:.4rem;font:inherit;color:var(--ink)}
+#strategy-request textarea {resize:vertical}
+#strategy-request button {justify-self:start;border:0;font:inherit;font-weight:700;cursor:pointer;margin-top:.4rem}
+#request-status:empty {margin:0}

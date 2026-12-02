@@ -205,7 +205,8 @@ async function verifySeiHomepage(page, site = productionOrigin) {
     if (action !== contact) throw Error('Missing direct contact page link in ' + lang);
     await page.locator('main .action').first().click();
     await page.waitForURL(site + contact);
-    const email = await page.locator('main .route-intro a.action').getAttribute('href');
+    await page.locator('#strategy-request button[type=submit]').waitFor({state:'visible'});
+    const email = await page.locator('main .route-intro a[href^="mailto:"]').getAttribute('href');
     if (await page.locator('html').getAttribute('lang') !== lang ||
         await page.locator('link[rel=canonical]').getAttribute('href') !== productionOrigin + contact ||
         !email?.startsWith('mailto:info@grow-faster.be?subject=') ||

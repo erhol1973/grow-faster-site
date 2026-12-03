@@ -1,0 +1,22 @@
+/* Homepage NL only: premium decision model. Original semantic HTML remains accessible. */
+.model-premium {display:block;position:relative;background:#f4f6fa;--gap:1rem}
+.model-premium .model-premium-art {display:none}
+.model-premium figcaption {color:#46566b;text-transform:uppercase;letter-spacing:.06em;font-size:.95rem}
+.model-premium .model-flow li,.model-premium .outcomes div {--wash:#fff;--accent:#244b8d;color:#172541;background:var(--wash);box-shadow:0 6px 20px rgb(16 36 66 / 5%);border-radius:1.15rem}
+.model-premium .model-flow li:last-child {--wash:#112442;color:#fff}
+.model-premium .model-flow p,.model-premium .outcomes dd {color:#566477;line-height:1.5}
+.model-premium .model-flow li:last-child p {color:#dfe8f7}
+.model-premium .model-flow h3,.model-premium .outcomes dt {color:inherit}
+.model-premium .model-flow .stage {background:#244b8d}
+.model-premium .model-arrow {display:none}
+.model-premium::after,.model-premium .model-flow li::before,.model-premium .model-branch::before,.model-premium .decision::before,.model-premium .decision::after,.model-premium .outcomes::before,.model-premium .outcomes div::before,.model-premium .outcomes div::after {display:none;content:none}
+.model-premium .model-branch {padding-top:2rem}
+.model-premium .decision {color:#46566b;margin-bottom:1.4rem}
+.model-premium .outcomes {padding:0;border:0}
+.model-premium .model-loop {color:#244b8d}
+@media (min-width:62.001rem) {
+  .model-premium:not(:focus-within) {padding:0;background:transparent}
+  .model-premium:not(:focus-within) > .model-premium-art {display:block;width:100%;height:auto;max-width:none}
+  /* Keep the complete model in the accessibility tree. Keyboard focus restores the text view. */
+  .model-premium:not(:focus-within) > :is(figcaption,.model-flow,.model-branch) {position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0}
+}

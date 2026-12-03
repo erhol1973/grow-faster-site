@@ -292,7 +292,9 @@ test('the homepage decision diagram follows four steps and loops back to the exp
       expect(await art.evaluate(node => node.getBoundingClientRect().width <= node.parentElement.clientWidth)).toBe(true);
     } else {
       const paints = await stages.evaluateAll(nodes => nodes.map(node => getComputedStyle(node).backgroundColor));
-      expect(new Set(paints).size).toBe(4);
+      expect(new Set(paints).size).toBe(2);
+      expect(paints.slice(0,3)).toEqual([paints[0],paints[0],paints[0]]);
+      expect(paints[3]).not.toBe(paints[0]);
       const desktop = await stages.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().top));
       expect(new Set(desktop).size).toBe(1);
     }

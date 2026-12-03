@@ -281,11 +281,27 @@ test('the homepage decision diagram follows four steps and loops back to the exp
     await expect(stages).toHaveCount(4);
     await expect(stages.locator('.model-arrow')).toHaveCount(3);
     await expect(model.locator('.outcomes dt')).toHaveCount(3);
-    const paints = await stages.evaluateAll(nodes => nodes.map(node => getComputedStyle(node).backgroundColor));
-    expect(new Set(paints).size).toBe(4);
-    const desktop = await stages.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().top));
-    expect(new Set(desktop).size).toBe(1);
+    if (route === '/') {
+      const art = model.locator('.model-premium-art');
+      await expect(art).toBeVisible();
+      await expect(art).toHaveAttribute('src', '/img/sei-beslismodel-premium-4k.svg');
+      await expect(art).toHaveAttribute('width', '3840');
+      await expect(art).toHaveAttribute('height', '2247');
+      await art.scrollIntoViewIfNeeded();
+      await expect.poll(() => art.evaluate(node => node.complete && node.naturalWidth === 3840)).toBe(true);
+      expect(await art.evaluate(node => node.getBoundingClientRect().width <= node.parentElement.clientWidth)).toBe(true);
+    } else {
+      const paints = await stages.evaluateAll(nodes => nodes.map(node => getComputedStyle(node).backgroundColor));
+      expect(new Set(paints).size).toBe(4);
+      const desktop = await stages.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().top));
+      expect(new Set(desktop).size).toBe(1);
+    }
     await page.setViewportSize({width:320,height:568});
+    if (route === '/') {
+      await expect(model.locator('.model-premium-art')).toBeHidden();
+      await expect(stages.first()).toBeVisible();
+      await expect(stages.last()).toBeVisible();
+    }
     const mobile = await stages.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().top));
     expect(new Set(mobile).size).toBe(4);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);

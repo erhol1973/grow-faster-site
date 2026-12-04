@@ -53,9 +53,9 @@
 .model-loop {display:inline-flex;align-items:center;gap:.35rem;min-width:44px;min-height:44px;justify-content:center;color:#244b8d;font-weight:750;text-decoration:none}
 @media(max-width:62rem){.model-flow,.outcomes {grid-template-columns:1fr}}
 @media(min-width:62.001rem){
-  .model-premium:not(:has(#model-verify:focus)) {padding:0;background:none}
-  .model-premium:not(:has(#model-verify:focus))>.model-premium-art {display:block;width:100%;height:auto}
-  .model-premium:not(:has(#model-verify:focus))>:not(img,a) {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .model-premium:not(:has(#model-verify:is(:focus,:target))) {padding:0;background:none}
+  .model-premium:not(:has(#model-verify:is(:focus,:target)))>.model-premium-art {display:block;width:100%;height:auto}
+  .model-premium:not(:has(#model-verify:is(:focus,:target)))>:not(img,a) {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
 .model-case {display:inline-flex;align-items:center;gap:.6rem;min-height:44px;margin-top:1rem;font-weight:700;text-underline-offset:.25em}
 #case h2,#questions h2,.model-head h2 {font-weight:620;letter-spacing:-.045em}

@@ -305,6 +305,20 @@ test('the homepage decision diagram follows four steps and loops back to the exp
       expect(bounds.imageLeft, JSON.stringify(bounds)).toBeGreaterThanOrEqual(bounds.containerLeft);
       expect(bounds.imageRight, JSON.stringify(bounds)).toBeLessThanOrEqual(bounds.containerRight);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1440);
+      const desktopLoop = model.getByRole('link', {name:'Terug naar stap 2'});
+      const desktopDestination = stages.nth(1).getByRole('heading');
+      await expect(desktopLoop).toBeVisible();
+      await desktopLoop.focus();
+      await expect(art).toBeVisible();
+      await desktopLoop.press('Enter');
+      await expect(desktopDestination).toBeFocused();
+      await expect(page).toHaveURL(home + '#model-verify');
+      await page.goto(home + '#approach');
+      await expect(art).toBeVisible();
+      await desktopLoop.click();
+      await expect(desktopDestination).toBeFocused();
+      await expect(page).toHaveURL(home + '#model-verify');
+      await expect(desktopDestination).toBeInViewport();
     } else {
       const paints = await stages.evaluateAll(nodes => nodes.map(node => getComputedStyle(node).backgroundColor));
       expect(new Set(paints).size).toBe(2);

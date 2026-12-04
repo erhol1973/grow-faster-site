@@ -281,11 +281,58 @@ test('the homepage decision diagram follows four steps and loops back to the exp
     await expect(stages).toHaveCount(4);
     await expect(stages.locator('.model-arrow')).toHaveCount(3);
     await expect(model.locator('.outcomes dt')).toHaveCount(3);
-    const paints = await stages.evaluateAll(nodes => nodes.map(node => getComputedStyle(node).backgroundColor));
-    expect(new Set(paints).size).toBe(4);
-    const desktop = await stages.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().top));
-    expect(new Set(desktop).size).toBe(1);
+    if (route === '/') {
+      const art = model.locator('.model-premium-art');
+      await expect(art).toBeVisible();
+      await expect(art).toHaveAttribute('src', '/img/sei-beslismodel-premium-4k.svg');
+      await expect(art).toHaveAttribute('width', '3840');
+      await expect(art).toHaveAttribute('height', '2247');
+      const asset = '/img/sei-beslismodel-premium-4k.svg';
+      expect(publicFiles).toContain(asset.slice(1));
+      const response = await page.request.get(new URL(asset, baseURL).href);
+      expect(response.status(), 'SVG must be present in the actual production artifact').toBe(200);
+      expect(response.headers()['content-type']).toContain('image/svg+xml');
+      expect(await response.text()).toMatch(/<svg\b[^>]*\bwidth="3840"[^>]*\bheight="2247"/);
+      await art.scrollIntoViewIfNeeded();
+      await expect.poll(() => art.evaluate(node => node.complete && node.naturalWidth === 3840)).toBe(true);
+      // Compare both rectangles in the same subpixel coordinate system.
+      // clientWidth is an integer; it can round down a correctly contained image.
+      const bounds = await art.evaluate(node => {
+        const image = node.getBoundingClientRect();
+        const container = node.parentElement.getBoundingClientRect();
+        return {imageLeft:image.left,imageRight:image.right,containerLeft:container.left,containerRight:container.right};
+      });
+      expect(bounds.imageLeft, JSON.stringify(bounds)).toBeGreaterThanOrEqual(bounds.containerLeft);
+      expect(bounds.imageRight, JSON.stringify(bounds)).toBeLessThanOrEqual(bounds.containerRight);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1440);
+      const desktopLoop = model.getByRole('link', {name:'Terug naar stap 2'});
+      const desktopDestination = stages.nth(1).getByRole('heading');
+      await expect(desktopLoop).toBeVisible();
+      await desktopLoop.focus();
+      await expect(art).toBeVisible();
+      await desktopLoop.press('Enter');
+      await expect(desktopDestination).toBeFocused();
+      await expect(page).toHaveURL(home + '#model-verify');
+      await page.goto(home + '#approach');
+      await expect(art).toBeVisible();
+      await desktopLoop.click();
+      await expect(desktopDestination).toBeFocused();
+      await expect(page).toHaveURL(home + '#model-verify');
+      await expect(desktopDestination).toBeInViewport();
+    } else {
+      const paints = await stages.evaluateAll(nodes => nodes.map(node => getComputedStyle(node).backgroundColor));
+      expect(new Set(paints).size).toBe(2);
+      expect(paints.slice(0,3)).toEqual([paints[0],paints[0],paints[0]]);
+      expect(paints[3]).not.toBe(paints[0]);
+      const desktop = await stages.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().top));
+      expect(new Set(desktop).size).toBe(1);
+    }
     await page.setViewportSize({width:320,height:568});
+    if (route === '/') {
+      await expect(model.locator('.model-premium-art')).toBeHidden();
+      await expect(stages.first()).toBeVisible();
+      await expect(stages.last()).toBeVisible();
+    }
     const mobile = await stages.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().top));
     expect(new Set(mobile).size).toBe(4);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);

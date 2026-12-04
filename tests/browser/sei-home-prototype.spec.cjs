@@ -295,7 +295,16 @@ test('the homepage decision diagram follows four steps and loops back to the exp
       expect(await response.text()).toMatch(/<svg\b[^>]*\bwidth="3840"[^>]*\bheight="2247"/);
       await art.scrollIntoViewIfNeeded();
       await expect.poll(() => art.evaluate(node => node.complete && node.naturalWidth === 3840)).toBe(true);
-      expect(await art.evaluate(node => node.getBoundingClientRect().width <= node.parentElement.clientWidth)).toBe(true);
+      // Compare both rectangles in the same subpixel coordinate system.
+      // clientWidth is an integer; it can round down a correctly contained image.
+      const bounds = await art.evaluate(node => {
+        const image = node.getBoundingClientRect();
+        const container = node.parentElement.getBoundingClientRect();
+        return {imageLeft:image.left,imageRight:image.right,containerLeft:container.left,containerRight:container.right};
+      });
+      expect(bounds.imageLeft, JSON.stringify(bounds)).toBeGreaterThanOrEqual(bounds.containerLeft);
+      expect(bounds.imageRight, JSON.stringify(bounds)).toBeLessThanOrEqual(bounds.containerRight);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1440);
     } else {
       const paints = await stages.evaluateAll(nodes => nodes.map(node => getComputedStyle(node).backgroundColor));
       expect(new Set(paints).size).toBe(2);

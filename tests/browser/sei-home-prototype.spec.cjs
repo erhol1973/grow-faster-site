@@ -287,6 +287,12 @@ test('the homepage decision diagram follows four steps and loops back to the exp
       await expect(art).toHaveAttribute('src', '/img/sei-beslismodel-premium-4k.svg');
       await expect(art).toHaveAttribute('width', '3840');
       await expect(art).toHaveAttribute('height', '2247');
+      const asset = '/img/sei-beslismodel-premium-4k.svg';
+      expect(publicFiles).toContain(asset.slice(1));
+      const response = await page.request.get(new URL(asset, baseURL).href);
+      expect(response.status(), 'SVG must be present in the actual production artifact').toBe(200);
+      expect(response.headers()['content-type']).toContain('image/svg+xml');
+      expect(await response.text()).toMatch(/<svg\b[^>]*\bwidth="3840"[^>]*\bheight="2247"/);
       await art.scrollIntoViewIfNeeded();
       await expect.poll(() => art.evaluate(node => node.complete && node.naturalWidth === 3840)).toBe(true);
       expect(await art.evaluate(node => node.getBoundingClientRect().width <= node.parentElement.clientWidth)).toBe(true);

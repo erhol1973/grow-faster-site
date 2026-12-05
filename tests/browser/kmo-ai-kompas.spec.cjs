@@ -62,13 +62,14 @@ test('the 90-day log saves notes locally and can remove them', async ({ page }) 
   page.on('request', request => requests.push(request.url()));
   await page.goto(route + '#/procesbasis');
   await page.getByRole('button', { name: /Offerte- & orderverwerking/ }).click();
-  await page.getByRole('button', { pressed: false }).first().click();
+  await page.getByRole('button', { name: /Processtappen zijn uitgetekend/ }).click();
   await page.getByRole('link', { name: /Volgende stap/ }).click();
   await page.getByRole('button', { name: /aanbevolen standaardset/ }).click();
   await page.getByRole('link', { name: /Volgende stap/ }).click();
   await page.getByRole('button', { name: /Kleine onderneming/ }).click();
   await page.getByRole('slider').first().press('ArrowRight');
-  await page.getByRole('combobox').selectOption({ label: 'Geen sectorfonds meerekenen' });
+  await page.getByRole('combobox', { name: /Sectorfonds per paritair comité/ })
+    .selectOption({ label: 'Geen sectorfonds meerekenen' });
   await page.getByRole('link', { name: /Volgende stap/ }).click();
   const openLog = page.getByRole('button', { name: /Open 90-dagen/ });
   await openLog.click();

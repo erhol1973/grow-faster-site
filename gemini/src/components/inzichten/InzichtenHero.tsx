@@ -67,12 +67,12 @@ export function InzichtenHero() {
 
       {/* Three Pillar Quick Overview Strip below Hero */}
       <div className="border-t border-white/10 bg-[#0d2541]">
-        <div className="mx-auto grid max-w-[1440px] grid-cols-1 divide-y divide-white/10 px-6 md:grid-cols-3 md:divide-x md:divide-y-0 lg:px-14">
+        <nav aria-label="Redactionele bestemmingen" className="structure-grid mx-auto grid max-w-[1440px] grid-cols-1 divide-y divide-white/10 px-6 md:grid-cols-3 md:divide-x md:divide-y-0 lg:px-14">
           {INSIGHT_PILLARS.map((pillar) => (
             <a
               key={pillar.href}
               href={pillar.href}
-              className="group flex flex-col justify-between py-5 transition-colors hover:bg-white/[0.03] md:px-6 md:first:pl-0 md:last:pr-0"
+              className="structure-card group flex flex-col justify-between py-5 transition-colors hover:bg-white/[0.03] md:px-6 md:first:pl-0 md:last:pr-0"
             >
               <div>
                 <p className="mb-1 text-xs font-semibold text-[#8bc5ff]">{pillar.meta}</p>
@@ -84,7 +84,7 @@ export function InzichtenHero() {
               </div>
             </a>
           ))}
-        </div>
+        </nav>
       </div>
     </section>
   );

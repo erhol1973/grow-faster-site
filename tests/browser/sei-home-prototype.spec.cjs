@@ -137,6 +137,21 @@ for (const [locale, links] of Object.entries(publicPrimary)) {
   });
 }
 
+test('Gemini Inzichten links to Blog, Executive Journal and Onze visie', async ({page}) => {
+  const paths = ['/blog/', '/executive-journal/', '/visie/'];
+  await page.goto(new URL('/inzichten/',baseURL).href,{waitUntil:'domcontentloaded'});
+  const destinations = page.getByRole('navigation',{name:'Redactionele bestemmingen',exact:true});
+  await expect(destinations.getByRole('link')).toHaveCount(3);
+  expect(await destinations.getByRole('link').evaluateAll(links => links.map(link => link.getAttribute('href')))).toEqual(paths);
+  for (const path of paths) {
+    await destinations.locator('a[href="' + path + '"]').press('Enter');
+    await expect(page).toHaveURL(new URL(path,baseURL).href);
+    await expect(page.getByRole('heading',{level:1})).toBeVisible();
+    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href','https://grow-faster.be' + path);
+    await page.goto(new URL('/inzichten/',baseURL).href,{waitUntil:'domcontentloaded'});
+  }
+});
+
 test('Blog opens all six localized executive case pages', async ({page}) => {
   await page.emulateMedia({reducedMotion:'reduce'});
   for (const prefix of ['/', '/fr/', '/en/']) {

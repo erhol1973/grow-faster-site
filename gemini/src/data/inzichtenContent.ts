@@ -38,21 +38,21 @@ export interface NbbInvestmentRow {
 
 export const INSIGHT_PILLARS: InsightPillar[] = [
   {
-    href: '#blog',
+    href: '/blog/',
     title: 'Blog · Zes directievraagstukken',
     description:
       'Zes situaties waarin een strategisch doel achterblijft, met concrete ingrepen en meetcriteria.',
     meta: '6 praktijkdossiers',
   },
   {
-    href: '#executive-journal',
+    href: '/executive-journal/',
     title: 'Executive Journal · Editie 2026-11',
     description:
       'Verdieping voor directieteams: de gevolgen van twee toezeggingen aan één schaarse specialist.',
     meta: 'Nummer 1 · 33 pagina’s',
   },
   {
-    href: '#visie',
+    href: '/visie/',
     title: 'Onze visie · Enterprisecoherentie',
     description:
       'Hoe keuzes over strategie, processen, capaciteit en besluitvorming elkaar in het operating model beïnvloeden.',

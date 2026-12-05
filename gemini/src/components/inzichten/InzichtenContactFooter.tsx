@@ -61,13 +61,13 @@ export function InzichtenContactFooter() {
             aria-label="Voetnavigatie"
             className="flex flex-wrap items-center gap-6 font-semibold text-[#174b90]"
           >
-            <a href="#blog" className="hover:text-[#0b2545] hover:underline">
+            <a href="/blog/" className="hover:text-[#0b2545] hover:underline">
               Blog
             </a>
-            <a href="#executive-journal" className="hover:text-[#0b2545] hover:underline">
+            <a href="/executive-journal/" className="hover:text-[#0b2545] hover:underline">
               Executive Journal
             </a>
-            <a href="#visie" className="hover:text-[#0b2545] hover:underline">
+            <a href="/visie/" className="hover:text-[#0b2545] hover:underline">
               Onze visie
             </a>
             <a href="#strategie-in-cijfers" className="hover:text-[#0b2545] hover:underline">

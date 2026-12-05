@@ -534,6 +534,31 @@ test('the approach guides leaders from a target to a tested decision in all thre
   }
 });
 
+test('Gemini Werkwijze gives keyboard access to context, diagnosis and intake', async ({page}) => {
+  await page.goto(new URL('/framework/',baseURL).href);
+  const context = page.getByRole('region',{name:'Uw bedrijfscontext bepaalt onze aanpak'});
+  await expect(context.getByRole('heading',{level:2,name:'Uw bedrijfscontext bepaalt onze aanpak',exact:true})).toBeVisible();
+  const scenarios = context.locator('button[aria-pressed]');
+  const firstScenario = await context.getByRole('heading',{level:3}).innerText();
+  await scenarios.nth(1).press('Enter');
+  await expect(scenarios.nth(1)).toHaveAttribute('aria-pressed','true');
+  await expect(context.getByRole('heading',{level:3})).not.toHaveText(firstScenario);
+  const diagnosis = page.locator('#twee-sporen');
+  await expect(diagnosis.locator('.structure-tracks > .structure-node')).toHaveCount(2);
+  await page.locator('#doel-scope').press('Enter');
+  await expect(diagnosis).toHaveAttribute('aria-pressed','false');
+  await page.getByRole('link',{name:'Terug naar de diagnose',exact:true}).press('Enter');
+  await expect(diagnosis).toBeFocused();
+  await expect(diagnosis).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('#dimensions .structure-outcomes li')).toHaveCount(3);
+  const contact = page.locator('#contact');
+  await expect(contact.getByRole('link',{name:'Open het contactformulier'})).toHaveAttribute('href','/contact/#strategy-request');
+  await expect(contact.getByRole('link',{name:'Hoe we uw gegevens gebruiken'})).toHaveAttribute('href','/contact/#gegevens');
+  await contact.getByRole('link',{name:'Bespreek uw doelstelling',exact:true}).press('Enter');
+  await expect(page).toHaveURL(new URL('/contact/',baseURL).href);
+  await expect(page.locator('#strategy-request')).toBeVisible();
+});
+
 test('the language selector sits alongside the logo above the mobile menu', async ({page}) => {
   for (const width of [320,390]) {
     await page.setViewportSize({width,height:844});

@@ -31,7 +31,7 @@ export function DecisionPipelineSection() {
       </div>
 
       {/* Main Governance Flow Container */}
-      <div className="rounded-2xl border border-[#0b2545]/10 bg-[#f8fafc] p-6 lg:p-10">
+      <div className="structure-method rounded-2xl border border-[#0b2545]/10 bg-[#f8fafc] p-6 lg:p-10">
         {/* Stage 1 + 2 (with Two-Track Split) + 3 + 4 + 5 */}
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
           {/* 01 Doel en scope */}
@@ -59,6 +59,7 @@ export function DecisionPipelineSection() {
           {/* 02 Diagnose in twee sporen (Expanded parallel box) */}
           <div
             id="twee-sporen"
+            aria-pressed={selectedIdx === 1}
             onClick={() => setSelectedIdx(1)}
             role="button"
             tabIndex={0}
@@ -68,7 +69,7 @@ export function DecisionPipelineSection() {
                 setSelectedIdx(1);
               }
             }}
-            className={`cursor-pointer rounded-xl border p-5 text-left transition-all lg:col-span-6 ${
+            className={`scroll-mt-24 cursor-pointer rounded-xl border p-5 text-left transition-all lg:col-span-6 ${
               selectedIdx === 1
                 ? 'border-[#174b90] bg-[#edf4fc] ring-1 ring-[#174b90]'
                 : 'border-[#0b2545]/12 bg-white hover:border-[#174b90]/40'
@@ -84,14 +85,14 @@ export function DecisionPipelineSection() {
               <span className="text-xs font-semibold text-[#174b90]">Parallel onderzoek</span>
             </div>
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="rounded-lg border border-[#0b2545]/10 bg-white p-4">
+            <div className="structure-tracks grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="structure-node rounded-lg border border-[#0b2545]/10 bg-white p-4">
                 <p className="mb-1 text-sm font-bold text-[#0b2545]">Data &amp; process mining</p>
                 <p className="text-xs leading-relaxed text-[#3c5676]">
                   Waar loopt het werk vast? Toets wachttijd en herstelwerk aan gevalideerde data.
                 </p>
               </div>
-              <div className="rounded-lg border border-[#0b2545]/10 bg-white p-4">
+              <div className="structure-node rounded-lg border border-[#0b2545]/10 bg-white p-4">
                 <p className="mb-1 text-sm font-bold text-[#0b2545]">Strategie &amp; governance</p>
                 <p className="text-xs leading-relaxed text-[#3c5676]">
                   Welke prioriteiten, capaciteit en beslisrechten houden het knelpunt in stand?
@@ -192,7 +193,7 @@ export function DecisionPipelineSection() {
           <ul
             role="list"
             aria-label="Mogelijke besluiten"
-            className="grid grid-cols-1 gap-4 md:grid-cols-3"
+            className="structure-outcomes grid grid-cols-1 gap-4 md:grid-cols-3"
           >
             <li className="rounded-xl bg-[#174b90] p-6 text-white">
               <strong className="mb-1.5 block text-base font-bold">Opschalen</strong>
@@ -209,14 +210,14 @@ export function DecisionPipelineSection() {
                   Effect onzeker? Verfijn de verklaring en herhaal de proef.
                 </p>
               </div>
-              <button
-                type="button"
+              <a
+                href="#twee-sporen"
                 onClick={() => setSelectedIdx(1)}
                 className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-[#174b90] hover:underline"
               >
                 <CornerUpLeft className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Terug naar de diagnose</span>
-              </button>
+              </a>
             </li>
             <li className="rounded-xl border border-[#0b2545]/12 bg-white p-6 text-[#0b2545]">
               <strong className="mb-1.5 block text-base font-bold text-[#174b90]">Stoppen</strong>

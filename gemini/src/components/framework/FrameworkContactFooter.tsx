@@ -37,6 +37,7 @@ export function FrameworkContactFooter() {
           <div className="lg:col-span-6">
             <div className="rounded-2xl border border-[#0b2545]/12 bg-white p-6 shadow-xs lg:p-8">
               <IntakeLink />
+              <a className="action mt-3 inline-flex min-h-11 items-center text-sm font-bold text-[#174b90] underline" href="/contact/">Bespreek uw doelstelling</a>
             </div>
           </div>
         </div>

@@ -17,13 +17,13 @@ export function ContextAndEvidenceSection() {
   return (
     <div className="border-t border-[#0b2545]/10 bg-white">
       {/* Business Context Switcher */}
-      <section className="mx-auto max-w-[1440px] px-6 py-16 lg:px-14 lg:py-24">
+      <section aria-labelledby="business-context-title" className="mx-auto max-w-[1440px] px-6 py-16 lg:px-14 lg:py-24">
         <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-14">
           <div className="lg:col-span-6">
             <p className="mb-2 text-xs font-semibold tracking-[0.08em] text-[#174b90] uppercase">
               Maatwerk op basis van context
             </p>
-            <h2 className="mb-4 max-w-[20ch] text-[clamp(1.75rem,3vw,2.6rem)] leading-[1.1] font-bold tracking-[-0.035em] text-[#0b2545] [text-wrap:balance]">
+            <h2 id="business-context-title" className="mb-4 max-w-[20ch] text-[clamp(1.75rem,3vw,2.6rem)] leading-[1.1] font-bold tracking-[-0.035em] text-[#0b2545] [text-wrap:balance]">
               Uw bedrijfscontext bepaalt onze aanpak
             </h2>
             <p className="text-[16px] leading-[1.65] text-[#3c5676]">
@@ -40,6 +40,7 @@ export function ContextAndEvidenceSection() {
                   key={item.id}
                   type="button"
                   onClick={() => setScenarioId(item.id)}
+                  aria-pressed={scenarioId === item.id}
                   className={`min-h-[36px] flex-1 rounded-md px-3 py-1.5 text-xs font-bold whitespace-nowrap transition-colors ${
                     scenarioId === item.id
                       ? 'bg-[#0b2545] text-white'

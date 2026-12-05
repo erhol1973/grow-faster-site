@@ -203,6 +203,11 @@ const retiredRoutes = [
 ];
 
 function hasRetiredPositioning(file, text) {
+  const isExternal = href => {
+    if (!URL.canParse(href)) return false;
+    const {hostname, username, password, protocol} = new URL(href);
+    return protocol === 'https:' && !username && !password && !/(?:^|\.)grow-faster\.be\.?$/i.test(hostname);
+  };
   if (file.endsWith('.html')) {
     // Match editorial copy and site routes, independently of external citation URL paths.
     text = text.replace(/<a\b[^>]*>/gi, tag => tag.replace(
@@ -215,20 +220,29 @@ function hasRetiredPositioning(file, text) {
       }
     ));
   }
+  if (/^assets\/gemini\/[\w.-]+\.js$/.test(file)) {
+    // The bundled citation data has the same external URL exception as HTML links.
+    text = text.replace(/(\burl:)(["'`])(https:\/\/[^"'\x60\s]+)\2/g,
+      (field, prefix, quote, href) => isExternal(href) ? prefix + quote + quote : field);
+  }
   const retiredCopy = /\b(?:Orion|vragenlijsten|maandelijks magazine|workflow[- ]automatisering|bedrijfsontwikkeling|training|insights|pilotgesprek)\b/i;
   return retiredCopy.test(text);
 }
 
-function assertSeiPublicSurface(root) {
+function assertSeiPublicSurface(root, extraFiles = []) {
+  if (extraFiles.some(file => !/^(?:assets\/gemini\/[\w.-]+\.(?:css|js)|img\/gemini\/[\w.-]+\.webp)$/.test(file))) {
+    throw Error('Unexpected Gemini publication path');
+  }
   const actual = fs.readdirSync(root, {recursive:true, withFileTypes:true})
     .filter(entry => !entry.isDirectory())
     .map(entry => path.relative(root, path.join(entry.parentPath, entry.name)).split(path.sep).join('/'))
     .sort();
-  if (JSON.stringify(actual) !== JSON.stringify([...publicFiles].sort())) {
+  const expected = [...publicFiles, ...extraFiles];
+  if (JSON.stringify(actual) !== JSON.stringify(expected.sort())) {
     throw Error('Unexpected file set in SEI publication artifact');
   }
 
-  for (const file of publicFiles.filter(file => /\.(?:html|xml|css|js)$/.test(file))) {
+  for (const file of expected.filter(file => /\.(?:html|xml|css|js)$/.test(file))) {
     if (hasRetiredPositioning(file, fs.readFileSync(path.join(root, file), 'utf8'))) {
       throw Error('Retired positioning in SEI publication artifact: ' + file);
     }

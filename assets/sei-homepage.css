@@ -10,7 +10,7 @@
 .darkband {background:#0b2545;color:white}
 .darkband details {border-bottom:1px solid #7189a2}
 .darkband summary {cursor:pointer;padding:1rem 2.5rem 1rem 0;font-size:1.2rem;font-weight:650;list-style-position:inside}
-.top {position:sticky;background:#0b2545;border:0;color:white;color-scheme:dark}
+.top {position:sticky;background:var(--masthead);border:0;color:white;color-scheme:dark}
 .top a,.top .menu-toggle {color:white}
 .hero {color:white;background:#0a1e34}
 .hero-grid {display:grid;align-items:center;padding-block:clamp(3.5rem,6.6vw,8rem)}

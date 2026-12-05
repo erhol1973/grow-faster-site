@@ -5,7 +5,7 @@
 
 .top {border-bottom:1px solid var(--line);position:sticky;top:0;z-index:4;background:rgba(255,255,255,.96);backdrop-filter:blur(18px)}
 @media(prefers-reduced-transparency:reduce){.top{background:white;backdrop-filter:none}}
-.top.sei-masthead { background: #102e50; border: 0; }
+.top.sei-masthead { background: var(--masthead); border: 0; }
 .sei-masthead .sections a, .sei-masthead .menu-toggle, .sei-masthead .language-picker summary { color: #fff; }
 .sei-masthead :focus-visible { outline-color: #b8e3ff; }
 .sei-topics { background: #eef4fb; border-block: 1px solid #ccdaea; }

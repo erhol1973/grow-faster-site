@@ -8,8 +8,7 @@
   justify-content: space-between;
   gap: .25rem 1rem;
   padding: .45rem max(.65rem, calc((100% - 74rem) / 2));
-  border-bottom: 1px solid #c4d2dc;
-  background: #f8fafb;
+  background: #011a44;
 }
 
 .reader-return {
@@ -17,12 +16,12 @@
   align-items: center;
   gap: .5rem;
   min-height: 44px;
-  color: #133650;
+  color: #fff;
   font-weight: 700;
   text-underline-offset: .22em;
 }
 
-.reader-return:hover { color: #096187; }
+.reader-return:hover { color: #b8e3ff; }
 
 .reader-controls {
   display: flex;
@@ -32,7 +31,7 @@
 
 .reader-position {
   min-width: 5.5em;
-  color: #173852;
+  color: #fff;
   text-align: center;
   font-weight: 650;
   font-variant-numeric: tabular-nums;

@@ -703,12 +703,13 @@ test('the official homepage logo keeps its header width on desktop and mobile', 
   }
 });
 
-test('public menu bars match the logo background and home has no divider', async ({page}) => {
-  for (const route of ['/', '/fr/', '/en/', '/uitdagingen/', '/tools/', '/tools/kmo-ai-kompas/', '/executive-journal/issue-2026-11.html']) {
-    await page.goto(new URL(route, baseURL).href);
+const homeRoutes = ['/', '/fr/', '/en/'];
+for (const route of [...homeRoutes, '/uitdagingen/', '/tools/', '/tools/kmo-ai-kompas/', '/fr/executive-journal/', '/en/process-mining/', '/executive-journal/issue-2026-11.html']) {
+  test(`public menu matches the logo background on ${route}`, async ({page}) => {
+    await page.goto(new URL(route, baseURL).href, {waitUntil:'domcontentloaded'});
     const header = page.locator('header').first();
     await expect(header).toHaveCSS('background-color', 'rgb(1, 26, 68)');
-    if (['/', '/fr/', '/en/'].includes(route)) {
+    if (homeRoutes.includes(route)) {
       await expect(header).toHaveCSS('border-bottom-width', '0px');
       await expect(header).toHaveCSS('box-shadow', 'none');
       const bar = await header.boundingBox();
@@ -718,8 +719,8 @@ test('public menu bars match the logo background and home has no divider', async
     if (route === '/tools/kmo-ai-kompas/') {
       await expect(page.locator('#root header').first()).toHaveCSS('background-color', 'rgb(1, 26, 68)');
     }
-  }
-});
+  });
+}
 
 test('the language selector sits alongside the logo above the mobile menu', async ({page}) => {
   for (const width of [320,390]) {

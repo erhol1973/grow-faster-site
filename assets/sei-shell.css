@@ -42,6 +42,9 @@ p {margin-block:0 1rem}
 
 .top .shell {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.25rem;padding-block:.35rem}
 .top .brand {justify-self:start;min-width:0}
+.top.sei-masthead {background:var(--masthead);border:0;backdrop-filter:none}
+.sei-masthead .sections a,.sei-masthead .menu-toggle,.sei-masthead .language-picker summary {color:var(--white)}
+.sei-masthead :focus-visible {outline-color:#b8e3ff}
 .language-picker {position:relative;z-index:2}
 .language-picker summary,.top .language-options a {display:flex;align-items:center;min-height:44px;padding:0 .55rem;white-space:nowrap;font-weight:650}
 .language-picker summary {gap:.4rem;cursor:pointer}
@@ -68,7 +71,7 @@ section[id] {scroll-margin-top:1rem}
   .top:has(.menu-toggle[aria-expanded="true"]) .sei-topics {display:none}
   .menu-toggle {grid-column:1/-1;justify-self:end}
   #site-menu {max-height:calc(100dvh - 8rem);overflow:auto;padding-bottom:.65rem}
-  #site-menu .sections {display:grid;gap:.2rem;padding:.35rem;background:var(--ink);border:1px solid #4a6a87;border-radius:.75rem}
+  #site-menu .sections {display:grid;gap:.2rem;padding:.35rem;background:var(--masthead);border:1px solid #4a6a87;border-radius:.75rem}
   #site-menu .sections a {margin:0;min-height:48px;padding:.5rem .8rem;border-radius:.4rem;color:white;font-size:1rem;text-decoration:none}
   #site-menu .sections :is(a:hover,[aria-current]) {background:#234d73}
   #site-menu .sections [aria-current] {box-shadow:inset 3px 0 #84cbff}

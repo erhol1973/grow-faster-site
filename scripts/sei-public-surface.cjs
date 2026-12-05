@@ -56,13 +56,37 @@ const perspectivePages = [
 const toolPages = [
   'tools/index.html',
   'tools/prioriteitenkompas/index.html',
+  'tools/kmo-ai-kompas/index.html',
   'fr/outils/index.html',
   'fr/outils/boussole-des-priorites/index.html',
   'en/tools/index.html',
   'en/tools/priority-compass/index.html',
 ];
 
+const kmoAiKompasAssets = [
+  'tools/kmo-ai-kompas/assets/AiActTriageModal-BsdW6IGk.js',
+  'tools/kmo-ai-kompas/assets/CharterExportModal-BCLZ1t52.js',
+  'tools/kmo-ai-kompas/assets/check-iEh1tf9V.js',
+  'tools/kmo-ai-kompas/assets/CompetenciesPrepSection-qHiwSebj.js',
+  'tools/kmo-ai-kompas/assets/copy-DpJqbmkG.js',
+  'tools/kmo-ai-kompas/assets/CurriculumSection-x52-nSz9.js',
+  'tools/kmo-ai-kompas/assets/file-down-vuvw3W3j.js',
+  'tools/kmo-ai-kompas/assets/grow-faster-logo-CLPcey_D.png',
+  'tools/kmo-ai-kompas/assets/hero_flemish_sme_1796459559366-DFliZn2_.jpg',
+  'tools/kmo-ai-kompas/assets/ImplementationRoadmapSection-B0uWXzYp.js',
+  'tools/kmo-ai-kompas/assets/index-BmGo135v.js',
+  'tools/kmo-ai-kompas/assets/index-qZUN84_7.css',
+  'tools/kmo-ai-kompas/assets/NinetyDayLogModal-BFPRtPle.js',
+  'tools/kmo-ai-kompas/assets/PlanBuilderSection-Bz3HHRL3.js',
+  'tools/kmo-ai-kompas/assets/plus-Kd9y7Jq1.js',
+  'tools/kmo-ai-kompas/assets/ProcessReadinessSection-BhcOHBJn.js',
+  'tools/kmo-ai-kompas/assets/triangle-alert-EBdHzwfj.js',
+  'tools/kmo-ai-kompas/assets/VendorChecklistModal-DRkE_4yE.js',
+  'tools/kmo-ai-kompas/assets/workshop_team_training_1796459561027-DTLyBx1l.jpg',
+];
+
 const publicFiles = [
+  ...kmoAiKompasAssets,
   ...toolPages,
   'assets/priority-compass.css', 'assets/priority-compass.js', 'img/grow-faster-kompas.webp',
   ...perspectivePages,
@@ -249,4 +273,4 @@ function assertSeiPublicSurface(root, extraFiles = []) {
   }
 }
 
-module.exports = {publicFiles, toolPages, blogPages, commercialPages, approachDetails, perspectivePages, retiredRoutes, assertSeiPublicSurface, hasRetiredPositioning};
+module.exports = {publicFiles, kmoAiKompasAssets, toolPages, blogPages, commercialPages, approachDetails, perspectivePages, retiredRoutes, assertSeiPublicSurface, hasRetiredPositioning};

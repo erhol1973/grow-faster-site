@@ -255,63 +255,64 @@ const serviceSubmenuLocales = [
 const serviceSubmenuAnchors = ['#dienst-diagnose', '#dienst-processen', '#dienst-operating-model'];
 for (const [service, contact, ...labels] of serviceSubmenuLocales) {
   for (const width of [320,390,1200,1440]) {
-    test('the services submenu presents three offers at ' + service + ' ' + width + 'px', async ({page}) => {
-      await page.emulateMedia({reducedMotion:'reduce'});
-      const anchors = serviceSubmenuAnchors;
-      await page.setViewportSize({width,height:900});
-      await page.goto(new URL(service, baseURL).href);
-      const offers = page.getByRole('navigation', {name:'Diensten', exact:true});
-      if (await offers.count()) {
-        const links = offers.getByRole('link');
+    test.describe('Diensten ' + service + ' ' + width + 'px', () => {
+      test.use({viewport:{width,height:900}, reducedMotion:'reduce'});
+      test('the services submenu presents three offers at ' + service + ' ' + width + 'px', async ({page}) => {
+        const anchors = serviceSubmenuAnchors;
+        await page.goto(new URL(service, baseURL).href);
+        const offers = page.getByRole('navigation', {name:'Diensten', exact:true});
+        if (await offers.count()) {
+          const links = offers.getByRole('link');
+          await expect(links).toHaveText(labels);
+          expect(await links.evaluateAll(nodes => nodes.map(node => node.hash))).toEqual(anchors);
+          expect(await links.evaluateAll(nodes => nodes.every(node => node.getBoundingClientRect().height >= 44))).toBe(true);
+          for (const anchor of anchors) {
+            await offers.locator('a[href="' + anchor + '"]').press('Enter');
+            await expect(page).toHaveURL(new URL(service + anchor, baseURL).href);
+            await expect(page.locator(anchor)).toBeFocused();
+            await expect(page.locator(anchor)).toHaveAttribute('aria-pressed', 'true');
+          }
+          await page.locator('#diagnose-uitkomst a[href="#voorbeeldbeslisnota"]').click();
+          await expect(page).toHaveURL(new URL(service + '#voorbeeldbeslisnota', baseURL).href);
+          await page.locator('#diagnose-start a[href="' + contact + '"]').click();
+          await expect(page).toHaveURL(new URL(contact, baseURL).href);
+          return;
+        }
+        const nav = page.locator('header.top > .sei-topics');
+        await expect(page.locator('.sei-topics')).toHaveCount(1);
+        await expect(nav).toBeInViewport();
+        if (width <= 1200) {
+          const toggle = page.locator('.menu-toggle');
+          await toggle.click();
+          await expect(nav).toBeHidden();
+          await toggle.press('Escape');
+          await expect(nav).toBeInViewport();
+        }
+        const links = nav.locator('a');
         await expect(links).toHaveText(labels);
-        expect(await links.evaluateAll(nodes => nodes.map(node => node.hash))).toEqual(anchors);
-        expect(await links.evaluateAll(nodes => nodes.every(node => node.getBoundingClientRect().height >= 44))).toBe(true);
+        expect(await links.evaluateAll(nodes => nodes.map(node => node.getAttribute('href'))))
+          .toEqual(anchors);
+        expect(await links.evaluateAll(nodes => nodes.every(node =>
+          node.getBoundingClientRect().height >= 44 &&
+          node.offsetTop === nodes[0].offsetTop))).toBe(true);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+        if (width <= 390) {
+          const strip = nav.locator('.sei-topics-inner');
+          expect(await strip.evaluate(node => node.scrollWidth > node.clientWidth)).toBe(true);
+          await links.last().focus();
+          await expect(links.last()).toBeInViewport({ratio:0.95});
+          expect(await strip.evaluate(node => node.scrollLeft)).toBeGreaterThan(0);
+        }
         for (const anchor of anchors) {
-          await offers.locator('a[href="' + anchor + '"]').press('Enter');
+          await nav.locator('a[href="' + anchor + '"]').press('Enter');
           await expect(page).toHaveURL(new URL(service + anchor, baseURL).href);
           await expect(page.locator(anchor)).toBeFocused();
-          await expect(page.locator(anchor)).toHaveAttribute('aria-pressed', 'true');
         }
         await page.locator('#diagnose-uitkomst a[href="#voorbeeldbeslisnota"]').click();
         await expect(page).toHaveURL(new URL(service + '#voorbeeldbeslisnota', baseURL).href);
-        await page.locator('#diagnose-start a[href="' + contact + '"]').click();
+        await page.locator('#diagnose-start + .route-actions .action').click();
         await expect(page).toHaveURL(new URL(contact, baseURL).href);
-        return;
-      }
-      const nav = page.locator('header.top > .sei-topics');
-      await expect(page.locator('.sei-topics')).toHaveCount(1);
-      await expect(nav).toBeInViewport();
-      if (width <= 1200) {
-        const toggle = page.locator('.menu-toggle');
-        await toggle.click();
-        await expect(nav).toBeHidden();
-        await toggle.press('Escape');
-        await expect(nav).toBeInViewport();
-      }
-      const links = nav.locator('a');
-      await expect(links).toHaveText(labels);
-      expect(await links.evaluateAll(nodes => nodes.map(node => node.getAttribute('href'))))
-        .toEqual(anchors);
-      expect(await links.evaluateAll(nodes => nodes.every(node =>
-        node.getBoundingClientRect().height >= 44 &&
-        node.offsetTop === nodes[0].offsetTop))).toBe(true);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-      if (width <= 390) {
-        const strip = nav.locator('.sei-topics-inner');
-        expect(await strip.evaluate(node => node.scrollWidth > node.clientWidth)).toBe(true);
-        await links.last().focus();
-        await expect(links.last()).toBeInViewport({ratio:0.95});
-        expect(await strip.evaluate(node => node.scrollLeft)).toBeGreaterThan(0);
-      }
-      for (const anchor of anchors) {
-        await nav.locator('a[href="' + anchor + '"]').press('Enter');
-        await expect(page).toHaveURL(new URL(service + anchor, baseURL).href);
-        await expect(page.locator(anchor)).toBeFocused();
-      }
-      await page.locator('#diagnose-uitkomst a[href="#voorbeeldbeslisnota"]').click();
-      await expect(page).toHaveURL(new URL(service + '#voorbeeldbeslisnota', baseURL).href);
-      await page.locator('#diagnose-start + .route-actions .action').click();
-      await expect(page).toHaveURL(new URL(contact, baseURL).href);
+      });
     });
   }
 }

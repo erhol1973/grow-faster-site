@@ -1,7 +1,7 @@
 const { test, expect } = require('playwright/test');
 const AxeBuilder = require('@axe-core/playwright').default;
 const { createServer } = require('../../scripts/server.cjs');
-const { verifySeiHomepage } = require('../../scripts/verify-production.cjs');
+const { verifySeiHomepage, verifyPublicJourneys } = require('../../scripts/verify-production.cjs');
 const { publicFiles } = require('../../scripts/sei-public-surface.cjs');
 const { publicPrimary } = require('../navigation-cases.json');
 
@@ -26,6 +26,14 @@ test('the production smoke verifier follows the published language links', async
     ['/fr/', 'fr-BE'],
     ['/en/', 'en-GB'],
   ]);
+});
+
+test('Gemini public release verifier visits all 27 commercial destinations', async ({page}, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'The public verifier uses desktop Chromium');
+  const results = await verifyPublicJourneys(page, baseURL);
+  expect(results.map(({language, status}) => [language, status])).toEqual(
+    ['nl-BE', 'fr-BE', 'en-GB'].flatMap(language => Array.from({length:9}, () => [language,200])),
+  );
 });
 
 async function chooseLanguage(page, route) {

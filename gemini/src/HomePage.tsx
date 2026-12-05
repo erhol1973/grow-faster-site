@@ -76,7 +76,7 @@ export default function HomePage({ locales }: { locales: Locale[] }) {
               <p><strong>Wat zij doen: </strong>{item.reality}</p><p><strong>Waar het botst: </strong>{item.friction}</p>
             </Panel>)}
           </div>
-          <div className="actions"><a href="#approach">Bekijk hoe we dit besluitvormingspatroon onderzoeken →</a><a href="/visie/">Lees onze visie</a></div>
+          <div className="actions"><a href="#approach">Bekijk hoe we dit besluitvormingspatroon onderzoeken →</a><a href="/visie/">Lees onze visie</a><a href="/diensten/#erp-praktijkcase">Lees de ERP-praktijkcase</a></div>
         </div>
         <div className="card tinted">
           <p className="kicker">Diagnosekader</p>

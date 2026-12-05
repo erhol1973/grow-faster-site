@@ -115,31 +115,33 @@ async function verifyLocaleJourneys(page, site, {route:home, lang, challenges, s
   const journal = home + 'executive-journal/';
   const deepCase = services + '#erp-praktijkcase';
   const deepDiagnosis = services + '#diagnose-start';
-  const hero = page.locator('.hero-journeys');
+  const gemini = home === '/' && await page.locator('#questions [data-group]').count() > 0;
+  const hero = page.locator(gemini ? '#site-menu' : '.hero-journeys');
   const reading = page.locator('#verder-lezen');
   const approach = home + 'framework/';
 
   destinations.push(await followJourney(page, hero.locator('a[href="' + challenges + '"]'), site, challenges, lang));
-  destinations.push(await followJourney(page, page.locator('#directievraagstukken + .route-actions .action'), site, deepDiagnosis, lang));
-  if (await page.locator('#diagnose-start p').count() !== 2 ||
+  destinations.push(await followJourney(page, page.locator(gemini ? '#diagnose-start a[href="/diensten/#diagnose-start"]' : '#directievraagstukken + .route-actions .action'), site, deepDiagnosis, lang));
+  const preparation = gemini ? '#diagnose-start ol > li' : '#diagnose-start p';
+  if (await page.locator(preparation).count() !== (gemini ? 3 : 2) ||
       await page.locator('#diagnose-uitkomst li').count() !== 3) {
     throw Error('Diagnosis preparation or deliverables missing ' + JSON.stringify(destinations.at(-1)));
   }
-  destinations.push(await followJourney(page, page.locator('#diagnose-start + .route-actions .action'), site, contact, lang));
+  destinations.push(await followJourney(page, page.locator(gemini ? '#diagnose-start a[href="/contact/"]' : '#diagnose-start + .route-actions .action'), site, contact, lang));
 
   await page.goto(site + home, {waitUntil:'domcontentloaded'});
-  destinations.push(await followJourney(page, hero.locator('a[href="' + deepDiagnosis + '"]'), site, deepDiagnosis, lang));
+  destinations.push(await followJourney(page, (gemini ? page.locator('#contact') : hero).locator('a[href="' + deepDiagnosis + '"]'), site, deepDiagnosis, lang));
 
   await page.goto(site + home, {waitUntil:'domcontentloaded'});
   destinations.push(await followJourney(page, hero.locator('a[href="' + approach + '"]'), site, approach, lang));
-  const choices = page.locator('.approach-choices a');
-  const detail = await choices.first().getAttribute('href');
+  const detailLink = page.locator(gemini ? 'footer a[href="/framework/volledige-aanpak/"]' : '.approach-choices a').first();
+  const detail = await detailLink.getAttribute('href');
+  const choices = gemini ? [await detailLink.getAttribute('href'), await page.locator('main a[href="/diensten/#diagnose-start"]').getAttribute('href'), await page.locator('footer a[href="/uitdagingen/"]').getAttribute('href')] : await page.locator('.approach-choices a').evaluateAll(links => links.map(link => link.getAttribute('href')));
   if (!detail?.startsWith(approach) || detail === approach ||
-      JSON.stringify(await choices.evaluateAll(links => links.map(link => link.getAttribute('href')))) !==
-        JSON.stringify([detail, deepDiagnosis, challenges])) {
+      JSON.stringify(choices) !== JSON.stringify([detail, deepDiagnosis, challenges])) {
     throw Error('Unexpected Approach choices ' + JSON.stringify(destinations.at(-1)));
   }
-  destinations.push(await followJourney(page, choices.first(), site, detail, lang));
+  destinations.push(await followJourney(page, detailLink, site, detail, lang));
   if (await page.locator('#dimensions ol.approach-model-steps > li').count() !== 4 ||
       await page.locator('#dimensions .approach-model img').count() !== 1) {
     throw Error('Approach steps or model unavailable ' + JSON.stringify(destinations.at(-1)));
@@ -159,7 +161,8 @@ async function verifyLocaleJourneys(page, site, {route:home, lang, challenges, s
 
   await page.goto(site + home, {waitUntil:'domcontentloaded'});
   destinations.push(await followJourney(page, reading.locator('a[href="' + journal + '"]'), site, journal, lang));
-  if (await page.locator('main .ej-cover-sample').getAttribute('href') !== journalIssuePath + '#pagina-1') {
+  const journalCover = gemini ? '#cover a[href="/executive-journal/issue-2026-11.html#pagina-1"]' : 'main .ej-cover-sample';
+  if (await page.locator(journalCover).getAttribute('href') !== journalIssuePath + '#pagina-1') {
     throw Error('Current Executive Journal issue missing ' + JSON.stringify(destinations.at(-1)));
   }
   return destinations;

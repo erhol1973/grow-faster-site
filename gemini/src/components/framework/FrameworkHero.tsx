@@ -52,12 +52,12 @@ export function FrameworkHero() {
             <dl className="divide-y divide-white/10">
               {GOVERNANCE_ROLES.map((item) => (
                 <div key={item.index} className="py-4 first:pt-2 last:pb-1">
-                  <div className="flex items-baseline gap-3">
-                    <span className="font-mono text-xs font-bold text-[#8bc5ff] tabular-nums">
+                  <dt className="flex items-baseline gap-3 text-base font-bold text-white">
+                    <span aria-hidden="true" className="font-mono text-xs font-bold text-[#8bc5ff] tabular-nums">
                       {item.index}
                     </span>
-                    <dt className="text-base font-bold text-white">{item.role}</dt>
-                  </div>
+                    {item.role}
+                  </dt>
                   <dd className="mt-1 pl-7 text-sm leading-relaxed text-[#b9cfe6]">
                     {item.responsibility}
                   </dd>

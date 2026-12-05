@@ -536,6 +536,8 @@ test('the approach guides leaders from a target to a tested decision in all thre
 
 test('Gemini Werkwijze gives keyboard access to context, diagnosis and intake', async ({page}) => {
   await page.goto(new URL('/framework/',baseURL).href);
+  const semantics = await new AxeBuilder({page}).include('main').withRules(['definition-list','dlitem']).analyze();
+  expect(semantics.violations).toEqual([]);
   const context = page.getByRole('region',{name:'Uw bedrijfscontext bepaalt onze aanpak'});
   await expect(context.getByRole('heading',{level:2,name:'Uw bedrijfscontext bepaalt onze aanpak',exact:true})).toBeVisible();
   const scenarios = context.locator('button[aria-pressed]');

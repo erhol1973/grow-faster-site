@@ -42,6 +42,9 @@ export function InzichtenHero() {
             >
               Lees Executive Journal (november 2026)
             </a>
+            <a href="#visie" className="inline-flex min-h-11 items-center text-sm font-semibold text-white/90 underline underline-offset-4">
+              Visie in het kort
+            </a>
           </div>
         </div>
 

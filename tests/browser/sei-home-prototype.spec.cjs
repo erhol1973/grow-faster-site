@@ -139,7 +139,7 @@ for (const [locale, links] of Object.entries(publicPrimary)) {
         ink: getComputedStyle(choice).color,
         background: getComputedStyle(choice.closest('header')).backgroundColor,
       }));
-      const darkHeader = ['rgb(11, 37, 69)', 'rgb(16, 46, 80)'].includes(languageColors.background);
+      const darkHeader = ['rgb(11, 37, 69)', 'rgb(16, 46, 80)', 'rgb(1, 26, 68)'].includes(languageColors.background);
       expect(languageColors.ink).toBe(darkHeader ? 'rgb(255, 255, 255)' : 'rgb(11, 37, 69)');
     }
   });
@@ -702,6 +702,25 @@ test('the official homepage logo keeps its header width on desktop and mobile', 
     }
   }
 });
+
+const homeRoutes = ['/', '/fr/', '/en/'];
+for (const route of [...homeRoutes, '/uitdagingen/', '/tools/', '/tools/kmo-ai-kompas/', '/fr/executive-journal/', '/en/process-mining/', '/executive-journal/issue-2026-11.html']) {
+  test(`public menu matches the logo background on ${route}`, async ({page}) => {
+    await page.goto(new URL(route, baseURL).href, {waitUntil:'domcontentloaded'});
+    const header = page.locator('header').first();
+    await expect(header).toHaveCSS('background-color', 'rgb(1, 26, 68)');
+    if (homeRoutes.includes(route)) {
+      await expect(header).toHaveCSS('border-bottom-width', '0px');
+      await expect(header).toHaveCSS('box-shadow', 'none');
+      const bar = await header.boundingBox();
+      const hero = await page.locator('main .hero').first().boundingBox();
+      expect(Math.abs(bar.y + bar.height - hero.y)).toBeLessThan(1);
+    }
+    if (route === '/tools/kmo-ai-kompas/') {
+      await expect(page.locator('#root header').first()).toHaveCSS('background-color', 'rgb(1, 26, 68)');
+    }
+  });
+}
 
 test('the language selector sits alongside the logo above the mobile menu', async ({page}) => {
   for (const width of [320,390]) {

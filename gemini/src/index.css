@@ -64,6 +64,8 @@ html { scroll-padding-top: 6rem; }
   outline-offset: 3px;
 }
 header :where(a, button):focus-visible { outline-color: white; }
+.site-masthead { --masthead: #011a44; background: var(--masthead); }
+.site-masthead #mobile-site-menu { background: var(--masthead); }
 
 @media (max-width: 30rem) and (max-height: 42rem) {
   .executive-hero .hero-layout { padding-top: 1.25rem; gap: 1.5rem; }

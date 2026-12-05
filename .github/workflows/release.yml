@@ -82,13 +82,17 @@ jobs:
         run: |
           node -e "const p = require('playwright'); for (const name of ['chromium', 'firefox', 'webkit']) require('node:fs').accessSync(p[name].executablePath(), require('node:fs').constants.X_OK)"
           node scripts/verify-browser-runtime.cjs
-      - name: Verify the Gemini visitor journeys
-        if: matrix.shard == 1
+      - name: Browser regressions and Gemini visitor journeys
         run: |
-          npm run test:gemini
-          TEST_BROWSER_ENGINE=firefox npm run test:gemini
-          TEST_BROWSER_ENGINE=webkit npm run test:gemini
-      - run: npm run test:e2e -- --shard=${{ matrix.shard }}/8
+          npm run test:e2e -- --shard=${{ matrix.shard }}/8 &
+          regression_pid=$!
+          gemini_status=0
+          if [ "${{ matrix.shard }}" = 1 ]; then
+            (npm run test:gemini && TEST_BROWSER_ENGINE=firefox npm run test:gemini && TEST_BROWSER_ENGINE=webkit npm run test:gemini) || gemini_status=$?
+          fi
+          regression_status=0
+          wait "$regression_pid" || regression_status=$?
+          test "$regression_status" = 0 && test "$gemini_status" = 0
         env:
           # Firefox requires a home directory owned by the container user.
           HOME: /root

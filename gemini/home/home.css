@@ -17,7 +17,7 @@ a{color:var(--blue);text-underline-offset:.2em}
 .split,.pair,.steps,.outcomes{display:grid;gap:clamp(1rem,4vw,3.5rem)}
 .split>*{min-width:0}
 .section{padding-block:clamp(3rem,7vw,6rem)}
-@media(max-width:767px){.section{content-visibility:auto;contain-intrinsic-block-size:auto 50rem}}
+@media(max-width:767px){.stories,#techniques,.contact.section{content-visibility:auto;contain-intrinsic-block-size:auto 50rem}}
 .section p{color:var(--text)}
 .section p strong{color:var(--ink)}
 .dark{background:var(--ink);color:var(--white)}

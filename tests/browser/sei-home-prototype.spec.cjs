@@ -546,19 +546,23 @@ test('contextual reading links distinguish the six challenges from the current J
   }
 });
 
-test('the approach guides leaders from a target to a tested decision in all three languages', async ({page}) => {
-  await page.emulateMedia({reducedMotion:'reduce'});
-  const locales = [
+const approachLocales = [
     ['/', 'Werkwijze', ['Doel en scope','Diagnose in twee sporen','Van proef naar besluit'], 'volledige-aanpak', '/diensten/', '/uitdagingen/'],
     ['/fr/', 'Démarche', ['Objectif et périmètre','Diagnostic sur deux axes','Du test à la décision'], 'demarche-complete', '/fr/services/', '/fr/defis/'],
     ['/en/', 'How we work', ['Goal and scope','Two diagnostic tracks','From pilot to decision'], 'full-approach', '/en/services/', '/en/challenges/'],
   ];
-  for (const [prefix, label, phases, slug, services, challenges] of locales) {
+for (const [prefix, label, phases, slug, services, challenges] of approachLocales) {
+  test('the approach guides leaders from a target to a tested decision on ' + prefix, async ({page}) => {
+    await page.emulateMedia({reducedMotion:'reduce'});
     await page.goto(new URL(prefix,baseURL).href);
     await (await visiblePrimaryNav(page)).getByRole('link',{name:label,exact:true}).click();
     const route = new URL(prefix + 'framework/',baseURL).href;
     await expect(page).toHaveURL(route);
     await expect((await visiblePrimaryNav(page)).locator('[aria-current="page"]')).toHaveText(label);
+    const legacyToggle = page.locator('.menu-toggle[aria-expanded="true"]');
+    const geminiToggle = page.getByRole('button',{name:'Sluit menu',exact:true});
+    if (await legacyToggle.isVisible()) await legacyToggle.press('Escape');
+    if (await geminiToggle.isVisible()) await geminiToggle.press('Escape');
     if (prefix === '/') {
       const topics = page.getByRole('navigation',{name:'Onderdelen van de werkwijze'});
       for (const [phase, anchor] of phases.map((name,index) => [name,['doel-scope','twee-sporen','proef-besluit'][index]])) {
@@ -589,7 +593,7 @@ test('the approach guides leaders from a target to a tested decision in all thre
       await expect(page.locator('#dimensions .approach-model-next a')).toHaveAttribute('href','/blog/');
       await page.locator('.approach-back').press('Enter');
       await expect(page).toHaveURL(route);
-      continue;
+      return;
     }
     const anchors = ['doel-scope', 'twee-sporen', 'proef-besluit'];
     for (const [index, anchor] of anchors.entries()) {
@@ -631,7 +635,7 @@ test('the approach guides leaders from a target to a tested decision in all thre
     await expect(page.locator('.sections [aria-current="true"]')).toHaveText(label);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://grow-faster.be' + detail);
     expect(await page.locator('.language-options a').evaluateAll(links => links.map(link => link.getAttribute('href')))).toEqual(
-      locales.map(([language, , , detailSlug]) => language + 'framework/' + detailSlug + '/'));
+      approachLocales.map(([language, , , detailSlug]) => language + 'framework/' + detailSlug + '/'));
     await expect(page.locator('#dimensions ol.approach-model-steps > li')).toHaveCount(4);
     const suffix = prefix === '/' ? '' : '-' + prefix.split('/')[1];
     const image = '/img/grow-faster-operating-model' + suffix + '.webp';
@@ -644,8 +648,8 @@ test('the approach guides leaders from a target to a tested decision in all thre
     await page.locator('.approach-back').press('Enter');
     await expect(page).toHaveURL(route);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => innerWidth));
-  }
-});
+  });
+}
 
 test('Gemini Werkwijze gives keyboard access to context, diagnosis and intake', async ({page}) => {
   await page.goto(new URL('/framework/',baseURL).href);

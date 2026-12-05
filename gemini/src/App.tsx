@@ -203,7 +203,7 @@ export default function App({ activeRoute = resolveRouteFromLocation(), locales 
         if (event.key !== 'Escape' || !mobileMenuOpen) return;
         event.preventDefault();
         setMobileMenuOpen(false);
-        event.currentTarget.querySelector<HTMLButtonElement>('[aria-controls="mobile-site-menu"]')?.focus();
+        event.currentTarget.querySelector<HTMLButtonElement>('#mobile-menu-toggle')?.focus();
       }} className="sticky top-0 z-40 border-b border-white/10 bg-[#0b2545]/95 text-white backdrop-blur-md print:hidden">
         <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-6 px-6 py-3.5 lg:px-14">
           <a
@@ -261,7 +261,8 @@ export default function App({ activeRoute = resolveRouteFromLocation(), locales 
               onClick={() => setMobileMenuOpen((v) => !v)}
               aria-label={mobileMenuOpen ? 'Sluit menu' : 'Open menu'}
               aria-expanded={mobileMenuOpen}
-              aria-controls="mobile-site-menu"
+              id="mobile-menu-toggle"
+              aria-controls={mobileMenuOpen ? 'mobile-site-menu' : undefined}
               className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-white hover:bg-white/10 xl:hidden"
             >
               {mobileMenuOpen ? (

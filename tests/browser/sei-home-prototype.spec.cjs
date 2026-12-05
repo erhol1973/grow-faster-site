@@ -686,6 +686,19 @@ test('Gemini Werkwijze gives keyboard access to context, diagnosis and intake', 
   await expect(page.locator('#strategy-request')).toBeVisible();
 });
 
+test('the official homepage logo keeps its header width on desktop and mobile', async ({page}) => {
+  for (const width of [320, 1440]) {
+    await page.setViewportSize({width, height: 900});
+    await page.goto(new URL('/', baseURL).href);
+    const logo = page.locator('header .brand img');
+    await expect(logo).toHaveAttribute('src', '/img/grow-faster-officieel.webp');
+    await expect(logo).toBeVisible();
+    const box = await logo.boundingBox();
+    expect(box.width).toBe(132);
+    expect(box.x + box.width).toBeLessThanOrEqual(width);
+  }
+});
+
 test('the language selector sits alongside the logo above the mobile menu', async ({page}) => {
   for (const width of [320,390]) {
     await page.setViewportSize({width,height:844});

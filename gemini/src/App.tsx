@@ -205,12 +205,12 @@ export default function App({ activeRoute = resolveRouteFromLocation(), locales 
         setMobileMenuOpen(false);
         event.currentTarget.querySelector<HTMLButtonElement>('#mobile-menu-toggle')?.focus();
       }} className="sticky top-0 z-40 border-b border-white/10 bg-[#0b2545]/95 text-white backdrop-blur-md print:hidden">
-        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-6 px-6 py-3.5 lg:px-14">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-2 px-3 py-3.5 sm:gap-6 sm:px-6 lg:px-14">
           <a
             href="/"
             className="inline-flex items-center gap-2.5 text-lg font-bold tracking-tight text-white whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
           >
-            <img src="/img/grow-faster-officieel.webp" alt="Grow Faster" width="132" height="44" />
+            <img src="/img/grow-faster-officieel.webp" alt="Grow Faster" width="216" height="43" className="w-[160px] md:w-[216px]" />
           </a>
 
           <nav
@@ -239,7 +239,7 @@ export default function App({ activeRoute = resolveRouteFromLocation(), locales 
             <a className="whitespace-nowrap rounded-full bg-[#174b90] px-4 py-2 font-semibold text-white" href="/contact/">Bespreek uw strategisch doel</a>
           </nav>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
             <nav aria-label="Talen" className="flex gap-2 text-xs">
               {locales.map(locale => <a key={locale.language} className="inline-grid min-h-11 min-w-8 place-items-center" href={locale.href} hrefLang={locale.language} lang={locale.language}>{locale.label}</a>)}
             </nav>

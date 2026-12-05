@@ -31,7 +31,7 @@ export default function HomePage({ locales }: { locales: Locale[] }) {
     <header className="top">
       <div className="bar shell">
         <a className="brand" href="/">
-          <img src="/img/grow-faster-officieel.webp" alt="Grow Faster" width="132" height="44" />
+          <img src="/img/grow-faster-officieel.webp" alt="Grow Faster" width="216" height="43" />
         </a>
         <nav id="site-menu" className="desktop" aria-label="Hoofdmenu"><Navigation /><a className="pill" href="/contact/">Bespreek uw strategisch doel</a></nav>
         <nav className="languages" aria-label="Talen">{locales.map(locale => <a key={locale.language} href={locale.href} hrefLang={locale.language} lang={locale.language}>{locale.label}</a>)}</nav>

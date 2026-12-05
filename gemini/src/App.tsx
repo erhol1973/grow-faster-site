@@ -210,19 +210,7 @@ export default function App({ activeRoute = resolveRouteFromLocation(), locales 
             href="/"
             className="inline-flex items-center gap-2.5 text-lg font-bold tracking-tight text-white whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
           >
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              aria-hidden="true"
-              className="text-white"
-            >
-              <rect x="2" y="13" width="4" height="8" rx="1" fill="currentColor" opacity="0.5" />
-              <rect x="9" y="8" width="4" height="13" rx="1" fill="currentColor" opacity="0.78" />
-              <rect x="16" y="3" width="4" height="18" rx="1" fill="#84cbff" />
-            </svg>
-            <span>Grow Faster</span>
+            <img src="/img/grow-faster-officieel.webp" alt="Grow Faster" width="132" height="44" />
           </a>
 
           <nav

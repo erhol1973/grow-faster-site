@@ -17,7 +17,7 @@ for (const {home, hub, page: route, label} of cases) {
     await expect(page).toHaveURL(new RegExp(route + '$'));
     await expect(page.getByRole('heading', {name:label, exact:true})).toBeVisible();
     await expect(page.locator('.sections [aria-current="true"]')).toHaveAttribute('href', hub);
-    await expect(page.locator('.brand img')).toHaveAttribute('src', '/img/grow-faster-kompas.webp');
+    await expect(page.locator('.brand img')).toHaveAttribute('src', '/img/grow-faster-officieel.webp');
     await page.locator('#goals input').fill('Goal A');
     await page.locator('#add-goal').click();
     await page.locator('#goals input').nth(1).fill('Goal B');

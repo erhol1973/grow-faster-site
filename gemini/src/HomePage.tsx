@@ -31,10 +31,7 @@ export default function HomePage({ locales }: { locales: Locale[] }) {
     <header className="top">
       <div className="bar shell">
         <a className="brand" href="/">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <rect x="2" y="13" width="4" height="8" rx="1" opacity=".5" /><rect x="9" y="8" width="4" height="13" rx="1" opacity=".78" /><rect x="16" y="4" width="4" height="17" rx="1" fill="#84cbff" />
-          </svg>
-          Grow Faster
+          <img src="/img/grow-faster-officieel.webp" alt="Grow Faster" width="132" height="44" />
         </a>
         <nav id="site-menu" className="desktop" aria-label="Hoofdmenu"><Navigation /><a className="pill" href="/contact/">Bespreek uw strategisch doel</a></nav>
         <nav className="languages" aria-label="Talen">{locales.map(locale => <a key={locale.language} href={locale.href} hrefLang={locale.language} lang={locale.language}>{locale.label}</a>)}</nav>

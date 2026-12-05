@@ -15,7 +15,10 @@ const destination = '/contact/#strategy-request';
 test('geïntegreerd Gemini-publicatiepakket', async t => {
   const server = createServer({ compress: true });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
-  t.after(() => new Promise(resolve => server.close(resolve)));
+  t.after(() => new Promise(resolve => {
+    server.close(resolve);
+    server.closeAllConnections();
+  }));
   const origin = 'http://127.0.0.1:'+server.address().port;
   const engine = process.env.TEST_BROWSER_ENGINE || 'chromium';
   const browser = await playwright[engine].launch({ executablePath: process.env.TEST_BROWSER_EXECUTABLE || undefined });
@@ -80,16 +83,24 @@ test('geïntegreerd Gemini-publicatiepakket', async t => {
       await page.locator('summary[aria-label="Open menu"]').press('Enter');
       await page.getByRole('navigation',{name:'Mobiel menu'}).getByRole('link',{name:'Diensten',exact:true}).click();
       assert.equal(new URL(page.url()).pathname,'/diensten/');
-      await page.setViewportSize({width:1100,height:844});
-      await page.getByRole('button',{name:'Open menu',exact:true}).click();
-      const menu = page.getByRole('navigation',{name:'Mobiel menu'});
-      assert.equal(await menu.isVisible(),true);
-      assert.equal(await menu.getByRole('link',{name:'Diensten',exact:true}).getAttribute('aria-current'),'page');
-      await page.getByRole('button',{name:'Sluit menu',exact:true}).click();
-      await menu.waitFor({state:'hidden'});
+
     }
     assert.deepEqual(runtimeErrors, [], width+'px');
     await context.close();
+  }
+  const tablet = await browser.newContext({viewport:{width:1100,height:844},reducedMotion:'reduce'});
+  try {
+    const page = await tablet.newPage();
+    await page.route('**/*', req => new URL(req.request().url()).origin === origin ? req.continue() : req.abort());
+    await page.goto(origin+'/diensten/',{waitUntil:'domcontentloaded'});
+    await page.getByRole('button',{name:'Open menu',exact:true}).click();
+    const menu = page.getByRole('navigation',{name:'Mobiel menu'});
+    await menu.waitFor({state:'visible'});
+    assert.equal(await menu.getByRole('link',{name:'Diensten',exact:true}).getAttribute('aria-current'),'page');
+    await page.getByRole('button',{name:'Sluit menu',exact:true}).click();
+    await menu.waitFor({state:'hidden'});
+  } finally {
+    await tablet.close();
   }
   assert.deepEqual(mistakes, []);
   const loadedAssets = [...homepageAssets].map(url => new URL(url).pathname);

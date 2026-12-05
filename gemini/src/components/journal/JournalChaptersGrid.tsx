@@ -83,7 +83,7 @@ export function JournalChaptersGrid({
                     </div>
 
                     <h3 className="mb-2 text-xl font-bold tracking-tight text-[#0b2545]">
-                      {chapter.title}
+                      <a className="underline underline-offset-4" href={`/executive-journal/issue-2026-11.html#pagina-${chapterPages[0].page}`}>{chapter.title}</a>
                     </h3>
                     <p className="mb-5 max-w-[60ch] text-[15px] leading-relaxed text-[#3c5676]">
                       {chapter.summary}

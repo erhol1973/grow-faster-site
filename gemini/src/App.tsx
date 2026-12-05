@@ -199,7 +199,12 @@ export default function App({ activeRoute = resolveRouteFromLocation(), locales 
   return (
     <div className="min-h-screen bg-white text-[#0b2545]"><a className="skip-link" href="#top">Naar de inhoud</a>
       {/* Sticky Top Bar — Single-row 3-zone contract */}
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0b2545]/95 text-white backdrop-blur-md print:hidden">
+      <header onKeyDown={event => {
+        if (event.key !== 'Escape' || !mobileMenuOpen) return;
+        event.preventDefault();
+        setMobileMenuOpen(false);
+        event.currentTarget.querySelector<HTMLButtonElement>('[aria-controls="mobile-site-menu"]')?.focus();
+      }} className="sticky top-0 z-40 border-b border-white/10 bg-[#0b2545]/95 text-white backdrop-blur-md print:hidden">
         <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-6 px-6 py-3.5 lg:px-14">
           <a
             href="/"
@@ -256,7 +261,7 @@ export default function App({ activeRoute = resolveRouteFromLocation(), locales 
               onClick={() => setMobileMenuOpen((v) => !v)}
               aria-label={mobileMenuOpen ? 'Sluit menu' : 'Open menu'}
               aria-expanded={mobileMenuOpen}
-              aria-controls={mobileMenuOpen ? 'mobile-site-menu' : undefined}
+              aria-controls="mobile-site-menu"
               className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-white hover:bg-white/10 xl:hidden"
             >
               {mobileMenuOpen ? (

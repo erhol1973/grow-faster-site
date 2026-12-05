@@ -116,6 +116,7 @@ export default function HomePage({ locales }: { locales: Locale[] }) {
               </dl>
             </div>
           </figure>
+          <nav className="actions" aria-label="Verder met het beslismodel"><a href="#case">Bekijk het praktijkvoorbeeld</a><a href="/framework/#twee-sporen">Lees over de twee diagnosesporen</a></nav>
         </div>
       </section>
       <section className="shell section stories">
@@ -124,6 +125,7 @@ export default function HomePage({ locales }: { locales: Locale[] }) {
           <div><p className="kicker">Praktijkvoorbeeld</p><h2>Welk initiatief krijgt de schaarse capaciteit?</h2>
             <p>Fictief voorbeeld. Drie programma’s rekenen op dezelfde specialisten. Elk programma ligt volgens de eigen planning op koers, maar de gezamenlijke mijlpaal schuift op. De directie test wat er verandert als één initiatief voorrang krijgt en meet vooraf de impact op de overige lopende projecten.</p>
             <div className="actions"><a href="#approach">Bekijk hoe de directie dit toetst →</a><a href="#contact">Bespreek een gelijkaardig vraagstuk</a></div>
+            <nav id="verder-lezen" className="actions" aria-label="Verder lezen"><a href="/blog/">Zes directievraagstukken</a><a href="/executive-journal/">Lees de huidige editie</a></nav>
           </div>
         </div>
         <div id="about" className="split">

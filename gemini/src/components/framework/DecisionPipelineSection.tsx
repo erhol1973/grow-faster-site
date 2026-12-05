@@ -37,9 +37,9 @@ export function DecisionPipelineSection() {
           {/* 01 Doel en scope */}
           <button
             type="button"
-            id="doel-scope"
+            id="doel-scope" aria-pressed={selectedIdx === 0}
             onClick={() => setSelectedIdx(0)}
-            className={`flex flex-col justify-between rounded-xl border p-5 text-left transition-all lg:col-span-3 ${
+            className={`scroll-mt-24 flex flex-col justify-between rounded-xl border p-5 text-left transition-all lg:col-span-3 ${
               selectedIdx === 0
                 ? 'border-[#174b90] bg-[#edf4fc] ring-1 ring-[#174b90]'
                 : 'border-[#0b2545]/12 bg-white hover:border-[#174b90]/40'
@@ -146,7 +146,7 @@ export function DecisionPipelineSection() {
           {/* 05 Pilot meten & beslissen */}
           <button
             type="button"
-            id="proef-besluit"
+            id="proef-besluit" aria-pressed={selectedIdx === 4}
             onClick={() => setSelectedIdx(4)}
             className={`flex flex-col justify-between rounded-xl border p-5 text-left transition-all lg:col-span-6 ${
               selectedIdx === 4
@@ -243,7 +243,7 @@ export function DecisionPipelineSection() {
           {
             title: 'Zo start u een diagnose',
             desc: 'Bekijk wat u voorbereidt, wat de diagnose oplevert en wat daarna volgt.',
-            href: '#evidence',
+            href: '/diensten/#diagnose-start',
           },
           {
             title: 'Digitalisering vóór automatisering',

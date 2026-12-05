@@ -73,6 +73,10 @@ export function FrameworkContactFooter() {
             <a href="#voorbeeldanalyse" className="hover:text-[#0b2545] hover:underline">
               Praktijkvoorbeeld
             </a>
+            <a href="/framework/volledige-aanpak/" className="hover:text-[#0b2545] hover:underline">Bekijk de volledige aanpak</a>
+            <a href="/uitdagingen/" className="hover:text-[#0b2545] hover:underline">Verken de uitdagingen</a>
+            <a href="/process-mining/" className="hover:text-[#0b2545] hover:underline">Process mining</a>
+            <a href="/diagnose/" className="hover:text-[#0b2545] hover:underline">Diagnose</a>
             <a href="#contact" className="hover:text-[#0b2545] hover:underline">
               Contact
             </a>

@@ -113,7 +113,7 @@ export const TECHNIQUES: TechniqueItem[] = [
     executiveQuestion: 'Waar blijft een dossier liggen tussen verkoop, finance en operatie?',
     outcome: 'Feitelijke reconstructie van doorlooptijden en overdrachtsmomenten.',
     linkLabel: 'Bekijk hoe process mining wachttijden zichtbaar maakt',
-    href: '#questions',
+    href: '/process-mining/#procesbeeld',
   },
   {
     id: 'systeemdenken',

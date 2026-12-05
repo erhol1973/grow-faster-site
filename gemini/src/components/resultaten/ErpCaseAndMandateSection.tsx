@@ -61,7 +61,8 @@ export function ErpCaseAndMandateSection() {
               ))}
             </div>
 
-            <div className="mt-6">
+            <div className="mt-6 flex flex-wrap gap-5">
+              <a href="/diensten/#erp-praktijkcase" className="inline-flex min-h-11 items-center text-sm font-bold text-[#174b90] underline">Lees de volledige ERP-praktijkcase</a>
               <a
                 href="#outcome"
                 className="inline-flex items-center gap-2 text-sm font-bold text-[#174b90] underline decoration-[#174b90]/35 underline-offset-4 transition-colors hover:text-[#0b2545]"

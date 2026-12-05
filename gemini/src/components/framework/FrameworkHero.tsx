@@ -76,7 +76,9 @@ export function FrameworkHero() {
         >
           {[
             ['#dimensions', 'Van strategie naar besluit'],
+            ['#doel-scope', 'Doel en scope'],
             ['#twee-sporen', 'Diagnose in twee sporen'],
+            ['#proef-besluit', 'Van proef naar besluit'],
             ['#evidence', 'Bedrijfscontext & onderbouwing'],
             ['#voorbeeldanalyse', 'Praktijkvoorbeeld'],
             ['#digitalisering-in-cijfers', 'Digitalisering in cijfers'],

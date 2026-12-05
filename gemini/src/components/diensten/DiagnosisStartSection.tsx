@@ -5,8 +5,9 @@ export function DiagnosisStartSection() {
   return (
     <section
       id="diagnose-start"
+      tabIndex={-1}
       aria-labelledby="diagnose-start-title"
-      className="mx-auto max-w-[1440px] px-6 py-16 lg:px-14 lg:py-24"
+      className="mx-auto max-w-[1440px] scroll-mt-24 px-6 py-16 lg:px-14 lg:py-24"
     >
       <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-14">
         {/* Left: How a diagnosis starts */}

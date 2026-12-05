@@ -1186,7 +1186,7 @@ test('diagnosis links clear the header and intake confirms a stored request', as
     await expect(page).toHaveURL(baseURL + service + '#diagnose-start');
     await expect.poll(() => page.evaluate(() =>
       document.querySelector('#diagnose-start-title').getBoundingClientRect().top -
-      document.querySelector('header.top').getBoundingClientRect().bottom)).toBeGreaterThanOrEqual(0);
+      document.querySelector('header').getBoundingClientRect().bottom)).toBeGreaterThanOrEqual(0);
     await page.goto(baseURL + prefix + '/contact/');
     const endpoint = '**/rest/v1/rpc/submit_strategy_request';
     const requests = [];

@@ -162,6 +162,7 @@ export default function HomePage({ locales }: { locales: Locale[] }) {
           </div>
           <div className="card"><p>Vermeld het resultaat dat achterblijft en de beslissing die voorligt.</p>
             <a className="pill" href={intake}>Open het contactformulier</a>
+            <p><a href="/diensten/#diagnose-start">Diagnose uitgelegd</a></p>
             <p><a href="/contact/#gegevens">Hoe we uw gegevens gebruiken</a></p>
           </div>
         </div>

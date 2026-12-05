@@ -1,10 +1,11 @@
 'use strict';
 const { test, expect } = require('playwright/test');
+const fs = require('node:fs/promises');
 test.use({ actionTimeout: 10000 });
 expect.configure({ timeout: 10000 });
 
 const route = '/tools/kmo-ai-kompas/';
-const company = 'Voorbeeldbedrijf QA';
+const company = 'Voorbeeldbedrijf & <QA>';
 const plan = new URLSearchParams({
   m: 'op-1', p: 'ovl', s: 'Maakindustrie & metaal/textiel',
   pr: 'Offertes', l: 'NL', g: 'Kortere doorlooptijd', c: company
@@ -42,6 +43,14 @@ test('sharing and refreshing a plan keeps entered data out of HTTP requests', as
   await page.goto(copied.href);
   await page.reload();
   await expect(page.getByRole('textbox').first()).toHaveValue(company);
+  await page.getByRole('button', { name: /Exporteer 1-A4 Charter/ }).press('Enter');
+  const [charter] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('dialog').getByRole('button', { name: 'Download (NL)' }).press('Enter')
+  ]);
+  const html = await fs.readFile(await charter.path(), 'utf8');
+  expect(html).toContain('Voorbeeldbedrijf &amp; &lt;QA&gt;');
+  expect(html).not.toContain(company);
   expect(requests.every(url => {
     const request = new URL(url);
     return request.origin === copied.origin && request.search === '' && request.hash === '';
@@ -66,20 +75,28 @@ test('the 90-day log saves notes locally and can remove them', async ({ page }) 
   await page.getByRole('link', { name: /Volgende stap/ }).click();
   await page.getByRole('button', { name: /aanbevolen standaardset/ }).click();
   await page.getByRole('link', { name: /Volgende stap/ }).click();
-  await page.getByRole('button', { name: /Kleine onderneming/ }).click();
   await page.getByRole('slider').first().press('ArrowRight');
   await page.getByRole('combobox', { name: /Sectorfonds per paritair comité/ })
     .selectOption({ label: 'Geen sectorfonds meerekenen' });
+  await expect(page.getByText('Geraamde investering').locator('..')).toContainText(/€\s*3[.\s]?100/);
+  await expect(page.getByText(/sinds 15 oktober 2026 geen nieuwe aanvragen/)).toBeVisible();
   await page.getByRole('link', { name: /Volgende stap/ }).click();
   const openLog = page.getByRole('button', { name: /Open 90-dagen/ });
   await openLog.click();
   const dialog = page.getByRole('dialog');
-  const note = 'Fictieve sessie QA';
+  await expect(dialog.getByRole('button', { name: 'Sluit opvolglog' })).toBeFocused();
+  const note = '=1+1';
   const noteField = dialog.getByPlaceholder(/Onderwerp/);
   await noteField.fill(note);
   await noteField.press('Enter');
   await expect(dialog.getByText(note)).toBeVisible();
-  await dialog.getByRole('button', { name: 'Sluit opvolglog' }).click();
+  const [exported] = await Promise.all([
+    page.waitForEvent('download'),
+    dialog.getByRole('button', { name: /Exporteer auditlog/ }).press('Enter')
+  ]);
+  expect(await fs.readFile(await exported.path(), 'utf8')).toContain('"\'=1+1"');
+  await page.keyboard.press('Escape');
+  await expect(openLog).toBeFocused();
   await openLog.click();
   await expect(dialog.getByText(note)).toBeVisible();
   await expect.poll(() => page.evaluate(() => localStorage.getItem('kmo_ai_kompas_90day_log_v1')))

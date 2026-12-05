@@ -21,6 +21,10 @@ test('Tools opens KMO AI-Kompas and keeps the Prioriteitenkompas link', async ({
   await expect(page).toHaveURL(url => url.pathname === route);
   expect(await page.evaluate(() => document.documentElement.scrollWidth))
     .toBeLessThanOrEqual(page.viewportSize().width);
+  await page.getByText('Grow Faster-menu', { exact: true }).press('Enter');
+  await page.getByRole('navigation', { name: 'Hoofdmenu' })
+    .getByRole('link', { name: 'Tools' }).press('Enter');
+  await expect(page).toHaveURL(/\/tools\/$/);
 });
 
 test('sharing and refreshing a plan keeps entered data out of HTTP requests', async ({ page }) => {

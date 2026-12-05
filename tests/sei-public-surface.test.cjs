@@ -46,6 +46,25 @@ test('external citation URLs do not hide retired copy or own-site routes', () =>
   assert.equal(hasRetiredPositioning('uitdagingen/index.html', '<a href="https://www.grow-faster.be/insights.html">Read more</a>'), true);
 });
 
+test('every public page uses the supplied Grow Faster logo', () => {
+  const toolPage = 'tools/kmo-ai-kompas/index.html';
+  const toolLogo = 'tools/kmo-ai-kompas/assets/grow-faster-logo-CLPcey_D.png';
+  const toolBundle = fs.readdirSync(path.join(artifact, 'tools/kmo-ai-kompas/assets'))
+    .find(file => /^index-.*\.js$/.test(file));
+  assert.ok(toolBundle);
+  assert.ok(fs.readFileSync(path.join(artifact, 'tools/kmo-ai-kompas/assets', toolBundle), 'utf8')
+    .includes(path.basename(toolLogo)));
+  assert.equal(createHash('sha256').update(fs.readFileSync(path.join(artifact, toolLogo))).digest('hex'),
+    'e5b425e131a7dee1f4535e97756ac524c32971c074cd13f73824487d8d9f507e');
+  for (const file of publicFiles.filter(file => file.endsWith('.html') && file !== toolPage)) {
+    const html = fs.readFileSync(path.join(artifact, file), 'utf8');
+    assert.match(html, /<img\b[^>]*\bsrc="\/img\/grow-faster-officieel\.webp"/, file);
+    assert.doesNotMatch(html, /grow-faster-logo-(?:dark|light)\.(?:png|svg)|grow-faster-kompas\.webp/, file);
+  }
+  const bytes = fs.statSync(path.join(artifact, 'img/grow-faster-officieel.webp')).size;
+  assert.ok(bytes > 0 && bytes <= 15000, 'The shared web logo stays within its 15 KB budget');
+});
+
 test('each Blog photograph has one placement across the published site', () => {
   const photographs = publicFiles.filter(file => file.startsWith('img/blog-executive-'));
   assert.equal(photographs.length, 18);

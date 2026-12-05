@@ -23,7 +23,7 @@ a:hover {text-decoration-thickness:.15em}
 .skip-link {position:absolute;z-index:5;left:1rem;top:1rem;padding:.75rem 1rem;background:var(--white);transform:translateY(-180%)}
 .skip-link:focus {transform:none}
 .bottom .shell {display:flex;flex-wrap:wrap;gap:.5rem 1.75rem;justify-content:space-between;align-items:center;padding-block:.9rem}
-.brand {display:grid;place-content:center;min-height:44px;max-width:10rem}
+.brand {display:grid;place-content:center;min-height:44px;max-width:min(216px,50vw)}
 .product {color:var(--blue);font-weight:750;margin:0 0 1rem}
 h1, h2, h3 {line-height:1.1;text-wrap:balance}
 h1 {margin:0 0 1.25rem}

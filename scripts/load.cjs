@@ -10,7 +10,7 @@ const editorialRoutes=['/','/fr/','/en/'].flatMap(prefix=>[
 ]);
 const routes=[...new Set([
   '/','/index.html','/fr/','/en/','/assets/sei-homepage.css','/assets/sei-home-language.js',
-  '/assets/fonts/hanken-grotesk-latin.woff2','/img/grow-faster-logo-light.svg','/robots.txt','/sitemap.xml',
+  '/assets/fonts/hanken-grotesk-latin.woff2','/img/grow-faster-officieel.webp','/robots.txt','/sitemap.xml',
   '/contact/','/fr/contact/','/en/contact/',...menuRoutes,...editorialRoutes,...toolPages.map(file=>'/'+file.slice(0,-10)),
 ])].map(route=>({route,status:200})).concat(retiredRoutes.map(route=>({route,status:404})));
 const P95_LIMIT_MS=1500;

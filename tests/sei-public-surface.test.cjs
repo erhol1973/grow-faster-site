@@ -8,7 +8,22 @@ const { assertSeiPublicSurface, publicFiles, retiredRoutes, hasRetiredPositionin
 const artifact = path.resolve('dist');
 
 test('the publication artifact only carries SEI routes and assets', () => {
-  assertSeiPublicSurface(artifact);
+  const homepage = fs.readFileSync(path.join(artifact, 'index.html'), 'utf8');
+  const geminiEntries = [...homepage.matchAll(/\b(?:src|href)="\/(assets\/gemini\/[\w.-]+\.(?:css|js))"/g)].map(match => match[1]);
+  const extras = [];
+  if (geminiEntries.length) {
+    assert.equal(geminiEntries.length, 2);
+    assert.equal(geminiEntries.filter(file => file.endsWith('.js')).length, 1);
+    const services = fs.readFileSync(path.join(artifact, 'diensten/index.html'), 'utf8');
+    const shared = [...services.matchAll(/\b(?:src|href)="\/(assets\/gemini\/[\w.-]+\.(?:css|js))"/g)].map(match => match[1]);
+    assert.equal(shared.length, 2);
+    assert.equal(shared.filter(file => file.endsWith('.js')).length, 1);
+    assert.equal(new Set([...geminiEntries,...shared]).size, 4);
+    const images = require('../gemini/image-manifest.json').map(photo => 'img/gemini/' + photo.file);
+    assert.equal(new Set(images).size, 26);
+    extras.push(...geminiEntries, ...shared, ...images);
+  }
+  assertSeiPublicSurface(artifact, extras);
   const sitemap = fs.readFileSync(path.join(artifact, 'sitemap.xml'), 'utf8');
   assert.deepEqual([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]),
     ['https://grow-faster.be/', 'https://grow-faster.be/fr/', 'https://grow-faster.be/en/', 'https://grow-faster.be/framework/', 'https://grow-faster.be/fr/framework/', 'https://grow-faster.be/en/framework/', 'https://grow-faster.be/inzichten/', 'https://grow-faster.be/fr/perspectives/', 'https://grow-faster.be/en/perspectives/', 'https://grow-faster.be/framework/volledige-aanpak/', 'https://grow-faster.be/fr/framework/demarche-complete/', 'https://grow-faster.be/en/framework/full-approach/', 'https://grow-faster.be/diagnose/', 'https://grow-faster.be/over-grow-faster/', 'https://grow-faster.be/faq/', 'https://grow-faster.be/contact/', 'https://grow-faster.be/fr/contact/', 'https://grow-faster.be/en/contact/', 'https://grow-faster.be/process-mining/', 'https://grow-faster.be/fr/process-mining/', 'https://grow-faster.be/en/process-mining/', 'https://grow-faster.be/executive-journal/', 'https://grow-faster.be/fr/executive-journal/', 'https://grow-faster.be/en/executive-journal/', 'https://grow-faster.be/uitvoering-resultaat/', 'https://grow-faster.be/fr/uitvoering-resultaat/', 'https://grow-faster.be/en/uitvoering-resultaat/', 'https://grow-faster.be/uitdagingen/', 'https://grow-faster.be/fr/defis/', 'https://grow-faster.be/en/challenges/',

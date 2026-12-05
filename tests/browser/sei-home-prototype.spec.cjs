@@ -30,6 +30,10 @@ test('the production smoke verifier follows the published language links', async
 
 async function chooseLanguage(page, route) {
   const picker = page.locator('.language-picker');
+  if (!await picker.count()) {
+    await page.getByRole('navigation', {name:'Talen', exact:true}).locator('a[href="' + route + '"]').click();
+    return;
+  }
   await picker.locator('summary').click();
   await picker.locator('a[href="' + route + '"]').click();
 }
@@ -54,14 +58,26 @@ test('SEI homepage reveals evidence by keyboard in all three languages', async (
     if (docLang === 'nl-BE') await expect(page.locator('#hero-title')).toHaveText('Waarom blijft uw strategisch doel buiten bereik?');
     const disclosure = page.locator('summary').filter({hasText: label});
     const sources = page.locator('.layers strong').filter({hasText: evidence});
-    await expect(sources).toBeHidden();
-    await disclosure.focus();
-    await page.keyboard.press('Enter');
-    await expect(sources).toBeVisible();
-    await disclosure.click();
-    await expect(sources).toBeHidden();
-    for (const link of await page.locator('main .action').all()) {
-      await expect(link).toHaveAttribute('href', url + 'contact/');
+    if (docLang === 'nl-BE' && !await disclosure.count()) {
+      const choice = page.locator('#questions [aria-controls]').nth(1);
+      const panel = page.locator('#' + await choice.getAttribute('aria-controls'));
+      await expect(panel).toBeHidden();
+      await choice.focus();
+      await page.keyboard.press('Enter');
+      await expect(panel).toBeVisible();
+      await page.locator('#questions [aria-controls]').first().press('Enter');
+      await expect(panel).toBeHidden();
+      await expect(page.locator('#contact a[href="/contact/#strategy-request"]')).toBeVisible();
+    } else {
+      await expect(sources).toBeHidden();
+      await disclosure.focus();
+      await page.keyboard.press('Enter');
+      await expect(sources).toBeVisible();
+      await disclosure.click();
+      await expect(sources).toBeHidden();
+      for (const link of await page.locator('main .action').all()) {
+        await expect(link).toHaveAttribute('href', url + 'contact/');
+      }
     }
     const font = await page.evaluate(async () => {
       await document.fonts.ready;
@@ -97,6 +113,14 @@ for (const [locale, links] of Object.entries(publicPrimary)) {
     }
     for (const route of cases) {
       await page.goto(new URL(route, baseURL).href, {waitUntil:'domcontentloaded'});
+      const modern = page.getByRole('navigation', {name:'Hoofdmenu', exact:true, includeHidden:true});
+      if (await modern.count() && !await page.locator('.sections').count()) {
+        const items = modern.locator('a');
+        await expect(items).toHaveText(links.map(([, label]) => label));
+        expect(await items.evaluateAll(nodes => nodes.map(node => node.getAttribute('href')))).toEqual(links.map(([href]) => href));
+        await expect(page.getByRole('navigation', {name:'Talen', exact:true}).locator('a')).toHaveCount(2);
+        continue;
+      }
       const items = page.locator('.sections a');
       await expect(items).toHaveText(links.map(([, label]) => label));
       await expect(page.locator('.sections a.action')).toHaveAttribute('href', links.at(-1)[0]);
@@ -532,6 +556,17 @@ test('mobile menu shows the localized navigation, active section and close icon'
     await page.setViewportSize({width,height:844});
     for (const route of ['/diensten/','/fr/framework/','/en/executive-journal/']) {
       await page.goto(new URL(route, baseURL).href);
+      const modern = page.getByRole('button', {name:'Open menu', exact:true});
+      if (await modern.count()) {
+        await modern.click();
+        const panel = page.getByRole('navigation', {name:'Mobiel menu'});
+        await expect(panel.locator('[aria-current=page]')).toHaveCount(1);
+        await expect(panel.locator('a')).toHaveCount(publicPrimary.nl.length);
+        for (const link of await panel.locator('a').all()) expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(48);
+        await page.getByRole('button', {name:'Sluit menu'}).click();
+        await expect(panel).toBeHidden();
+        continue;
+      }
       const toggle = page.locator('.menu-toggle');
       await toggle.click();
       await expect(toggle.locator('span')).toBeVisible();
@@ -566,13 +601,16 @@ test('Home and the logo lead to the same localized homepage', async ({page}) => 
       await page.goto(new URL(home + 'framework/', baseURL).href);
       const toggle = page.locator('.menu-toggle');
       if (await toggle.isVisible()) await toggle.click();
-      const homeLink = page.locator('.sections a').first();
+      const modern = page.getByRole('navigation',{name:'Hoofdmenu',exact:true,includeHidden:true});
+      if (!await page.locator('.sections').count() && await modern.count() && width === 320) await page.getByRole('button',{name:'Open menu',exact:true}).click();
+      const homeLink = (await page.locator('.sections').count() ? page.locator('.sections a') : width === 320 ? page.getByRole('navigation',{name:'Mobiel menu'}).locator('a') : modern.locator('a')).first();
       await expect(homeLink).toHaveText(label);
       await expect(homeLink).toHaveAttribute('href', home);
-      await expect(page.locator('.top .brand')).toHaveAttribute('href', home);
+      await expect(page.locator('header a').first()).toHaveAttribute('href', home);
       await homeLink.press('Enter');
       await expect(page).toHaveURL(new URL(home, baseURL).href);
-      await expect(page.locator('.sections a[aria-current="page"]')).toHaveText(label);
+      const current = page.locator('.sections').count().then(count => count ? page.locator('.sections a[aria-current="page"]') : page.locator('#site-menu a[aria-current="page"]'));
+      await expect(await current).toHaveText(label);
     }
   }
 });

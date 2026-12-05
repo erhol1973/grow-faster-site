@@ -26,13 +26,19 @@ test('each SEI homepage stays below its combined CSS and JS gzip budget', () => 
   const {gzipSync} = require('node:zlib');
   // Pre-split transfer: 3,783 bytes of CSS and 677 bytes of JS, compressed separately.
   const budget = 4400;
+  const published = path.resolve(__dirname, '..', 'dist');
   for (const file of ['index.html', 'fr/index.html', 'en/index.html']) {
-    const html = fs.readFileSync(path.join(root, file), 'utf8');
+    const artifact = path.join(published, file);
+    const rendered = fs.existsSync(artifact) ? fs.readFileSync(artifact, 'utf8') : '';
+    const gemini = rendered.includes('/assets/gemini/');
+    const html = gemini ? rendered : fs.readFileSync(path.join(root, file), 'utf8');
     const urls = [...html.matchAll(/(?:src|href)="(\/assets\/[^"?]+\.(?:css|js))(?:\?[^"]*)?"/g)];
     const assets = new Set(urls.map(match => match[1]));
-    assert.deepEqual([...assets].filter(asset => asset.endsWith('.css')), ['/assets/sei-homepage.css'], file + ' requests one stylesheet for the original shell and homepage rules');
+    const styles = [...assets].filter(asset => asset.endsWith('.css'));
+    if (gemini) assert.equal(styles.length, 1, file + ' requests one Gemini stylesheet');
+    else assert.deepEqual(styles, ['/assets/sei-homepage.css'], file + ' requests one stylesheet for the original shell and homepage rules');
     let bytes = 0;
-    for (const asset of assets) bytes += gzipSync(fs.readFileSync(path.join(root, asset))).length;
+    for (const asset of assets) bytes += gzipSync(fs.readFileSync(path.join(gemini ? published : root, asset))).length;
     assert.ok(bytes <= budget, file + ' requests ' + bytes + ' compressed CSS/JS bytes');
   }
 });

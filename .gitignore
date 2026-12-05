@@ -4,3 +4,6 @@ dist-reference/
 reports/
 playwright-report/
 test-results/
+.gemini-dist-*/
+.gemini-base/
+*gemini*.log

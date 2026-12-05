@@ -7,11 +7,13 @@
   },
   "scripts": {
     "build": "node scripts/build.cjs",
+    "build:gemini": "node scripts/gemini-integrated-build.mjs",
     "serve": "node scripts/server.cjs",
     "test": "node scripts/build.cjs --reference && node scripts/test.cjs",
     "test:e2e": "node scripts/build.cjs --reference && playwright test",
     "test:load": "node scripts/load.cjs",
     "test:performance": "node scripts/performance.cjs",
+    "test:gemini": "node --test tests/integration/gemini-preview.test.cjs",
     "verify:production": "node scripts/verify-production.cjs",
     "security": "node scripts/security.cjs"
   },

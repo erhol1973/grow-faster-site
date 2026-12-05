@@ -182,8 +182,12 @@ async function verifySeiHomepage(page, site = productionOrigin) {
   for (const { route: path, locale, lang, sources, challenges, services, perspectives } of seiLocales) {
     if (new URL(page.url()).pathname !== path) {
       const picker = page.locator('.language-picker');
-      await picker.locator('summary').click();
-      await picker.locator(`.language-options a[href="${path}"]`).click();
+      if (await picker.count()) {
+        await picker.locator('summary').click();
+        await picker.locator(`.language-options a[href="${path}"]`).click();
+      } else {
+        await page.getByRole('navigation', {name:'Talen', exact:true}).locator(`a[href="${path}"]`).click();
+      }
     }
     await page.waitForURL(site + path);
     await page.locator('#hero-title').waitFor({state:'visible'});
@@ -192,19 +196,32 @@ async function verifySeiHomepage(page, site = productionOrigin) {
         await page.locator('link[rel=canonical]').getAttribute('href') !== productionOrigin + path) {
       throw Error('Unexpected SEI content or language at ' + path);
     }
-    const reveal = page.locator('.scan summary');
-    const layer = page.locator('.layers strong').filter({hasText:sources});
-    if (await layer.isVisible()) throw Error('SEI sources revealed before activation in ' + lang);
-    await reveal.focus();
-    await page.keyboard.press('Enter');
-    await layer.waitFor({state:'visible'});
-    await reveal.click();
-    await layer.waitFor({state:'hidden'});
+    const gemini = locale === 'nl' && await page.locator('#questions .lens[data-group]').count() === 1;
     const contact = path + 'contact/';
-    const action = await page.locator('main .action').first().getAttribute('href');
-    if (action !== contact) throw Error('Missing direct contact page link in ' + lang);
-    await page.locator('main .action').first().click();
-    await page.waitForURL(site + contact);
+    if (gemini) {
+      const tabs = page.locator('#questions .lens[data-group] button[aria-controls]');
+      const choice = tabs.nth(1);
+      const panel = page.locator('#' + await choice.getAttribute('aria-controls'));
+      if (await panel.isVisible()) throw Error('Gemini diagnosis panel visible before activation');
+      await choice.press('Enter');
+      await panel.waitFor({state:'visible'});
+      await tabs.first().press('Enter');
+      await panel.waitFor({state:'hidden'});
+      await page.locator('#contact a[href="/contact/#strategy-request"]').click();
+    } else {
+      const reveal = page.locator('.scan summary');
+      const layer = page.locator('.layers strong').filter({hasText:sources});
+      if (await layer.isVisible()) throw Error('SEI sources revealed before activation in ' + lang);
+      await reveal.focus();
+      await page.keyboard.press('Enter');
+      await layer.waitFor({state:'visible'});
+      await reveal.click();
+      await layer.waitFor({state:'hidden'});
+      const action = page.locator('main .action').first();
+      if (await action.getAttribute('href') !== contact) throw Error('Missing direct contact page link in ' + lang);
+      await action.click();
+    }
+    await page.waitForURL(url => url.origin === new URL(site).origin && url.pathname === contact);
     await page.locator('#strategy-request button[type=submit]').waitFor({state:'visible'});
     const email = await page.locator('main .route-intro a[href^="mailto:"]').getAttribute('href');
     if (await page.locator('html').getAttribute('lang') !== lang ||
@@ -218,10 +235,10 @@ async function verifySeiHomepage(page, site = productionOrigin) {
     const approach = path + 'framework/';
     const mining = path + 'process-mining/';
     const menu = publicPrimary[locale];
-    const links = await page.locator('.sections a').evaluateAll(items => items.map(item => [item.getAttribute('href'), item.textContent.trim()]));
+    const links = await page.locator(gemini ? '#site-menu a' : '.sections a').evaluateAll(items => items.map(item => [item.getAttribute('href'), item.textContent.trim()]));
     if (JSON.stringify(links) !== JSON.stringify(menu)) throw Error('Unexpected navigation at ' + path);
     if (await page.locator('.top .brand').getAttribute('href') !== path ||
-        await page.locator('.bottom a[href="' + challenges + '"]').count() !== 1) {
+        await page.locator((gemini ? 'footer' : '.bottom') + ' a[href="' + challenges + '"]').count() !== 1) {
       throw Error('Home logo or Challenges footer link unavailable in ' + lang);
     }
     const hubLinks = [path + 'blog/', path + 'executive-journal/', path === '/' ? '/visie/' : path + 'vision/'];
@@ -261,7 +278,32 @@ async function verifySeiHomepage(page, site = productionOrigin) {
             links.map(link => link.getAttribute('href')))) !== JSON.stringify(hubLinks)) {
         throw Error('Editorial destinations unavailable in ' + lang);
       }
-      if (route === challenges && (await page.locator('main > .challenge').count() !== 9 ||
+      if (route === challenges && gemini) {
+        const topics = page.getByRole('navigation', {name:'Uitdagingen op deze pagina'});
+        await topics.locator('a[href="#haalbaarheid"]').press('Enter');
+        await page.locator('#haalbaarheid').getByRole('button', {pressed:true}).waitFor();
+        const test = page.getByRole('button', {name:'Test ingreep: +16 plaatsen/week'});
+        if (!await page.getByText('168 / week', {exact:true}).isVisible()) throw Error('Missing baseline capacity');
+        await test.press('Enter');
+        await page.getByText('184 / week', {exact:true}).waitFor();
+        await topics.locator('a[href="#silent-killers"]').press('Enter');
+        const barriers = page.locator('#silent-killers details');
+        if (await barriers.count() !== 6) throw Error('Missing six organizational barriers');
+        await barriers.first().locator('summary').press('Enter');
+        await barriers.first().locator('dd').first().waitFor();
+        const dynamicLink = topics.locator('a[href="#silent-killers"] + a[href="#dynamic-capabilities"]');
+        await dynamicLink.press('Enter');
+        const capabilities = page.locator('#dynamic-capabilities button[aria-pressed]');
+        if (await capabilities.count() !== 3) throw Error('Missing dynamic-capability views');
+        await capabilities.nth(1).press('Enter');
+        await page.locator('#dynamic-capabilities button[aria-pressed="true"]').waitFor();
+        if (await capabilities.nth(1).getAttribute('aria-pressed') !== 'true') throw Error('Capability selection failed');
+        await topics.locator('a[href="#opschalen"]').press('Enter');
+        const table = page.locator('#stress-test table');
+        await table.waitFor();
+        if (!/92%[\s\S]*78%/.test(await table.innerText())) throw Error('Missing scaling metrics');
+      }
+      if (route === challenges && !gemini && (await page.locator('main > .challenge').count() !== 9 ||
           await page.locator('main #haalbaarheid h2').count() !== 1 ||
           await page.locator('#silent-killers details').count() !== 6 ||
           await page.locator('#dynamic-capabilities .capability-figure').count() !== 3 ||

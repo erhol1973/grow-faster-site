@@ -10,8 +10,7 @@
 .darkband {background:#0b2545;color:white}
 .darkband details {border-bottom:1px solid #7189a2}
 .darkband summary {cursor:pointer;padding:1rem 2.5rem 1rem 0;font-size:1.2rem;font-weight:650;list-style-position:inside}
-.top {position:sticky;background:var(--masthead);border:0;color:white;color-scheme:dark}
-.top a,.top .menu-toggle {color:white}
+.top {position:sticky;color-scheme:dark}
 .hero {color:white;background:#0a1e34}
 .hero-grid {display:grid;align-items:center;padding-block:clamp(3.5rem,6.6vw,8rem)}
 .hero h1 {font-size:clamp(2.65rem,3.65vw,5rem);line-height:1.08;max-width:17ch;text-wrap:wrap;letter-spacing:-.045em}
@@ -129,7 +128,7 @@
 .darkband .case-link {margin-top:.5rem;color:#a8dbff}
 .darkband summary::marker {content:"+  "}
 .darkband details[open] summary::marker {content:"−  "}
-:is(.top,.hero,.darkband) :focus-visible {outline-color:white}
+:is(.hero,.darkband) :focus-visible {outline-color:white}
 @media(max-width:48rem){
   .hero-grid {padding-block:clamp(1rem,5vw,2.5rem)}
   .hero h1 {font-size:clamp(1.8rem,8vw,3.8rem);margin-bottom:.6rem}

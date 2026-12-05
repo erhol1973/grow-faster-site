@@ -3,8 +3,7 @@
 .route-next {padding-block:1.5rem 2.5rem}
 .route-actions a {display:inline-flex;align-items:center;min-height:44px;font-weight:700}
 
-.top {border-bottom:1px solid var(--line);position:sticky;top:0;z-index:4;background:rgba(255,255,255,.96);backdrop-filter:blur(18px)}
-@media(prefers-reduced-transparency:reduce){.top{background:white;backdrop-filter:none}}
+.top {position:sticky}
 .sei-topics { background: #eef4fb; border-block: 1px solid #ccdaea; }
 
 .top .sei-topics a {color:#173957}

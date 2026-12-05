@@ -75,8 +75,9 @@ test('the 90-day log saves notes locally and can remove them', async ({ page }) 
   await openLog.click();
   const dialog = page.getByRole('dialog');
   const note = 'Fictieve sessie QA';
-  await dialog.getByPlaceholder(/Onderwerp/).fill(note);
-  await dialog.getByRole('button', { name: 'Registreer' }).click();
+  const noteField = dialog.getByPlaceholder(/Onderwerp/);
+  await noteField.fill(note);
+  await noteField.press('Enter');
   await expect(dialog.getByText(note)).toBeVisible();
   await dialog.getByRole('button', { name: 'Sluit opvolglog' }).click();
   await openLog.click();
@@ -84,7 +85,7 @@ test('the 90-day log saves notes locally and can remove them', async ({ page }) 
   await expect.poll(() => page.evaluate(() => localStorage.getItem('kmo_ai_kompas_90day_log_v1')))
     .toContain(note);
   const row = dialog.getByText(note).locator('xpath=../..');
-  await row.getByRole('button', { name: /verwijder/i }).click();
+  await row.getByRole('button', { name: /verwijder/i }).press('Enter');
   await expect.poll(() => page.evaluate(() => localStorage.getItem('kmo_ai_kompas_90day_log_v1')))
     .not.toContain(note);
   const origin = new URL(page.url()).origin;

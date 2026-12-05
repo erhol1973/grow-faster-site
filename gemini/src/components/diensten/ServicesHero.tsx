@@ -26,6 +26,10 @@ export function ServicesHero({ onSelectService }: ServicesHeroProps) {
 
   return (
     <section aria-labelledby="page-title" className="bg-[#0a1e34] text-white">
+      <nav aria-label="Diensten" className="mx-auto flex max-w-[1440px] gap-5 overflow-x-auto px-6 lg:px-14">
+        {SERVICE_OPTIONS.map(service => <a key={service.id} href={'#dienst-' + service.id}
+          className="inline-flex min-h-11 shrink-0 items-center underline underline-offset-4">{service.title}</a>)}
+      </nav>
       <div className="mx-auto grid max-w-[1440px] grid-cols-1 items-center gap-10 px-6 pt-12 pb-12 lg:grid-cols-12 lg:gap-14 lg:px-14 lg:py-20">
         {/* Left Proposition */}
         <div className="lg:col-span-5">
@@ -47,7 +51,7 @@ export function ServicesHero({ onSelectService }: ServicesHeroProps) {
 
           <div className="flex flex-wrap items-center gap-5">
             <a
-              href="#contact"
+              href="/contact/"
               className="inline-flex min-h-[48px] items-center gap-2.5 rounded-full bg-[#dcefff] px-6 py-3 text-[15px] font-bold text-[#102e50] whitespace-nowrap transition-transform duration-200 hover:-translate-y-0.5 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
             >
               <span>Bespreek uw doelstelling</span>
@@ -77,6 +81,7 @@ export function ServicesHero({ onSelectService }: ServicesHeroProps) {
                   <button
                     key={service.id}
                     id={'dienst-'+service.id}
+                    style={{scrollMarginTop:'6rem'}}
                     type="button"
                     onClick={() => handleSelect(service)}
                     aria-pressed={isSelected}

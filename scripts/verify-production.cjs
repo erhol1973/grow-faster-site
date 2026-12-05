@@ -251,7 +251,27 @@ async function verifySeiHomepage(page, site = productionOrigin) {
         failure = error;
       }
       await verifyDestination(page, destination, site, route, lang, failure);
-      if (route === services && (
+      if (route === services && gemini) {
+        const offers = page.getByRole('navigation', {name:'Diensten', exact:true});
+        const expected = ['#dienst-diagnose', '#dienst-processen', '#dienst-operating-model'];
+        const links = await offers.locator('a').evaluateAll(nodes => nodes.map(node => node.hash));
+        if (JSON.stringify(links) !== JSON.stringify(expected)) throw Error('Missing three service offers');
+        for (const hash of expected) {
+          await offers.locator('a[href="' + hash + '"]').press('Enter');
+          await page.locator(hash + '[aria-pressed="true"]').waitFor();
+        }
+        const deliverables = page.locator('#diagnose-uitkomst');
+        const proposal = deliverables.locator('a[href="#voorbeeldbeslisnota"]');
+        if (await deliverables.locator('ul > li').count() !== 3 || await proposal.count() !== 1 ||
+            await page.locator('#erp-praktijkcase .service-case-summary dt').count() !== 2 ||
+            await page.locator('#erp-praktijkcase .service-case-metrics > li').count() !== 4 ||
+            !await page.locator('main a[href="/contact/"]').first().isVisible()) {
+          throw Error('Diagnosis deliverables, case metrics or direct contact unavailable in ' + route);
+        }
+        await proposal.press('Enter');
+        await page.waitForURL(url => url.hash === '#voorbeeldbeslisnota');
+      }
+      if (route === services && !gemini && (
           !await page.locator('header .sei-topics').isVisible() ||
           JSON.stringify(await page.locator('header .sei-topics a').evaluateAll(links =>
             links.map(link => link.getAttribute('href')))) !==

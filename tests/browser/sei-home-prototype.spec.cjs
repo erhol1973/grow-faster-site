@@ -210,19 +210,22 @@ test('the service deliverables lead straight to the localized contact page', asy
   for (const [service, contact, lang, diagnosisTitle] of cases) {
     await page.goto(new URL(service, baseURL).href);
     await expect(page.locator('#service-deliverables-title')).toBeVisible();
-    await expect(page.locator('.service-deliverables ul > li')).toHaveCount(3);
+    const gemini = await page.getByRole('navigation', {name:'Diensten', exact:true}).count() === 1;
+    await expect(page.locator(gemini ? '#diagnose-uitkomst ul > li' : '.service-deliverables ul > li')).toHaveCount(3);
     const start = page.locator('#diagnose-start');
-    await expect(start.getByRole('heading', { level: 2 })).toHaveText(diagnosisTitle);
-    await expect(start.locator('p')).toHaveCount(2);
-    await expect(page.locator('#diagnose-start + .route-actions .action')).toHaveAttribute('href', contact);
-    const caseLink = page.locator('.framework-intro .route-actions a[href="#erp-praktijkcase"]');
+    await expect(start.locator('#diagnose-start-title')).toHaveText(diagnosisTitle);
+    if (gemini) await expect(start.locator('ol > li')).toHaveCount(3);
+    else await expect(start.locator('p')).toHaveCount(2);
+    const diagnosisAction = gemini ? start : page.locator('#diagnose-start + .route-actions');
+    await expect(diagnosisAction.locator('a[href="' + contact + '"]')).toBeVisible();
+    const caseLink = gemini ? page.getByRole('link', {name:'Bekijk de ERP-praktijkcase', exact:true}).and(page.locator('section[aria-labelledby=page-title] a')) : page.locator('.framework-intro .route-actions a[href="#erp-praktijkcase"]');
     await caseLink.click();
     await expect(page).toHaveURL(new URL(service + '#erp-praktijkcase', baseURL).href);
     const caseStudy = page.locator('#erp-praktijkcase');
     await expect(caseStudy.getByRole('heading', {level:2})).toBeVisible();
     await expect(caseStudy.locator('.service-case-summary dt')).toHaveCount(2);
     await expect(caseStudy.locator('.service-case-metrics > li')).toHaveCount(4);
-    const action = page.locator('.framework-intro a.action');
+    const action = gemini ? page.locator('section[aria-labelledby=page-title] a[href="' + contact + '"]') : page.locator('.framework-intro a.action');
     await expect(action).toHaveAttribute('href', contact);
     await action.click();
     await expect(page).toHaveURL(new URL(contact, baseURL).href);
@@ -244,18 +247,37 @@ test('the service deliverables lead straight to the localized contact page', asy
   }
 });
 
-test('the services submenu presents three offers on desktop and mobile', async ({page}) => {
-  await page.emulateMedia({reducedMotion:'reduce'});
-  const locales = [
+const serviceSubmenuLocales = [
     ['/diensten/', '/contact/', 'Strategische diagnose', 'Processen verbeteren', 'Operating model verbeteren'],
     ['/fr/services/', '/fr/contact/', 'Diagnostic stratégique', 'Améliorer les processus', 'Améliorer le modèle opérationnel'],
     ['/en/services/', '/en/contact/', 'Strategic diagnosis', 'Improve processes', 'Improve the operating model'],
   ];
-  const anchors = ['#dienst-diagnose', '#dienst-processen', '#dienst-operating-model'];
-  for (const [service, contact, ...labels] of locales) {
-    for (const width of [320,390,1200,1440]) {
+const serviceSubmenuAnchors = ['#dienst-diagnose', '#dienst-processen', '#dienst-operating-model'];
+for (const [service, contact, ...labels] of serviceSubmenuLocales) {
+  for (const width of [320,390,1200,1440]) {
+    test('the services submenu presents three offers at ' + service + ' ' + width + 'px', async ({page}) => {
+      await page.emulateMedia({reducedMotion:'reduce'});
+      const anchors = serviceSubmenuAnchors;
       await page.setViewportSize({width,height:900});
       await page.goto(new URL(service, baseURL).href);
+      const offers = page.getByRole('navigation', {name:'Diensten', exact:true});
+      if (await offers.count()) {
+        const links = offers.getByRole('link');
+        await expect(links).toHaveText(labels);
+        expect(await links.evaluateAll(nodes => nodes.map(node => node.hash))).toEqual(anchors);
+        expect(await links.evaluateAll(nodes => nodes.every(node => node.getBoundingClientRect().height >= 44))).toBe(true);
+        for (const anchor of anchors) {
+          await offers.locator('a[href="' + anchor + '"]').press('Enter');
+          await expect(page).toHaveURL(new URL(service + anchor, baseURL).href);
+          await expect(page.locator(anchor)).toBeFocused();
+          await expect(page.locator(anchor)).toHaveAttribute('aria-pressed', 'true');
+        }
+        await page.locator('#diagnose-uitkomst a[href="#voorbeeldbeslisnota"]').click();
+        await expect(page).toHaveURL(new URL(service + '#voorbeeldbeslisnota', baseURL).href);
+        await page.locator('#diagnose-start a[href="' + contact + '"]').click();
+        await expect(page).toHaveURL(new URL(contact, baseURL).href);
+        return;
+      }
       const nav = page.locator('header.top > .sei-topics');
       await expect(page.locator('.sei-topics')).toHaveCount(1);
       await expect(nav).toBeInViewport();
@@ -290,9 +312,9 @@ test('the services submenu presents three offers on desktop and mobile', async (
       await expect(page).toHaveURL(new URL(service + '#voorbeeldbeslisnota', baseURL).href);
       await page.locator('#diagnose-start + .route-actions .action').click();
       await expect(page).toHaveURL(new URL(contact, baseURL).href);
-    }
+    });
   }
-});
+}
 
 test('the homepage decision diagram follows four steps and loops back to the explanation', async ({page}) => {
   await page.emulateMedia({reducedMotion:'reduce'});

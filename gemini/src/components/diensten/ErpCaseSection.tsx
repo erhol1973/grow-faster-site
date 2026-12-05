@@ -52,7 +52,7 @@ export function ErpCaseSection() {
         </div>
 
         {/* Directiebeslissing & Uitkomst Highlight Strip */}
-        <dl className="mb-8 grid grid-cols-1 gap-5 md:grid-cols-2">
+        <dl className="service-case-summary mb-8 grid grid-cols-1 gap-5 md:grid-cols-2">
           <div className="rounded-2xl border border-[#0b2545]/10 bg-white p-7">
             <dt className="mb-2 text-xs font-bold tracking-wide text-[#174b90] uppercase">
               Directiebeslissing
@@ -128,9 +128,9 @@ export function ErpCaseSection() {
               Vernieuwde KPI’s voor sturing
             </h3>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <ul className="service-case-metrics grid grid-cols-1 gap-4 sm:grid-cols-2">
               {ERP_CASE_METRICS.map((metric) => (
-                <div
+                <li
                   key={metric.index}
                   className="rounded-xl border border-[#0b2545]/8 bg-[#f8fafc] p-4"
                 >
@@ -141,9 +141,9 @@ export function ErpCaseSection() {
                     </span>
                   </div>
                   <p className="text-xs leading-relaxed text-[#3c5676]">{metric.definition}</p>
-                </div>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
         </div>
       </div>

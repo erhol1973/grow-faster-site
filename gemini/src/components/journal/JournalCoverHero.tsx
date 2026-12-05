@@ -81,6 +81,13 @@ export function JournalCoverHero({ onStartReading }: JournalCoverHeroProps) {
               </button>
 
               <a
+                href="/executive-journal/issue-2026-11.html#pagina-1"
+                className="inline-flex min-h-11 items-center text-sm font-semibold text-white/90 underline decoration-white/30 underline-offset-4 hover:text-[#8bc5ff]"
+              >
+                Begin op pagina 1
+              </a>
+
+              <a
                 href="#inhoud"
                 className="inline-flex min-h-[44px] items-center text-sm font-semibold text-white/90 underline decoration-white/30 underline-offset-4 transition-colors hover:text-[#8bc5ff] hover:decoration-[#8bc5ff]"
               >

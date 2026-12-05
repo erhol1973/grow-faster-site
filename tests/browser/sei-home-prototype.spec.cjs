@@ -137,6 +137,19 @@ for (const [locale, links] of Object.entries(publicPrimary)) {
   });
 }
 
+test('Gemini Executive Journal opens the first page without JavaScript', async ({browser}) => {
+  const context = await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}});
+  try {
+    const page = await context.newPage();
+    await page.goto(new URL('/executive-journal/',baseURL).href,{waitUntil:'domcontentloaded'});
+    await page.getByRole('link',{name:'Begin op pagina 1',exact:true}).press('Enter');
+    await expect(page).toHaveURL(new URL('/executive-journal/issue-2026-11.html#pagina-1',baseURL).href);
+    await expect(page.locator('#pagina-1')).toBeVisible();
+  } finally {
+    await context.close();
+  }
+});
+
 const insightDestinations = ['/blog/', '/executive-journal/', '/visie/'];
 for (const path of insightDestinations) {
   test('Gemini Inzichten links to ' + path, async ({page}) => {

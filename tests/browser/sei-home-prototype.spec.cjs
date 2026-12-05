@@ -198,17 +198,17 @@ test('Dutch leadership journey reaches the diagnosis, questions and email contac
   await expect(page.locator('main a[href^="mailto:"]')).toHaveAttribute('href', /^mailto:info@grow-faster\.be\?subject=/);
 });
 
-test('the service deliverables lead straight to the localized contact page', async ({page}) => {
-  await page.addInitScript(() => {
-    Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => {} }, configurable: true });
-  });
-  const cases = [
+const serviceContactCases = [
     ['/diensten/', '/contact/', 'nl-BE', 'Zo start u een diagnose'],
     ['/fr/services/', '/fr/contact/', 'fr-BE', 'Comment démarrer un diagnostic'],
     ['/en/services/', '/en/contact/', 'en-GB', 'How to start a diagnosis'],
   ];
-  for (const [service, contact, lang, diagnosisTitle] of cases) {
-    await page.goto(new URL(service, baseURL).href);
+for (const [service, contact, lang, diagnosisTitle] of serviceContactCases) {
+  test('the service deliverables lead straight to the localized contact page in ' + lang, async ({page}) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => {} }, configurable: true });
+    });
+    await page.goto(new URL(service, baseURL).href, {waitUntil:'domcontentloaded'});
     await expect(page.locator('#service-deliverables-title')).toBeVisible();
     const gemini = await page.getByRole('navigation', {name:'Diensten', exact:true}).count() === 1;
     await expect(page.locator(gemini ? '#diagnose-uitkomst ul > li' : '.service-deliverables ul > li')).toHaveCount(3);
@@ -244,8 +244,8 @@ test('the service deliverables lead straight to the localized contact page', asy
     await expect(page.locator('.language-options a')).toHaveCount(3);
     expect(await page.locator('.language-options a').evaluateAll(links =>
       links.map(link => link.getAttribute('href')))).toEqual(['/contact/', '/fr/contact/', '/en/contact/']);
-  }
-});
+  });
+}
 
 const serviceSubmenuLocales = [
     ['/diensten/', '/contact/', 'Strategische diagnose', 'Processen verbeteren', 'Operating model verbeteren'],

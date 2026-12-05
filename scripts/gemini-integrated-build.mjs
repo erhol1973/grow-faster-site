@@ -89,8 +89,15 @@ try {
     const locales = Array.from(head.matchAll(/<link rel="alternate" hreflang="((?:fr|en)-[^"]+)" href="([^"]+)"/g), ([,language,url]) =>
       ({ href: new URL(url).pathname, language, label: language.startsWith('fr') ? 'FR' : 'EN' }));
     const evidenceCss = head.match(/<link rel="stylesheet" href="\/assets\/sei-evidence\.css[^"]*">/)?.[0] ?? '';
-    const metadata = head.replace(/<link\b[^>]*\brel="(?:stylesheet|preload)"[^>]*>\s*/g,'')
-      .replace(/<script\b[^>]*\bsrc="[^"]+"[^>]*><\/script>\s*/g,'');
+    const metadata = head.split(/\r?\n/).map(line => line.trim()).flatMap(line => {
+      if (/^<title>[^<>]*<\/title>$/.test(line) ||
+          /^<meta (?:charset|name|property|content)="[^"<>]*"(?: (?:content)="[^"<>]*")?>$/.test(line) ||
+          /^<link rel="(?:canonical|alternate|icon)"(?: (?:hreflang|href|type)="[^"<>]*")*>$/.test(line)) return [line];
+      const structured = /^<script type="application\/ld\+json">([^<]*)<\/script>$/.exec(line);
+      if (!structured) return [];
+      const json = JSON.stringify(JSON.parse(structured[1])).replaceAll("<", "\\u003c");
+      return ['<script type="application/ld+json">' + json + '</script>'];
+    }).join('\n');
     let markup = render(route, locales);
     for (const {file: imageFile,width,height} of photos) {
       markup = markup.replace(new RegExp('<img\\b([^>]*?)\\bsrc="/img/gemini/'+imageFile.replaceAll('.','\\.')+'"([^>]*?)\\/>','g'), (tag, before, after) => {

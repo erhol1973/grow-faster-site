@@ -117,4 +117,4 @@ function renderSiteMenu(html, file) {
     (match, start, end) => start + items + end);
 }
 
-module.exports = {renderSiteMenu};
+module.exports = {menus, renderSiteMenu};

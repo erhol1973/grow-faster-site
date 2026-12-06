@@ -71,17 +71,17 @@ test('geïntegreerd Gemini-publicatiepakket', async t => {
     }
     if(width===320){
       await page.goto(origin+'/');
-      const quickLinks=page.getByRole('navigation',{name:'Directienavigatie'}).getByRole('link');
+      const quickLinks=page.locator('.gf-secondary a');
       assert.equal(await quickLinks.count(),3);
       for (const link of await quickLinks.all()) {
         const bounds=await link.boundingBox();
-        assert.ok(bounds && bounds.height>=44 && bounds.y+bounds.height<=568, 'Hero-link blijft binnen het eerste scherm');
+        assert.ok(bounds && bounds.height>=44 && bounds.y+bounds.height<=568, 'Sublink blijft binnen het eerste scherm');
       }
       const accessibility=await new AxeBuilder({page}).withRules(['definition-list','dlitem','target-size']).analyze();
       await fs.writeFile(path.join(evidence,'home-320-toegankelijkheid.json'),JSON.stringify(accessibility.violations,null,2));
       assert.deepEqual(accessibility.violations.map(item=>item.id), []);
-      await page.locator('summary[aria-label="Open menu"]').press('Enter');
-      await page.getByRole('navigation',{name:'Mobiel menu'}).getByRole('link',{name:'Diensten',exact:true}).click();
+      await page.locator('.gf-drawer summary').press('Enter');
+      await page.locator('#gf-mobile-menu').getByRole('link',{name:'Diensten',exact:true}).click();
       assert.equal(new URL(page.url()).pathname,'/diensten/');
 
     }
@@ -93,12 +93,14 @@ test('geïntegreerd Gemini-publicatiepakket', async t => {
     const page = await tablet.newPage();
     await page.route('**/*', req => new URL(req.request().url()).origin === origin ? req.continue() : req.abort());
     await page.goto(origin+'/diensten/',{waitUntil:'domcontentloaded'});
-    await page.getByRole('button',{name:'Open menu',exact:true}).click();
-    const menu = page.getByRole('navigation',{name:'Mobiel menu'});
+    const toggle = page.locator('.gf-drawer summary');
+    await toggle.click();
+    const menu = page.locator('#gf-mobile-menu');
     await menu.waitFor({state:'visible'});
     assert.equal(await menu.getByRole('link',{name:'Diensten',exact:true}).getAttribute('aria-current'),'page');
-    await page.getByRole('button',{name:'Sluit menu',exact:true}).click();
+    await page.keyboard.press('Escape');
     await menu.waitFor({state:'hidden'});
+    assert.ok(await toggle.evaluate(node => document.activeElement === node));
   } finally {
     await tablet.close();
   }

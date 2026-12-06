@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { DEPARTMENT_LENSES, DIAGNOSTIC_LAYERS, DECISION_STEPS, TECHNIQUES } from './data/homepageContent';
 
-type Locale = { href: string; language: string; label: string };
 const links = [
   ['/', 'Home'], ['/uitdagingen/', 'Uitdagingen'], ['/diensten/', 'Diensten'],
   ['/framework/', 'Werkwijze'], ['/uitvoering-resultaat/', 'Resultaten'],
@@ -25,22 +24,8 @@ function Choice({ target, index, id, children }: { target?: string; index: numbe
   return <button id={id} type="button" data-choice="" aria-controls={target} aria-pressed={index === 0}>{children}</button>;
 }
 
-export default function HomePage({ locales }: { locales: Locale[] }) {
+export default function HomePage() {
   return <>
-    <a className="skip" href="#top">Naar de inhoud</a>
-    <header className="top">
-      <div className="bar shell">
-        <a className="brand" href="/">
-          <img src="/img/grow-faster-officieel.webp" alt="Grow Faster" width="216" height="43" />
-        </a>
-        <nav id="site-menu" className="desktop" aria-label="Hoofdmenu"><Navigation /><a className="pill" href="/contact/">Bespreek uw strategisch doel</a></nav>
-        <nav className="languages" aria-label="Talen">{locales.map(locale => <a key={locale.language} href={locale.href} hrefLang={locale.language} lang={locale.language}>{locale.label}</a>)}</nav>
-        <details className="menu">
-          <summary aria-label="Open menu"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg></summary>
-          <nav aria-label="Mobiel menu"><Navigation /><a className="pill" href="/contact/">Bespreek uw strategisch doel</a></nav>
-        </details>
-      </div>
-    </header>
     <main id="top" tabIndex={-1}>
       <section className="hero dark" aria-labelledby="hero-title">
         <div className="shell split hero-grid">
@@ -49,7 +34,6 @@ export default function HomePage({ locales }: { locales: Locale[] }) {
             <h1 id="hero-title">Waarom blijft uw strategisch doel buiten bereik?</h1>
             <p className="lead">Met uw directieteam volgen we één strategisch doel tot op de werkvloer. Ontdek waar afdelingsprioriteiten botsen, toets één gerichte ingreep en maak het effect meetbaar voor klant én resultaat.</p>
             <div className="actions"><a className="pill" href="#contact">Bespreek uw doelstelling&nbsp; →</a><a href="#approach">Bekijk ons beslismodel</a></div>
-            <nav className="quick" aria-label="Directienavigatie"><a href="#questions">01. Herken uw knelpunt</a><a href="#case">02. Schaarse capaciteit</a><a href="#techniques">03. Diagnose &amp; AI</a></nav>
           </div>
           <Image hero file="grow-faster-hero.webp" alt="Een strategisch adviseur overlegt met een directieteam naast een scherm met de voortgang van strategische doelstellingen." />
         </div>

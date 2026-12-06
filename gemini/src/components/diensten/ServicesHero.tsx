@@ -26,10 +26,6 @@ export function ServicesHero({ onSelectService }: ServicesHeroProps) {
 
   return (
     <section aria-labelledby="page-title" className="bg-[#0a1e34] text-white">
-      <nav aria-label="Diensten" className="mx-auto flex max-w-[1440px] gap-5 overflow-x-auto px-6 lg:px-14">
-        {SERVICE_OPTIONS.map(service => <a key={service.id} href={'#dienst-' + service.id}
-          className="inline-flex min-h-11 shrink-0 items-center underline underline-offset-4">{service.title}</a>)}
-      </nav>
       <div className="mx-auto grid max-w-[1440px] grid-cols-1 items-center gap-10 px-6 pt-12 pb-12 lg:grid-cols-12 lg:gap-14 lg:px-14 lg:py-20">
         {/* Left Proposition */}
         <div className="lg:col-span-5">
@@ -121,30 +117,6 @@ export function ServicesHero({ onSelectService }: ServicesHeroProps) {
             </div>
           </div>
         </div>
-      </div>
-
-      {/* Topic Anchor Bar */}
-      <div className="border-t border-white/10 bg-[#0d2541]">
-        <nav
-          aria-label="Onderwerpen op deze pagina"
-          className="mx-auto flex max-w-[1440px] items-center gap-6 overflow-x-auto px-6 py-3.5 text-xs font-semibold text-[#c8daee] lg:px-14"
-        >
-          {[
-            ['#diagnose-start', 'Diagnosestart'],
-            ['#diagnose-uitkomst', 'Opleveringen'],
-            ['#voorbeeldbeslisnota', 'Voorbeeldbeslisnota'],
-            ['#erp-praktijkcase', 'ERP-praktijkcase'],
-            ['#diagnose-geschiktheid', 'Geschiktheid & leiding'],
-          ].map(([href, label]) => (
-            <a
-              key={href}
-              href={href}
-              className="whitespace-nowrap shrink-0 transition-colors hover:text-white hover:underline hover:underline-offset-4"
-            >
-              {label}
-            </a>
-          ))}
-        </nav>
       </div>
     </section>
   );

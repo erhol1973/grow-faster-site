@@ -67,32 +67,6 @@ export function FrameworkHero() {
           </div>
         </div>
       </div>
-
-      {/* Topic Anchor Bar */}
-      <div className="border-t border-white/10 bg-[#0d2541]">
-        <nav
-          aria-label="Onderdelen van de werkwijze"
-          className="mx-auto flex max-w-[1440px] items-center gap-6 overflow-x-auto px-6 py-3.5 text-xs font-semibold text-[#c8daee] lg:px-14"
-        >
-          {[
-            ['#dimensions', 'Van strategie naar besluit'],
-            ['#doel-scope', 'Doel en scope'],
-            ['#twee-sporen', 'Diagnose in twee sporen'],
-            ['#proef-besluit', 'Van proef naar besluit'],
-            ['#evidence', 'Bedrijfscontext & onderbouwing'],
-            ['#voorbeeldanalyse', 'Praktijkvoorbeeld'],
-            ['#digitalisering-in-cijfers', 'Digitalisering in cijfers'],
-          ].map(([href, label]) => (
-            <a
-              key={href}
-              href={href}
-              className="whitespace-nowrap shrink-0 transition-colors hover:text-white hover:underline hover:underline-offset-4"
-            >
-              {label}
-            </a>
-          ))}
-        </nav>
-      </div>
     </section>
   );
 }

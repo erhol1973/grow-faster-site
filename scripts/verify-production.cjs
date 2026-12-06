@@ -1,7 +1,7 @@
 const fs=require('node:fs'),{chromium}=require('playwright');
 const path = require('node:path');
 const {readRegularFile} = require('./file-reader.cjs');
-const {publicPrimary} = require('../tests/navigation-cases.json');
+const {productionPrimary} = require('../tests/navigation-cases.json');
 
 const productionOrigin = 'https://grow-faster.be';
 const journalIssuePath = '/executive-journal/issue-2026-11.html';
@@ -116,7 +116,7 @@ async function verifyLocaleJourneys(page, site, {route:home, lang, challenges, s
   const deepCase = services + '#erp-praktijkcase';
   const deepDiagnosis = services + '#diagnose-start';
   const gemini = home === '/' && await page.locator('#questions [data-group]').count() > 0;
-  const hero = page.locator(gemini ? '#site-menu' : '.hero-journeys');
+  const hero = page.locator(gemini ? '.gf-primary' : '.hero-journeys');
   const reading = page.locator('#verder-lezen');
   const approach = home + 'framework/';
 
@@ -184,13 +184,7 @@ async function verifySeiHomepage(page, site = productionOrigin) {
   const results = [];
   for (const { route: path, locale, lang, sources, challenges, services, perspectives } of seiLocales) {
     if (new URL(page.url()).pathname !== path) {
-      const picker = page.locator('.language-picker');
-      if (await picker.count()) {
-        await picker.locator('summary').click();
-        await picker.locator(`.language-options a[href="${path}"]`).click();
-      } else {
-        await page.getByRole('navigation', {name:'Talen', exact:true}).locator(`a[href="${path}"]`).click();
-      }
+      await page.locator(`.gf-languages a[href="${path}"]`).click();
     }
     await page.waitForURL(site + path);
     await page.locator('#hero-title').waitFor({state:'visible'});
@@ -237,10 +231,10 @@ async function verifySeiHomepage(page, site = productionOrigin) {
     await page.goto(site + path);
     const approach = path + 'framework/';
     const mining = path + 'process-mining/';
-    const menu = publicPrimary[locale];
-    const links = await page.locator(gemini ? '#site-menu a' : '.sections a').evaluateAll(items => items.map(item => [item.getAttribute('href'), item.textContent.trim()]));
+    const menu = productionPrimary[locale];
+    const links = await page.locator('.gf-primary a, .gf-cta').evaluateAll(items => items.map(item => [item.getAttribute('href'), item.textContent.trim()]));
     if (JSON.stringify(links) !== JSON.stringify(menu)) throw Error('Unexpected navigation at ' + path);
-    if (await page.locator('.top .brand').getAttribute('href') !== path ||
+    if (await page.locator('.gf-brand').getAttribute('href') !== path ||
         await page.locator((gemini ? 'footer' : '.bottom') + ' a[href="' + challenges + '"]').count() !== 1) {
       throw Error('Home logo or Challenges footer link unavailable in ' + lang);
     }
@@ -255,9 +249,9 @@ async function verifySeiHomepage(page, site = productionOrigin) {
       }
       await verifyDestination(page, destination, site, route, lang, failure);
       if (route === services && gemini) {
-        const offers = page.getByRole('navigation', {name:'Diensten', exact:true});
+        const offers = page.locator('.gf-secondary');
         const expected = ['#dienst-diagnose', '#dienst-processen', '#dienst-operating-model'];
-        const links = await offers.locator('a').evaluateAll(nodes => nodes.map(node => node.hash));
+        const links = await offers.locator('a').evaluateAll(nodes => nodes.slice(0, 3).map(node => node.hash));
         if (JSON.stringify(links) !== JSON.stringify(expected)) throw Error('Missing three service offers');
         for (const hash of expected) {
           await offers.locator('a[href="' + hash + '"]').press('Enter');
@@ -275,8 +269,8 @@ async function verifySeiHomepage(page, site = productionOrigin) {
         await page.waitForURL(url => url.hash === '#voorbeeldbeslisnota');
       }
       if (route === services && !gemini && (
-          !await page.locator('header .sei-topics').isVisible() ||
-          JSON.stringify(await page.locator('header .sei-topics a').evaluateAll(links =>
+          !await page.locator('.gf-secondary').isVisible() ||
+          JSON.stringify(await page.locator('.gf-secondary a').evaluateAll(links =>
             links.map(link => link.getAttribute('href')))) !==
               JSON.stringify(['#dienst-diagnose', '#dienst-processen', '#dienst-operating-model']) ||
           await page.locator('.structure-grid > .structure-card').count() !== 3 ||
@@ -297,12 +291,12 @@ async function verifySeiHomepage(page, site = productionOrigin) {
         throw Error('Approach context, summary or links unavailable in ' + lang);
       }
       if (route === perspectives &&
-          JSON.stringify(await page.locator('main .structure-grid a').evaluateAll(links =>
+          JSON.stringify(await page.locator('.gf-secondary a').evaluateAll(links =>
             links.map(link => link.getAttribute('href')))) !== JSON.stringify(hubLinks)) {
         throw Error('Editorial destinations unavailable in ' + lang);
       }
       if (route === challenges && gemini) {
-        const topics = page.getByRole('navigation', {name:'Uitdagingen op deze pagina'});
+        const topics = page.locator('.gf-secondary');
         await topics.locator('a[href="#haalbaarheid"]').press('Enter');
         await page.locator('#haalbaarheid').getByRole('button', {pressed:true}).waitFor();
         const test = page.getByRole('button', {name:'Test ingreep: +16 plaatsen/week'});
@@ -330,7 +324,7 @@ async function verifySeiHomepage(page, site = productionOrigin) {
           await page.locator('main #haalbaarheid h2').count() !== 1 ||
           await page.locator('#silent-killers details').count() !== 6 ||
           await page.locator('#dynamic-capabilities .capability-figure').count() !== 3 ||
-          await page.locator('.sei-topics a[href="#silent-killers"] + a[href="#dynamic-capabilities"]').count() !== 1)) {
+          await page.locator('.gf-secondary a[href="#silent-killers"] + a[href="#dynamic-capabilities"]').count() !== 1)) {
         throw Error('Expected feasibility, six silent killers and dynamic capabilities in ' + lang);
       }
       if (route === path + 'executive-journal/' &&

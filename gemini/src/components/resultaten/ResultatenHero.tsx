@@ -66,31 +66,6 @@ export function ResultatenHero() {
           </div>
         </div>
       </div>
-
-      {/* Topic Anchor Bar */}
-      <div className="border-t border-white/10 bg-[#0d2541]">
-        <nav
-          aria-label="Onderdelen van uitvoering en resultaat"
-          className="mx-auto flex max-w-[1440px] items-center gap-6 overflow-x-auto px-6 py-3.5 text-xs font-semibold text-[#c8daee] lg:px-14"
-        >
-          {[
-            ['#erp-resultaat', 'ERP-praktijkcase'],
-            ['#mandate', 'Mandaat & eigenaarschap'],
-            ['#outcome', 'Snelheid én kwaliteit'],
-            ['#trial', 'Uitbreiden, bijsturen of stoppen'],
-            ['#productiviteit-in-cijfers', 'Productiviteit in cijfers'],
-            ['#simulation', 'Simulatie & AI'],
-          ].map(([href, label]) => (
-            <a
-              key={href}
-              href={href}
-              className="whitespace-nowrap shrink-0 transition-colors hover:text-white hover:underline hover:underline-offset-4"
-            >
-              {label}
-            </a>
-          ))}
-        </nav>
-      </div>
     </section>
   );
 }

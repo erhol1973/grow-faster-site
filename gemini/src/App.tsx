@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Menu, X } from 'lucide-react';
 
 // 01. Home
 import { ExecutiveHero } from './components/ExecutiveHero';
@@ -120,8 +119,6 @@ export const ROUTES: RouteMeta[] = [
   },
 ];
 
-const HEADER_ROUTES = ROUTES.filter(r => r.id !== 'journal').map(r => r.id === 'tools' ? {...r, path:'/tools/'} : r);
-
 export function resolveRouteFromLocation(): PageRoute {
   if (typeof window === 'undefined') return 'home';
   const pathname = window.location.pathname.toLowerCase();
@@ -137,8 +134,7 @@ export function resolveRouteFromLocation(): PageRoute {
   return 'home';
 }
 
-export default function App({ activeRoute = resolveRouteFromLocation(), locales = [] }: { activeRoute?: PageRoute; locales?: { href: string; language: string; label: string }[] }) {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+export default function App({ activeRoute = resolveRouteFromLocation() }: { activeRoute?: PageRoute }) {
   const [journalPage, setJournalPage] = useState<number>(4);
   const [stressTestTab, setStressTestTab] = useState<'haalbaarheid' | 'opschalen'>('haalbaarheid');
   const [bottleneckId, setBottleneckId] = useState<string>('prioriteiten');
@@ -197,104 +193,7 @@ export default function App({ activeRoute = resolveRouteFromLocation(), locales 
   };
 
   return (
-    <div className="min-h-screen bg-white text-[#0b2545]"><a className="skip-link" href="#top">Naar de inhoud</a>
-      {/* Sticky Top Bar — Single-row 3-zone contract */}
-      <header onKeyDown={event => {
-        if (event.key !== 'Escape' || !mobileMenuOpen) return;
-        event.preventDefault();
-        setMobileMenuOpen(false);
-        event.currentTarget.querySelector<HTMLButtonElement>('#mobile-menu-toggle')?.focus();
-      }} className="site-masthead sticky top-0 z-40 text-white print:hidden">
-        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-2 px-3 py-3.5 sm:gap-6 sm:px-6 lg:px-14">
-          <a
-            href="/"
-            className="inline-flex items-center gap-2.5 text-lg font-bold tracking-tight text-white whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
-          >
-            <img src="/img/grow-faster-officieel.webp" alt="Grow Faster" width="216" height="43" className="w-[160px] md:w-[216px]" />
-          </a>
-
-          <nav
-            id="site-menu"
-            aria-label="Hoofdmenu"
-            className="hidden items-center gap-6 text-sm font-medium text-[#d4e4f4] xl:flex"
-          >
-            {HEADER_ROUTES.map((item) => {
-              const isCurrent =
-                activeRoute === item.id ||
-                (activeRoute === 'journal' && item.id === 'inzichten');
-              return (
-                <a
-                  key={item.id} href={item.path}
-                  aria-current={isCurrent ? 'page' : undefined}
-                  className={`whitespace-nowrap shrink-0 transition-colors hover:text-white ${
-                    isCurrent
-                      ? 'font-bold text-white underline decoration-[#84cbff] decoration-2 underline-offset-8'
-                      : 'hover:underline hover:underline-offset-4'
-                  }`}
-                >
-                  {item.label}
-                </a>
-              );
-            })}
-            <a className="whitespace-nowrap rounded-full bg-[#174b90] px-4 py-2 font-semibold text-white" href="/contact/">Bespreek uw strategisch doel</a>
-          </nav>
-
-          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-            <nav aria-label="Talen" className="flex gap-2 text-xs">
-              {locales.map(locale => <a key={locale.language} className="inline-grid min-h-11 min-w-8 place-items-center" href={locale.href} hrefLang={locale.language} lang={locale.language}>{locale.label}</a>)}
-            </nav>
-
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen((v) => !v)}
-              aria-label={mobileMenuOpen ? 'Sluit menu' : 'Open menu'}
-              aria-expanded={mobileMenuOpen}
-              id="mobile-menu-toggle"
-              aria-controls={mobileMenuOpen ? 'mobile-site-menu' : undefined}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-white hover:bg-white/10 xl:hidden"
-            >
-              {mobileMenuOpen ? (
-                <X className="h-5 w-5" aria-hidden="true" />
-              ) : (
-                <Menu className="h-5 w-5" aria-hidden="true" />
-              )}
-            </button>
-          </div>
-        </div>
-
-        {mobileMenuOpen && (
-          <nav
-            id="mobile-site-menu"
-            aria-label="Mobiel menu"
-            className="border-t border-white/10 px-6 py-4 xl:hidden"
-          >
-            <div className="flex flex-col gap-1">
-                {HEADER_ROUTES.map((item) => {
-                const isCurrent = activeRoute === item.id ||
-                  (activeRoute === 'journal' && item.id === 'inzichten');
-                return (
-                  <a
-                    key={item.id} href={item.path}
-                    aria-current={isCurrent ? 'page' : undefined}
-                    className={`flex min-h-[48px] items-center rounded-lg px-3 text-left text-sm font-medium ${
-                      isCurrent
-                        ? 'bg-white/12 font-bold text-[#84cbff]'
-                        : 'text-white hover:bg-white/10'
-                    }`}
-                  >
-                    {item.label}
-                  </a>
-                );
-              })}
-              <a href="/contact/"
-                className="mt-2 flex min-h-[48px] items-center justify-center rounded-full bg-[#dcefff] px-4 text-sm font-bold text-[#102e50]"
-              >
-                Bespreek uw strategisch doel
-              </a>
-            </div>
-          </nav>
-        )}
-      </header>
+    <div className="min-h-screen bg-white text-[#0b2545]">
 
       {/* Active Page Content */}
       <main id="top" tabIndex={-1}>

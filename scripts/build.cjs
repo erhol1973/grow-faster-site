@@ -6,6 +6,7 @@ const {readRegularFile}=require('./file-reader.cjs');
 const {assertPublicArtifact}=require('./baies-dev-public-policy.cjs');
 const {publicFiles,kmoAiKompasAssets,toolPages,blogPages,commercialPages,approachDetails,perspectivePages,assertSeiPublicSurface}=require('./sei-public-surface.cjs');
 const {renderSiteMenu}=require('./sei-menu.cjs');
+const navigation=require('./site-navigation.cjs');
 const root = path.resolve(__dirname, '..');
 const reference = process.argv.includes('--reference');
 const geminiBase = process.argv.includes('--gemini-base');
@@ -55,6 +56,7 @@ if (reference) {
       file, createHash('sha256').update(readRegularFile(path.join(out, file))).digest('hex').slice(0, 12)
     ])
   );
+  const sharedNavigation = navigation.assetTags(file => readRegularFile(path.join(out, file)));
   for (const file of publicFiles.filter(file => file.endsWith('.html'))) {
     const target = path.join(out, file);
     const html = readRegularFile(target).toString('utf8');
@@ -62,10 +64,10 @@ if (reference) {
       (link, prefix, asset, quote) => navigationVersions.has(asset)
         ? prefix + asset + '?v=' + navigationVersions.get(asset) + quote
         : link);
-    if (versioned !== html) fs.writeFileSync(target, versioned);
+    fs.writeFileSync(target, navigation.replaceNavigation(versioned, file, sharedNavigation));
   }
 }
-for (const file of publicFiles.filter(file => file.endsWith('index.html') && (!reference || files.includes(file)))) {
+for (const file of reference ? publicFiles.filter(file => file.endsWith('index.html') && files.includes(file)) : []) {
   const target = path.join(out, file);
   const html = readRegularFile(target).toString('utf8');
   const menu = renderSiteMenu(html, file);

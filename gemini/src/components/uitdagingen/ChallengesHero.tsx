@@ -84,31 +84,6 @@ export function ChallengesHero({ onSelectRoute }: ChallengesHeroProps) {
           </div>
         </div>
       </div>
-
-      {/* Topic Anchor Bar */}
-      <div className="border-t border-white/10 bg-[#0d2541]">
-        <nav
-          aria-label="Uitdagingen op deze pagina"
-          className="mx-auto flex max-w-[1440px] items-center gap-6 overflow-x-auto px-6 py-3.5 text-xs font-semibold text-[#c8daee] lg:px-14"
-        >
-          {[
-            ['#haalbaarheid', 'Haalbaarheid'],
-            ['#silent-killers', 'Zes silent killers'],
-            ['#dynamic-capabilities', 'Dynamic capabilities'],
-            ['#opschalen', 'Opschalen'],
-            ['#knelpunten', 'Vijf portefeuilleknelpunten'],
-            ['#diagnose-start', 'Diagnose starten'],
-          ].map(([href, label]) => (
-            <a
-              key={href}
-              href={href}
-              className="whitespace-nowrap shrink-0 transition-colors hover:text-white hover:underline hover:underline-offset-4"
-            >
-              {label}
-            </a>
-          ))}
-        </nav>
-      </div>
     </section>
   );
 }

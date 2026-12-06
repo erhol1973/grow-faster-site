@@ -109,6 +109,7 @@ const publicFiles = [
   '.nojekyll', 'CNAME', '404.html', 'index.html', 'fr/index.html', 'en/index.html',
   'favicon.ico', 'img/favicon.svg', 'img/grow-faster-logo-light.svg', 'img/grow-faster-logo-dark.svg', 'img/grow-faster-officieel.webp',
   'assets/sei-route-actions.css', 'assets/sei-shell.css', 'assets/sei-navigation.js', 'assets/sei-homepage.css', 'assets/sei-home-language.js',
+  'assets/gf-navigation.css', 'assets/gf-navigation.js',
   'assets/fonts/hanken-grotesk-latin.woff2', 'assets/fonts/hanken-grotesk-OFL.txt',
   'img/sei-strategie-atomium.webp', 'img/sei-strategie-atomium-760.webp',
   'img/sei-boardroom.webp', 'img/sei-review.webp', 'img/sei-discussion.webp',

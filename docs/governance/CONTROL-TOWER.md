@@ -62,7 +62,7 @@ Voor nieuwe taken:
 
 ### Productmetrics voor Commercial Foundation
 
-De Portfolio PO bespreekt wekelijks de dekking, open bewijs en eerstvolgende acties in het bestaande CPO-overzicht. Raadpleeg de goedgekeurde meetdefinities en beslispoorten in de interne canonieke backlog. De productreview registreert bron, periode, meetversie, eigenaar en bewijsstatus bij de bestaande bron.
+De Portfolio PO bespreekt wekelijks de dekking, open bewijs en eerstvolgende acties in het bestaande CPO-overzicht. De [meetdefinities voor alle zes maatstaven](https://github.com/erhol1973/grow-faster-ai-brain/blob/main/04_PROJECTS/Grow_Faster/Master-Product-Backlog.md#802--product-kpis-en-nulmeting) en [beslispoorten](https://github.com/erhol1973/grow-faster-ai-brain/blob/main/04_PROJECTS/Grow_Faster/Master-Product-Backlog.md#804--beslispoorten-voor-r0) staan in de afgeschermde canonieke backlog; toegang is alleen mogelijk voor bevoegde gebruikers. Voor het ontwerp en de stand van de intentiemeting raadpleegt PO Product het [bestaande instrumentatieontwerp](https://github.com/erhol1973/grow-faster-ai-brain/blob/main/04_PROJECTS/Grow_Faster/Wijzigingsregister-grow-faster.md#nf-003--instrumentatieontwerp-113). Dit zijn verwijzingen naar definities en bewijsoverzicht, geen rechtstreekse toegang tot meetgegevens. De productreview registreert bron, periode, meetversie, eigenaar en bewijsstatus bij de bestaande bron.
 
 | Maatstaf | Gezaghebbend brontype | Meetmoment en rol |
 |---|---|---|

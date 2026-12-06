@@ -1,7 +1,9 @@
 # Grow Faster — Control Tower (werkwijzer)
 
 **Status:** governance- en navigatiepunt; niet de live data zelf.  
-**Gecontroleerde momentopname:** 21 november 2026. Ververs feiten steeds bij de originele bron.
+**Oorspronkelijke gecontroleerde momentopname:** 21 november 2026 (historisch).
+
+**Latere toevoegingen:** onderdelen die na die datum zijn toegevoegd of bijgewerkt, waaronder de productmetrics in §5, dateren uit hun eigen commit en impliceren geen herverificatie van historische feiten. Ververs feiten steeds bij de originele bron.
 
 ## 1. Start hier
 
@@ -59,6 +61,21 @@ Voor nieuwe taken:
 **KPI's:** aantal ongecoördineerde dubbele taken, aandeel werkitems met één eigenaar, WIP-overschrijding, ouderdom van open PR's, eerste-keer acceptatie en tijd van Ready tot Done. Leg nulmetingen vast vóór claims over gerealiseerde efficiëntiewinst.
 
 **Beveiliging:** geen klantdata, sleutels of privé-documentinhoud in publieke GitHub-issues of dit document. Orion is een private repository; publieke Grow Faster-documenten bevatten alleen veilige links en procesinformatie.
+
+### Productmetrics voor Commercial Foundation
+
+De Portfolio PO bespreekt wekelijks de dekking, open bewijs en eerstvolgende acties in het bestaande CPO-overzicht. De [meetdefinities voor alle zes maatstaven](https://github.com/erhol1973/grow-faster-ai-brain/blob/main/04_PROJECTS/Grow_Faster/Master-Product-Backlog.md#802--product-kpis-en-nulmeting) en [beslispoorten](https://github.com/erhol1973/grow-faster-ai-brain/blob/main/04_PROJECTS/Grow_Faster/Master-Product-Backlog.md#804--beslispoorten-voor-r0) staan in de afgeschermde canonieke backlog; toegang is alleen mogelijk voor bevoegde gebruikers. Voor het ontwerp en de stand van de intentiemeting raadpleegt PO Product het [bestaande instrumentatieontwerp](https://github.com/erhol1973/grow-faster-ai-brain/blob/main/04_PROJECTS/Grow_Faster/Wijzigingsregister-grow-faster.md#nf-003--instrumentatieontwerp-113). Dit zijn verwijzingen naar definities en bewijsoverzicht, geen rechtstreekse toegang tot meetgegevens. De productreview registreert bron, periode, meetversie, eigenaar en bewijsstatus bij de bestaande bron.
+
+| Maatstaf | Gezaghebbend brontype | Meetmoment en rol |
+|---|---|---|
+| Intentie | Goedgekeurde geaggregeerde website-instrumentatie | Na maandafsluiting · PO Product |
+| Opgeslagen aanvraag | Bevestigde serveropslag in de afgeschermde intake | Na maandafsluiting · PO Product |
+| Ontvangen gesprek | Bestaand verkoopdossier met geverifieerde ontvangst | Na maandafsluiting · PO Klant |
+| Gekwalificeerde verkenning | Bestaand verkoopdossier met vastgelegde kwalificatie | Na maandafsluiting · PO Klant |
+| Betaalde diagnose | Bestaand verkoopdossier met bevestigd gesprek en bevoegd opdrachtbewijs | Na maandafsluiting voor het volume en na afloop van het opvolgvenster voor het cohort · PO Klant |
+| Klantwaarde | Samen goedgekeurde procesmeting, met tegenindicator | Bij beoordeling van de diagnose en beschikbare vergelijkbare meetperioden · PO Strategie |
+
+Sluit de maand in Europe/Brussels. Volg voor betaalde diagnoses bij de afzonderlijke cohortreview het goedgekeurde opvolgvenster. Rapporteer per teller **onbekend** wanneer bron of dekking ontbreekt. Een uitkomst van nul vraagt volledige geverifieerde dekking. Voeg geen dossiergegevens toe aan de rapportage.
 
 ## 6. Bekende verificatiepunten bij opzet (niet als actuele status gebruiken)
 

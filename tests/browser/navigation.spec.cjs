@@ -30,7 +30,7 @@ for (const journey of executiveJourneys) {
     await expect(page).toHaveURL(new URL(journey.services + '#diagnose-start', baseURL).href);
     const start = page.locator('#diagnose-start');
     await expect(start).toBeFocused();
-    await expect(start.locator('p')).toHaveCount(2);
+    await expect(start.locator(':scope > p')).toHaveCount(2);
     await expect(page.locator('#diagnose-uitkomst ul > li')).toHaveCount(3);
     const contact = page.locator('#diagnose-start + .route-actions .action');
     await contact.press('Enter');

@@ -43,6 +43,18 @@ export function DiagnosisStartSection() {
             ))}
           </ol>
 
+          <section aria-labelledby="diagnose-example-title" className="mt-8 border-t border-[#0b2545]/15 pt-6">
+            <h3 id="diagnose-example-title" className="mb-3 text-lg font-bold text-[#0b2545]">
+              Fictief voorbeeld van een diagnoseopdracht
+            </h3>
+            <div className="space-y-3 text-sm leading-relaxed text-[#3c5676]">
+              <p><strong>Doel en proces.</strong> Onderzoek of de tijd tussen een offerteaanvraag en de bevestiging van een leverdatum korter kan.</p>
+              <p><strong>Mensen en gegevens.</strong> De proceseigenaar, verkoop en planning bekijken aanvraagmomenten, bevestigde leverdata en afwijkingen van de normale route.</p>
+              <p><strong>Beslisnota.</strong> De directie krijgt de nulmeting en mogelijke vervolgstappen, inclusief de optie om nog niet in te grijpen. Bij een voorgestelde proef horen meetcriteria.</p>
+              <p>Ontbreken gegevens, dan spreken we af wat eerst moet worden vastgelegd en welke conclusies nog niet mogelijk zijn.</p>
+            </div>
+          </section>
+
           <div className="mt-8 flex flex-wrap items-center gap-5">
             <a
               href="/contact/"

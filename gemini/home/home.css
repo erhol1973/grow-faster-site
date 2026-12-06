@@ -36,7 +36,7 @@ a{color:var(--blue);text-underline-offset:.2em}
 .kicker,.section .kicker{color:var(--blue);font-size:.77rem;letter-spacing:.085em;text-transform:uppercase;font-weight:750;margin:0 0 .75rem;line-height:1.4}
 .dark .kicker,.dark .number{color:var(--ice)}
 .number{font:650 .76rem ui-monospace,monospace;color:var(--blue)}
-footer nav{display:flex;flex-wrap:wrap;gap:.35rem}
+footer nav{display:flex;flex-wrap:wrap}
 .hero-grid{align-items:center;gap:clamp(1.5rem,4vw,3rem);padding-block:clamp(2rem,4.4vw,4rem)}
 .hero-grid img{aspect-ratio:4/3;border:1px solid #fff2}
 .lead{max-width:44ch;font-size:clamp(1rem,1.3vw,1.2rem)}

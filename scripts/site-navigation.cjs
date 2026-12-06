@@ -5,9 +5,9 @@ const {menus} = require('./sei-menu.cjs');
 const {topics, staticTopics} = require('./site-navigation-topics.cjs');
 
 const languages = {
-  nl: {tag:'nl-BE', name:'Nederlands', home:'/', homeLabel:'Grow Faster startpagina', main:'Hoofdmenu', sub:'Subnavigatie', switcher:'Talen', cta:'Plan gesprek'},
-  fr: {tag:'fr-BE', name:'Français', home:'/fr/', homeLabel:'Accueil de Grow Faster', main:'Navigation principale', sub:'Navigation de rubrique', switcher:'Langues', cta:'Prendre RDV'},
-  en: {tag:'en-GB', name:'English', home:'/en/', homeLabel:'Grow Faster home', main:'Main navigation', sub:'Section navigation', switcher:'Languages', cta:'Book a call'},
+  nl: {tag:'nl-BE', name:'Nederlands', home:'/', homeText:'Home', homeLabel:'Grow Faster startpagina', main:'Hoofdmenu', sub:'Subnavigatie', switcher:'Talen', cta:'Plan gesprek'},
+  fr: {tag:'fr-BE', name:'Français', home:'/fr/', homeText:'Accueil', homeLabel:'Accueil de Grow Faster', main:'Navigation principale', sub:'Navigation de rubrique', switcher:'Langues', cta:'Prendre RDV'},
+  en: {tag:'en-GB', name:'English', home:'/en/', homeText:'Home', homeLabel:'Grow Faster home', main:'Main navigation', sub:'Section navigation', switcher:'Languages', cta:'Book a call'},
 };
 
 const sections = ['challenges', 'services', 'approach', 'results', 'insights', 'tools'];
@@ -92,10 +92,11 @@ function renderHeader(file, html, renderedContent) {
   }).join('');
 
   return '<header class="gf-header">\n' +
-    '<div class="gf-top"><div class="gf-bar">' +
-    '<a class="gf-brand" href="' + locale.home + '" aria-label="' + locale.homeLabel + '"' +
-    current(route === locale.home ? 'page' : '') + '>' +
+    '<div class="gf-top"><div class="gf-bar"><div class="gf-leading">' +
+    '<a class="gf-brand" href="' + locale.home + '" aria-label="' + locale.homeLabel + '">' +
     '<img src="/img/grow-faster-officieel.webp" alt="Grow Faster" width="216" height="43"></a>' +
+    '<a class="gf-home" href="' + locale.home + '"' + current(route === locale.home ? 'page' : '') +
+    '>' + locale.homeText + '</a></div>' +
     '<nav class="gf-primary" aria-label="' + locale.main + '">' + primary + '</nav>' +
     '<div class="gf-actions"><a class="gf-cta" href="' + contact + '"' +
     current(route === contact ? 'page' : '') + '>' + locale.cta + '</a>' +

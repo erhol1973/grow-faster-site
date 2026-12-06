@@ -116,7 +116,7 @@ for (const [locale, links] of Object.entries(productionPrimary)) {
     }
     for (const route of cases) {
       await page.goto(new URL(route, baseURL).href, {waitUntil:'domcontentloaded'});
-      const items = page.locator('.gf-primary a, .gf-cta');
+      const items = page.locator('.gf-home, .gf-primary a, .gf-cta');
       await expect(items).toHaveText(links.map(([, label]) => label));
       expect(await items.evaluateAll(nodes => nodes.map(node => node.getAttribute('href')))).toEqual(links.map(([href]) => href));
       await expect(page.locator('.gf-brand')).toHaveAttribute('href', home);
@@ -683,7 +683,7 @@ test('the language selector and logo stay alongside the mobile menu', async ({pa
     await expect(links).toHaveText(['NL','FR','EN']);
     for (const link of await links.all()) expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
     const row = await page.locator('.gf-top').boundingBox();
-    for (const control of [page.locator('.gf-brand'), page.locator('.gf-cta'), toggle, ...await links.all()]) {
+    for (const control of [page.locator('.gf-brand'), page.locator('.gf-home'), page.locator('.gf-cta'), toggle, ...await links.all()]) {
       const box = await control.boundingBox();
       expect(Math.abs(box.y + box.height / 2 - row.y - row.height / 2)).toBeLessThan(2);
     }
@@ -719,7 +719,7 @@ test('mobile menu shows the localized navigation and active section', async ({pa
       await expect(panel.locator('[aria-current]')).toHaveCSS('box-shadow', /inset/);
       const locale = (await page.locator('html').getAttribute('lang')).split('-')[0];
       const links = panel.locator('a');
-      await expect(links).toHaveText(productionPrimary[locale].slice(0, -1).map(([,label]) => label));
+      await expect(links).toHaveText(productionPrimary[locale].slice(1, -1).map(([,label]) => label));
       const bounds = await panel.boundingBox();
       const rows = await links.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().toJSON()));
       rows.forEach((row,i) => {
@@ -736,17 +736,20 @@ test('mobile menu shows the localized navigation and active section', async ({pa
   }
 });
 
-test('the logo returns to the localized homepage', async ({page}) => {
-  for (const home of ['/','/fr/','/en/']) {
+test('Home stays visible beside the logo and opens the localized homepage', async ({page}) => {
+  for (const [home, label] of [['/','Home'], ['/fr/','Accueil'], ['/en/','Home']]) {
     for (const width of [320,1440]) {
       await page.setViewportSize({width,height:844});
       await page.goto(new URL(home + 'framework/', baseURL).href);
       const logo = page.locator('.gf-brand');
       await expect(logo).toHaveAttribute('href', home);
-      await expect(page.locator('.gf-primary a[href="' + home + '"]')).toHaveCount(0);
-      await logo.press('Enter');
+      const link = page.locator('.gf-home');
+      await expect(link).toBeVisible();
+      await expect(link).toHaveText(label);
+      await expect(link).toHaveAttribute('href', home);
+      await link.press('Enter');
       await expect(page).toHaveURL(new URL(home, baseURL).href);
-      await expect(logo).toHaveAttribute('aria-current','page');
+      await expect(link).toHaveAttribute('aria-current','page');
     }
   }
 });
@@ -838,8 +841,8 @@ test('portfolio challenges open from the homepage footer in all three languages'
     for (const route of ['/uitdagingen/', '/fr/defis/', '/en/challenges/']) {
       await page.goto(new URL(route,baseURL).href);
       await page.evaluate(() => document.fonts.ready);
-      const items = page.locator('.gf-brand, .gf-primary a, .gf-cta, .gf-languages a');
-      await expect(items).toHaveCount(11);
+      const items = page.locator('.gf-brand, .gf-home, .gf-primary a, .gf-cta, .gf-languages a');
+      await expect(items).toHaveCount(12);
       const centers = await items.evaluateAll(nodes => nodes.map(node => {
         const box = node.getBoundingClientRect();
         return box.top + box.height / 2;
@@ -970,7 +973,7 @@ test('the brand opens the locale homepage with an untinted hero photo', async ({
       await expect(home).toHaveAttribute('href', prefix);
       await home.click();
       await expect(page).toHaveURL(new URL(prefix,baseURL).href);
-      await expect(home).toHaveAttribute('aria-current','page');
+      await expect(page.locator('.gf-home')).toHaveAttribute('aria-current','page');
       const image = page.locator('.hero-photo');
       await expect(image).toHaveAttribute('src', '/img/sei-strategie-atomium.webp');
       await expect(image).toHaveAttribute('alt', /Atomium/);

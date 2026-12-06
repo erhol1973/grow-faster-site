@@ -21,8 +21,8 @@
   const secondary = header.querySelector('.gf-secondary');
   if (!secondary) return;
   const ribbon = secondary.parentElement;
-  const links = Array.from(secondary.querySelectorAll('a'));
-  const pageLink = links.find(link => link.hasAttribute('aria-current'));
+  const links = [...secondary.querySelectorAll('a')];
+  const pageLink = secondary.querySelector('[aria-current]');
   const pageCurrent = pageLink?.getAttribute('aria-current');
 
   function updateOverflow() {

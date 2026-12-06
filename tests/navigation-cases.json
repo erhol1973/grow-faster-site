@@ -39,6 +39,7 @@
   },
   "productionPrimary": {
     "nl": [
+      ["/", "Home"],
       ["/uitdagingen/", "Uitdagingen"],
       ["/diensten/", "Diensten"],
       ["/framework/", "Werkwijze"],
@@ -48,6 +49,7 @@
       ["/contact/", "Plan gesprek"]
     ],
     "fr": [
+      ["/fr/", "Accueil"],
       ["/fr/defis/", "Défis"],
       ["/fr/services/", "Services"],
       ["/fr/framework/", "Démarche"],
@@ -57,6 +59,7 @@
       ["/fr/contact/", "Prendre RDV"]
     ],
     "en": [
+      ["/en/", "Home"],
       ["/en/challenges/", "Challenges"],
       ["/en/services/", "Services"],
       ["/en/framework/", "How we work"],

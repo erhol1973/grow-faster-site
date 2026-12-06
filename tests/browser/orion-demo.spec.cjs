@@ -45,6 +45,7 @@ test('fictieve vierstapsdemo bewaakt bronnen, menselijke controle en CSV-export'
   await exportButton.click();
   const download = await waiting;
   const contents = await fs.readFile(await download.path(), 'utf8');
+  expect(contents).toContain('FICTIEVE DEMONSTRATIE — GEEN BEDRIJFSDOCUMENT');
   expect(contents).toContain('Bevat het tarwebrood gluten?');
   expect(contents).toContain('Voorbeeld reviewer');
   await demo.getByRole('button', {name:'Volledig logboek'}).click();

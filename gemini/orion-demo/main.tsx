@@ -118,7 +118,7 @@ function Demo() {
   };
   const download = () => {
     if (!canExport) return;
-    const rows = [['Vraag','Antwoord','Bron','Beoordelaar','Goedgekeurd op'], ...approvedQuestions.map(item => [item.text,item.answer,sources.find(s=>s.id===item.source)?.name || 'Handmatig',approved[item.id].name,approved[item.id].time])];
+    const rows = [['Status voorbeeld','Vraag','Antwoord','Bron','Beoordelaar','Goedgekeurd op'], ...approvedQuestions.map(item => ['FICTIEVE DEMONSTRATIE — GEEN BEDRIJFSDOCUMENT',item.text,item.answer,sources.find(s=>s.id===item.source)?.name || 'Handmatig',approved[item.id].name,approved[item.id].time])];
     const content = '\ufeff' + rows.map(row=>row.map(csv).join(';')).join('\r\n');
     const url = URL.createObjectURL(new Blob([content], {type:'text/csv;charset=utf-8'}));
     const link = document.createElement('a'); link.href=url; link.download='orion-fictieve-demonstratie.csv'; document.body.appendChild(link); link.click(); link.remove();

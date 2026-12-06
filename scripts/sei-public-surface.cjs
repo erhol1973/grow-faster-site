@@ -53,14 +53,63 @@ const perspectivePages = [
   'en/perspectives/index.html',
 ];
 
+const toolPages = [
+  'tools/index.html',
+  'tools/prioriteitenkompas/index.html',
+  'tools/kmo-ai-kompas/index.html',
+  'tools/orion/index.html',
+  'fr/outils/index.html',
+  'fr/outils/boussole-des-priorites/index.html',
+  'en/tools/index.html',
+  'en/tools/priority-compass/index.html',
+];
+
+const orionToolAssets = [
+  'img/og-orion-nl.jpg',
+  'img/orion-demo-vragenlijsten-detail.webp',
+  'img/orion-kwaliteit-vragenlijst-480.webp',
+  'img/orion-kwaliteit-vragenlijst-960.webp',
+  'img/orion-demo-bronnen-verlopen-detail.webp',
+  'img/orion-demo-logboek-detail.webp',
+  'img/orion-werking-nl.webp',
+  'media/orion-werking-nl.mp4',
+];
+
+const kmoAiKompasAssets = [
+  'tools/kmo-ai-kompas/assets/AiActTriageModal-BsdW6IGk.js',
+  'tools/kmo-ai-kompas/assets/CharterExportModal-BCLZ1t52.js',
+  'tools/kmo-ai-kompas/assets/check-iEh1tf9V.js',
+  'tools/kmo-ai-kompas/assets/CompetenciesPrepSection-qHiwSebj.js',
+  'tools/kmo-ai-kompas/assets/copy-DpJqbmkG.js',
+  'tools/kmo-ai-kompas/assets/CurriculumSection-x52-nSz9.js',
+  'tools/kmo-ai-kompas/assets/file-down-vuvw3W3j.js',
+  'tools/kmo-ai-kompas/assets/grow-faster-logo-CLPcey_D.png',
+  'tools/kmo-ai-kompas/assets/hero_flemish_sme_1796459559366-DFliZn2_.jpg',
+  'tools/kmo-ai-kompas/assets/ImplementationRoadmapSection-B0uWXzYp.js',
+  'tools/kmo-ai-kompas/assets/index-BmGo135v.js',
+  'tools/kmo-ai-kompas/assets/index-qZUN84_7.css',
+  'tools/kmo-ai-kompas/assets/NinetyDayLogModal-BFPRtPle.js',
+  'tools/kmo-ai-kompas/assets/PlanBuilderSection-Bz3HHRL3.js',
+  'tools/kmo-ai-kompas/assets/plus-Kd9y7Jq1.js',
+  'tools/kmo-ai-kompas/assets/ProcessReadinessSection-BhcOHBJn.js',
+  'tools/kmo-ai-kompas/assets/triangle-alert-EBdHzwfj.js',
+  'tools/kmo-ai-kompas/assets/VendorChecklistModal-DRkE_4yE.js',
+  'tools/kmo-ai-kompas/assets/workshop_team_training_1796459561027-DTLyBx1l.jpg',
+];
+
 const publicFiles = [
+  ...kmoAiKompasAssets,
+  ...toolPages,
+  ...orionToolAssets,
+  'assets/priority-compass.css', 'assets/priority-compass.js', 'img/grow-faster-kompas.webp',
   ...perspectivePages,
   'assets/sei-structure.css', 'assets/sei-structure.js',
   ...approachDetails,
   ...commercialPages,
   '.nojekyll', 'CNAME', '404.html', 'index.html', 'fr/index.html', 'en/index.html',
-  'favicon.ico', 'img/favicon.svg', 'img/grow-faster-logo-light.svg', 'img/grow-faster-logo-dark.svg',
+  'favicon.ico', 'img/favicon.svg', 'img/grow-faster-logo-light.svg', 'img/grow-faster-logo-dark.svg', 'img/grow-faster-officieel.webp',
   'assets/sei-route-actions.css', 'assets/sei-shell.css', 'assets/sei-navigation.js', 'assets/sei-homepage.css', 'assets/sei-home-language.js',
+  'assets/gf-navigation.css', 'assets/gf-navigation.js',
   'assets/fonts/hanken-grotesk-latin.woff2', 'assets/fonts/hanken-grotesk-OFL.txt',
   'img/sei-strategie-atomium.webp', 'img/sei-strategie-atomium-760.webp',
   'img/sei-boardroom.webp', 'img/sei-review.webp', 'img/sei-discussion.webp',
@@ -85,7 +134,7 @@ const publicFiles = [
   'img/framework-en-dialogue.webp',
   'img/framework-en-evidence.webp',
   'img/framework-en-decision.webp',
-  'assets/sei-framework.css',
+  'assets/sei-framework.css', 'assets/framework-decision-flow.css',
   'assets/sei-evidence.css',
   'assets/cms-config.js',
   'assets/sei-journal-edition.css',
@@ -147,7 +196,7 @@ const publicFiles = [
   'assets/sei-challenges.css',
   'uitdagingen/index.html', 'fr/defis/index.html', 'en/challenges/index.html',
   'assets/sei-process-map.css',
-  'assets/sei-contact.js', 'assets/sei-contact-request.css', 'assets/sei-contact-request.js',
+  'assets/sei-contact.js',
   'img/sei-diagnose-1.webp',
   'img/sei-diagnose-2.webp',
   'img/sei-diagnose-3.webp',
@@ -192,6 +241,11 @@ const retiredRoutes = [
 ];
 
 function hasRetiredPositioning(file, text) {
+  const isExternal = href => {
+    if (!URL.canParse(href)) return false;
+    const {hostname, username, password, protocol} = new URL(href);
+    return protocol === 'https:' && !username && !password && !/(?:^|\.)grow-faster\.be\.?$/i.test(hostname);
+  };
   if (file.endsWith('.html')) {
     // Match editorial copy and site routes, independently of external citation URL paths.
     text = text.replace(/<a\b[^>]*>/gi, tag => tag.replace(
@@ -204,24 +258,35 @@ function hasRetiredPositioning(file, text) {
       }
     ));
   }
-  const retiredCopy = /\b(?:Orion|vragenlijsten|maandelijks magazine|workflow[- ]automatisering|bedrijfsontwikkeling|training|insights|pilotgesprek)\b/i;
+  if (/^assets\/gemini\/[\w.-]+\.js$/.test(file)) {
+    // The bundled citation data has the same external URL exception as HTML links.
+    text = text.replace(/(\burl:)(["'`])(https:\/\/[^"'\x60\s]+)\2/g,
+      (field, prefix, quote, href) => isExternal(href) ? prefix + quote + quote : field);
+  }
+  // Orion (incl. the term "vragenlijsten") was reactivated as a published Tools entry (GF Orion reactivation);
+  // the rest of the retired product-positioning vocabulary stays banned from the public SEI surface.
+  const retiredCopy = /\b(?:maandelijks magazine|workflow[- ]automatisering|bedrijfsontwikkeling|training|insights|pilotgesprek)\b/i;
   return retiredCopy.test(text);
 }
 
-function assertSeiPublicSurface(root) {
+function assertSeiPublicSurface(root, extraFiles = []) {
+  if (extraFiles.some(file => !/^(?:assets\/gemini\/[\w.-]+\.(?:css|js)|img\/gemini\/[\w.-]+\.webp)$/.test(file))) {
+    throw Error('Unexpected Gemini publication path');
+  }
   const actual = fs.readdirSync(root, {recursive:true, withFileTypes:true})
     .filter(entry => !entry.isDirectory())
     .map(entry => path.relative(root, path.join(entry.parentPath, entry.name)).split(path.sep).join('/'))
     .sort();
-  if (JSON.stringify(actual) !== JSON.stringify([...publicFiles].sort())) {
+  const expected = [...publicFiles, ...extraFiles];
+  if (JSON.stringify(actual) !== JSON.stringify(expected.sort())) {
     throw Error('Unexpected file set in SEI publication artifact');
   }
 
-  for (const file of publicFiles.filter(file => /\.(?:html|xml|css|js)$/.test(file))) {
+  for (const file of expected.filter(file => /\.(?:html|xml|css|js)$/.test(file))) {
     if (hasRetiredPositioning(file, fs.readFileSync(path.join(root, file), 'utf8'))) {
       throw Error('Retired positioning in SEI publication artifact: ' + file);
     }
   }
 }
 
-module.exports = {publicFiles, blogPages, commercialPages, approachDetails, perspectivePages, retiredRoutes, assertSeiPublicSurface, hasRetiredPositioning};
+module.exports = {publicFiles, kmoAiKompasAssets, toolPages, blogPages, commercialPages, approachDetails, perspectivePages, retiredRoutes, assertSeiPublicSurface, hasRetiredPositioning};

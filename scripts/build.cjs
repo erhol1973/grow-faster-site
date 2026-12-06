@@ -4,14 +4,17 @@ const path = require('node:path');
 const {createHash} = require('node:crypto');
 const {readRegularFile}=require('./file-reader.cjs');
 const {assertPublicArtifact}=require('./baies-dev-public-policy.cjs');
-const {publicFiles,blogPages,commercialPages,approachDetails,perspectivePages,assertSeiPublicSurface}=require('./sei-public-surface.cjs');
+const {publicFiles,kmoAiKompasAssets,toolPages,blogPages,commercialPages,approachDetails,perspectivePages,assertSeiPublicSurface}=require('./sei-public-surface.cjs');
 const {renderSiteMenu}=require('./sei-menu.cjs');
+const navigation=require('./site-navigation.cjs');
 const root = path.resolve(__dirname, '..');
 const reference = process.argv.includes('--reference');
-const folder = reference ? 'dist-reference' : 'dist';
+const geminiBase = process.argv.includes('--gemini-base');
+if (reference && geminiBase) throw Error('Choose exactly one build variant');
+const folder = reference ? 'dist-reference' : geminiBase ? '.gemini-base' : 'dist';
 const destination = path.join(root, folder);
 const out = path.join(root, '.'+folder+'-build-'+process.pid);
-const files = [...blogPages, ...commercialPages, ...approachDetails, ...perspectivePages, 'uitdagingen/index.html', 'fr/defis/index.html', 'en/challenges/index.html', 'uitvoering-resultaat/index.html', 'fr/uitvoering-resultaat/index.html', 'en/uitvoering-resultaat/index.html', 'executive-journal/index.html', 'fr/executive-journal/index.html', 'en/executive-journal/index.html', 'process-mining/index.html', 'fr/process-mining/index.html', 'en/process-mining/index.html', 'diagnose/index.html', 'over-grow-faster/index.html', 'faq/index.html', 'contact/index.html', 'framework/index.html', 'fr/framework/index.html', 'en/framework/index.html', 'executive-radar/index.html', 'boek/the-coherent-enterprise/index.html', 'boek/index.html', 'boek/page-flip-LICENSE.txt', '.nojekyll', 'CNAME', '404.html', 'admin.html', 'admin-afspraken.html', 'about.html', 'books.html', 'accessibility.html', 'approach.html', 'coherence-sim.html', 'coherence.html', 'eca.html', 'favicon.ico', 'index.html', 'home-archief.html', 'fr/index.html', 'en/index.html', 'sei-preview/index.html', 'fr/sei-preview/index.html', 'en/sei-preview/index.html', 'assets/fonts/hanken-grotesk-latin.woff2', 'assets/fonts/hanken-grotesk-OFL.txt', 'oplossingen.html', 'orion.html', 'automatisering.html', 'training.html', 'afspraak.html', 'insights-ai-pilot.html', 'insights.html', 'journal.html', 'operating-model.html', 'privacy.html', 'process.html', 'robots.txt', 'sitemap.xml', 'terms.html', 'value.html', 'transformation.html', 'workshop.html', ...require('../tests/legacy-redirects.json').map(r=>r.file)];
+const files = [...toolPages, ...kmoAiKompasAssets, ...blogPages, ...commercialPages, ...approachDetails, ...perspectivePages, 'uitdagingen/index.html', 'fr/defis/index.html', 'en/challenges/index.html', 'uitvoering-resultaat/index.html', 'fr/uitvoering-resultaat/index.html', 'en/uitvoering-resultaat/index.html', 'executive-journal/index.html', 'fr/executive-journal/index.html', 'en/executive-journal/index.html', 'process-mining/index.html', 'fr/process-mining/index.html', 'en/process-mining/index.html', 'diagnose/index.html', 'over-grow-faster/index.html', 'faq/index.html', 'contact/index.html', 'framework/index.html', 'fr/framework/index.html', 'en/framework/index.html', 'executive-radar/index.html', 'boek/the-coherent-enterprise/index.html', 'boek/index.html', 'boek/page-flip-LICENSE.txt', '.nojekyll', 'CNAME', '404.html', 'admin.html', 'admin-afspraken.html', 'about.html', 'books.html', 'accessibility.html', 'approach.html', 'coherence-sim.html', 'coherence.html', 'eca.html', 'favicon.ico', 'index.html', 'home-archief.html', 'fr/index.html', 'en/index.html', 'sei-preview/index.html', 'fr/sei-preview/index.html', 'en/sei-preview/index.html', 'assets/fonts/hanken-grotesk-latin.woff2', 'assets/fonts/hanken-grotesk-OFL.txt', 'oplossingen.html', 'orion.html', 'automatisering.html', 'training.html', 'afspraak.html', 'insights-ai-pilot.html', 'insights.html', 'journal.html', 'operating-model.html', 'privacy.html', 'process.html', 'robots.txt', 'sitemap.xml', 'terms.html', 'value.html', 'transformation.html', 'workshop.html', ...require('../tests/legacy-redirects.json').map(r=>r.file)];
 const extensions = { media: new Set(['.mp4', '.vtt']), boek: new Set(['.pdf']), assets: new Set(['.js', '.css']), img: new Set(['.jpg', '.jpeg', '.png', '.webp', '.avif', '.svg', '.ico']), books: new Set(['.pdf', '.jpg', '.jpeg', '.png', '.webp']) };
 if (path.dirname(destination)!==root || path.dirname(out)!==root || path.basename(out)!=='.'+folder+'-build-'+process.pid) throw new Error('Unsafe output directory');
 // No partially written or policy-rejected dist can become a deployable artifact.
@@ -49,10 +52,11 @@ if (reference) {
 } else {
   fs.writeFileSync(path.join(out,'404.html'),readRegularFile(path.join(root,'sei-not-found.html')));
   const navigationVersions = new Map(
-    ['assets/sei-shell.css', 'assets/sei-route-actions.css', 'assets/sei-homepage.css', 'assets/sei-structure.css'].map(file => [
+    ['assets/sei-shell.css', 'assets/sei-route-actions.css', 'assets/sei-homepage.css', 'assets/sei-structure.css', 'assets/framework-decision-flow.css'].map(file => [
       file, createHash('sha256').update(readRegularFile(path.join(out, file))).digest('hex').slice(0, 12)
     ])
   );
+  const sharedNavigation = navigation.assetTags(file => readRegularFile(path.join(out, file)));
   for (const file of publicFiles.filter(file => file.endsWith('.html'))) {
     const target = path.join(out, file);
     const html = readRegularFile(target).toString('utf8');
@@ -60,10 +64,10 @@ if (reference) {
       (link, prefix, asset, quote) => navigationVersions.has(asset)
         ? prefix + asset + '?v=' + navigationVersions.get(asset) + quote
         : link);
-    if (versioned !== html) fs.writeFileSync(target, versioned);
+    fs.writeFileSync(target, navigation.replaceNavigation(versioned, file, sharedNavigation));
   }
 }
-for (const file of publicFiles.filter(file => file.endsWith('index.html') && (!reference || files.includes(file)))) {
+for (const file of reference ? publicFiles.filter(file => file.endsWith('index.html') && files.includes(file)) : []) {
   const target = path.join(out, file);
   const html = readRegularFile(target).toString('utf8');
   const menu = renderSiteMenu(html, file);
@@ -72,7 +76,11 @@ for (const file of publicFiles.filter(file => file.endsWith('index.html') && (!r
 // Home uses the same shell rules, in their original cascade order, in one request.
 const homeStyles = path.join(out, 'assets/sei-homepage.css');
 const shellStyles = path.join(out, 'assets/sei-shell.css');
-const bundled = Buffer.concat([readRegularFile(shellStyles), Buffer.from('\n'), readRegularFile(homeStyles)]);
+// Remove spacing around CSS delimiters while preserving strings, comments and descendant selectors.
+const cssDelimiters = /"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|\/\*[\s\S]*?\*\/|\s*[{};,]\s*/g;
+const bundled = Buffer.from([shellStyles, homeStyles]
+  .map(file => readRegularFile(file).toString('utf8').replace(cssDelimiters, token => token.trim()))
+  .join('\n'));
 fs.writeFileSync(homeStyles, bundled);
 const version = createHash('sha256').update(bundled).digest('hex').slice(0, 12);
 const links = /  <link rel="stylesheet" href="\/assets\/sei-shell\.css\?[^"]+">\r?\n  <link rel="stylesheet" href="\/assets\/sei-homepage\.css\?[^"]+">/;

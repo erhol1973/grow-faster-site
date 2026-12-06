@@ -1,0 +1,135 @@
+'use strict';
+
+const {createHash} = require('node:crypto');
+const {menus} = require('./sei-menu.cjs');
+const {topics, staticTopics} = require('./site-navigation-topics.cjs');
+
+const languages = {
+  nl: {tag:'nl-BE', name:'Nederlands', home:'/', homeText:'Home', homeLabel:'Grow Faster startpagina', main:'Hoofdmenu', sections:'Rubrieken', sub:'Subnavigatie', switcher:'Talen', cta:'Plan gesprek'},
+  fr: {tag:'fr-BE', name:'Français', home:'/fr/', homeText:'Accueil', homeLabel:'Accueil de Grow Faster', main:'Navigation principale', sections:'Rubriques', sub:'Navigation de rubrique', switcher:'Langues', cta:'Prendre RDV'},
+  en: {tag:'en-GB', name:'English', home:'/en/', homeText:'Home', homeLabel:'Grow Faster home', main:'Main navigation', sections:'Sections', sub:'Section navigation', switcher:'Languages', cta:'Book a call'},
+};
+
+const sections = ['challenges', 'services', 'approach', 'results', 'insights', 'tools'];
+const relatedRoutes = {
+  services: ['/diagnose/', '/expertise/', '/process-mining/'],
+  insights: ['/blog/', '/executive-journal/', '/vision/', '/visie/'],
+};
+
+const skip = (target = 'top') => '<a class="gf-skip" href="#' + target + '">Naar de inhoud</a>';
+const marker = '<!-- Shared site navigation -->';
+const assets = ['assets/gf-navigation.css', 'assets/gf-navigation.js'];
+
+const escape = value => value.replace(/[&<>"']/g, char => ({
+  '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;',
+})[char]);
+
+function assetTags(read) {
+  const [css, js] = assets.map(asset => '/' + asset + '?v=' +
+    createHash('sha256').update(read(asset)).digest('hex').slice(0, 12));
+  return '<link rel="stylesheet" href="' + css + '">\n<script defer src="' + js + '"></script>';
+}
+
+function sectionIndex(items, route, language) {
+  const localRoute = language === 'nl' ? route : route.slice(3);
+  return items.findIndex(([href], index) => route.startsWith(href) ||
+    relatedRoutes[sections[index]]?.some(prefix => localRoute.startsWith(prefix)));
+}
+
+function sectionLinks(route, parent, section, isStatic) {
+  const linksFor = (path) => (isStatic ? staticTopics[path] : undefined) ?? topics[path] ?? [];
+  const own = linksFor(route);
+  // Tools and Insights keep sibling destinations visible on their child pages.
+  const keepSiblings = section === 'insights' || section === 'tools';
+  const inherited = parent && parent !== route && (keepSiblings || !own.length)
+    ? linksFor(parent).map(([href, label]) => [href.startsWith('#') ? parent + href : href, label])
+    : [];
+  return [...new Map([...inherited, ...own].map(link => [link[0], link])).values()];
+}
+
+function routeTranslations(html) {
+  const translations = {};
+  for (const [, tag, href] of html.matchAll(/<link rel="alternate" hreflang="(nl|fr|en)(?:-[^"]+)?" href="([^"]+)"/g)) {
+    const url = new URL(href);
+    if (['grow-faster.be','www.grow-faster.be'].includes(url.hostname)) translations[tag] = url.pathname;
+  }
+  return translations;
+}
+
+function renderHeader(file, html, renderedContent) {
+  const language = /^(fr|en)\//.exec(file)?.[1] ?? 'nl';
+  const route = '/' + file.replace(/index\.html$/, '');
+  const locale = languages[language];
+  const items = menus[language].slice(0, 6);
+  const index = sectionIndex(items, route, language);
+  const parent = items[index]?.[0];
+  const contact = menus[language].at(-1)[0];
+  const translations = routeTranslations(html);
+  if (route === '/tools/kmo-ai-kompas/') Object.assign(translations, {fr:'/fr/outils/', en:'/en/tools/'});
+  const current = (value) => value ? ' aria-current="' + value + '"' : '';
+  const link = (href, label, value = '') =>
+    '<a href="' + escape(href) + '"' + current(value) + '>' + escape(label) + '</a>';
+  const primary = items.map(([href, label]) =>
+    link(href, label, href === route ? 'page' : href === parent ? 'true' : '')).join('');
+  const targets = new Set(Array.from((renderedContent ?? html).matchAll(/\bid="([^"]+)"/g), match => '#' + match[1]));
+  const sublinks = sectionLinks(route, parent, sections[index], renderedContent === undefined)
+    .filter(([href]) => !href.startsWith('#') || targets.has(href));
+  const pageLink = sublinks.find(([href]) => href === route)?.[0] ??
+    sublinks.filter(([href]) => href.startsWith('/') && href.endsWith('/') && route.startsWith(href))
+      .sort(([left], [right]) => right.length - left.length)[0]?.[0];
+  const subtitle = index === -1 ? locale.sub : locale.sub + ' · ' + items[index][1];
+  const ribbon = sublinks.length
+    ? '<div class="gf-ribbon"><nav class="gf-secondary" aria-label="' + escape(subtitle) + '">' +
+      '<div class="gf-secondary-links">' + sublinks.map(([href, label]) =>
+        link(href, label, href === pageLink ? href === route ? 'page' : 'true' : '')).join('') +
+      '</div></nav></div>'
+    : '';
+  const switcher = Object.entries(languages).map(([code, target]) => {
+    const href = code === language ? route : translations[code] ?? target.home;
+    return '<a href="' + escape(href) + '" hreflang="' + target.tag + '" lang="' + target.tag +
+      '" aria-label="' + target.name + '"' + (code === language ? ' aria-current="true"' : '') + '>' +
+      code.toUpperCase() + '</a>';
+  }).join('');
+
+  return '<header class="gf-header">\n' +
+    '<div class="gf-top"><div class="gf-bar"><div class="gf-leading">' +
+    '<a class="gf-brand" href="' + locale.home + '" aria-label="' + locale.homeLabel + '">' +
+    '<img src="/img/grow-faster-officieel.webp" alt="Grow Faster" width="216" height="43"></a>' +
+    '<nav class="gf-primary" aria-label="' + locale.main + '">' +
+    '<a class="gf-home" href="' + locale.home + '"' + current(route === locale.home ? 'page' : '') +
+    '>' + locale.homeText + '</a>' + primary + '</nav></div>' +
+    '<div class="gf-actions"><a class="gf-cta" href="' + contact + '"' +
+    current(route === contact ? 'page' : '') + '>' + locale.cta + '</a>' +
+    '<nav class="gf-languages" aria-label="' + locale.switcher + '">' + switcher + '</nav>' +
+    '<details class="gf-drawer"><summary aria-label="Menu" aria-controls="gf-mobile-menu">' +
+    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">' +
+    '<path d="M4 8h16m-16 8h16"/></svg></summary>' +
+    '<nav id="gf-mobile-menu" aria-label="' + locale.sections + '">' + primary + '</nav></details>' +
+    '</div></div></div>\n' + ribbon + '\n</header>';
+}
+
+function replaceNavigation(html, file, tags) {
+  const header = renderHeader(file, html);
+  const bodyHeader = /<header class="(?:top(?: sei-masthead)?|site-masthead)"[^>]*>[\s\S]*?<\/header>/;
+  const legacyTopics = /<nav\b[^>]*class="[^"]*\bsei-topics\b[^"]*"[^>]*>[\s\S]*?<\/nav>/g;
+  let result = html.replace(legacyTopics, '');
+  if (bodyHeader.test(result)) {
+    result = result.replace(bodyHeader, () => (file === 'tools/kmo-ai-kompas/index.html' ? skip('root') : '') + header);
+  } else if (file === '404.html') {
+    result = result.replace(/<body\b[^>]*>/, body => body + '\n' + skip() + header);
+  } else if (file === 'executive-journal/issue-2026-11.html') {
+    result = result.replace(/<body\b[^>]*>/, body => body + '\n' + skip('journal-spread') + header)
+      .replace('id="journal-spread">', 'id="journal-spread" tabindex="-1">');
+  } else {
+    throw Error('Site header not found: ' + file);
+  }
+  return result.replace('</head>', () => marker + '\n' + tags + '\n</head>');
+}
+
+function integratedHeader(file, html, content) {
+  const tags = html.split(marker + '\n')[1]?.split('\n</head>')[0];
+  if (!tags) throw Error('Shared navigation assets missing: ' + file);
+  return {tags, header: skip() + '\n' + renderHeader(file, html, content)};
+}
+
+module.exports = {assetTags, integratedHeader, replaceNavigation};

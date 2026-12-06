@@ -226,9 +226,6 @@
       returnLink.href = href;
       returnLink.lang = language;
       returnLink.lastChild.replaceWith(' ' + label);
-      for (const contact of layout.querySelectorAll('.journal-contact')) {
-        contact.href = href.replace('executive-journal/', 'contact/?from=journal#aanvraag');
-      }
     }
   }
 

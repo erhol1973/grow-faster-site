@@ -247,11 +247,11 @@ test('Radar publication policy walks all artifact text, including renamed copies
 
 test('Radar build publishes only a complete policy-approved artifact and removes staged output on internal content rejection',t=>{
   const fixture=policyTemp(t);policyFs.mkdirSync(policyPath.join(fixture,'scripts'));policyFs.mkdirSync(policyPath.join(fixture,'tests'));policyFs.writeFileSync(policyPath.join(fixture,'tests/legacy-redirects.json'),'[]');
-  for(const file of ['build.cjs','orion-french.cjs','file-reader.cjs','baies-dev-public-policy.cjs','sei-public-surface.cjs','sei-menu.cjs'])policyFs.copyFileSync(policyPath.join(policyRoot,'scripts',file),policyPath.join(fixture,'scripts',file));
+  for(const file of ['build.cjs','orion-french.cjs','file-reader.cjs','baies-dev-public-policy.cjs','sei-public-surface.cjs','sei-menu.cjs','site-navigation.cjs','site-navigation-topics.cjs'])policyFs.copyFileSync(policyPath.join(policyRoot,'scripts',file),policyPath.join(fixture,'scripts',file));
   // Use the real build allowlist to construct a minimal input tree; assertions exercise its actual CLI.
   const source=policyFs.readFileSync(policyPath.join(policyRoot,'scripts/build.cjs'),'utf8'),expression=source.match(/^const files = (.+);$/m)[1];
-  const {blogPages, commercialPages, approachDetails, perspectivePages} = require('../scripts/sei-public-surface.cjs');
-  const files=require('node:vm').runInNewContext(expression,{blogPages,commercialPages,approachDetails,perspectivePages,require:id=>{assert.equal(id,'../tests/legacy-redirects.json');return [];}});
+  const {toolPages, kmoAiKompasAssets, blogPages, commercialPages, approachDetails, perspectivePages} = require('../scripts/sei-public-surface.cjs');
+  const files=require('node:vm').runInNewContext(expression,{toolPages,kmoAiKompasAssets,blogPages,commercialPages,approachDetails,perspectivePages,require:id=>{assert.equal(id,'../tests/legacy-redirects.json');return [];}});
   for(const file of files){const dest=policyPath.join(fixture,file);policyFs.mkdirSync(policyPath.dirname(dest),{recursive:true});policyFs.writeFileSync(dest,file==='executive-radar/index.html'?html:'');}
   for(const directory of ['assets','media','boek','img','books'])policyFs.mkdirSync(policyPath.join(fixture,directory),{recursive:true});policyFs.writeFileSync(policyPath.join(fixture,'assets/i18n.js'),'window.I18N={};\nwindow.I18N_HTML={};\n');
   const homeStyleLinks = ['sei-shell.css', 'sei-homepage.css'].map(asset => {

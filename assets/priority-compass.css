@@ -1,0 +1,25 @@
+.compass,.tool-hub {padding-block:clamp(2rem,6vw,5rem)}
+.compass h1,.tool-hub h1 {font-size:clamp(2.3rem,5vw,4.6rem);letter-spacing:-.05em;overflow-wrap:anywhere}
+.compass .lead,.tool-hub .lead {max-width:65ch;color:var(--muted)}
+.compass-grid {display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:1.5rem;align-items:start;margin-block:2rem}
+.compass .panel,.tool-hub article {border:1px solid var(--line);border-radius:1rem;padding:clamp(1rem,3vw,2.25rem)}
+.compass .map {background:var(--ink);color:var(--white)}
+.compass h2 {font-size:clamp(1.5rem,3vw,2.3rem)}
+.compass fieldset {border:0;padding:0;margin:0 0 1.5rem;min-width:0}
+.compass fieldset + fieldset {border-top:1px solid var(--line);padding-top:1rem}
+.compass label,.compass legend {display:block;font-weight:700}
+.compass label {margin:1rem 0 .3rem}
+.compass input,.compass select {display:block;width:100%;min-height:46px;margin-block:.3rem;padding:.55rem;border:1px solid #71859a;border-radius:.4rem;background:white;color:var(--ink);font:inherit}
+.compass .dimensions {display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.compass button {cursor:pointer;font:inherit;font-weight:700;border:0;margin:.5rem .4rem .2rem 0}
+.compass .secondary {background:var(--paper);color:var(--ink)}
+.compass [hidden] {display:none!important}
+.compass .plot {height:200px;position:relative;background:linear-gradient(to right,transparent 49.7%,#7594aa 50%,transparent 50.3%),linear-gradient(to top,transparent 49.7%,#7594aa 50%,transparent 50.3%),#173c53;border-left:1px solid #98b9cd;border-bottom:1px solid #98b9cd;margin-block:.5rem}
+.compass .plot span {position:absolute;color:#123347;background:#adf3df;transform:translate(-50%,50%);border-radius:50%;width:26px;height:26px;text-align:center;font-weight:700}
+.compass .axis-end {text-align:right}
+.compass #map-key {padding:0;list-style:none}
+.compass #result,.compass #map-key {overflow-wrap:anywhere}
+.compass #result h3 {margin-top:1.5rem}
+.tool-hub article {max-width:48rem;margin-block:2rem}
+@media(max-width:48rem){.compass-grid,.compass .dimensions{grid-template-columns:1fr}.compass .dimensions{gap:0}}
+@media print{body:has(.compass) :is(.top,.bottom,.skip-link,.compass-grid,.compass .no-print){display:none!important}.compass.shell{padding:0}.compass #result{border:0;padding:0}}

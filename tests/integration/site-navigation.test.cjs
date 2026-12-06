@@ -41,8 +41,9 @@ async function checkPages(readPage) {
     const drawer = header.match(/<nav id="gf-mobile-menu"[^>]*>(.*?)<\/nav>/s)?.[1];
     const home = header.match(/<a class="gf-home"[^>]*>[^<]+<\/a>/)?.[0];
     const cta = header.match(/(<a class="gf-cta"[^>]*>[^<]+<\/a>)/)?.[0];
-    assert.equal(nav, drawer, route);
-    assert.deepEqual([...(home + nav + cta).matchAll(/<a[^>]*href="([^"]+)"[^>]*>([^<]+)<\/a>/g)]
+    assert.ok(home && nav?.startsWith(home), route);
+    assert.equal(nav.slice(home.length), drawer, route);
+    assert.deepEqual([...(nav + cta).matchAll(/<a[^>]*href="([^"]+)"[^>]*>([^<]+)<\/a>/g)]
       .map(([,href,label]) => [href,label]), productionPrimary[locale], route);
     assert.match(header, /<nav class="gf-languages"[^>]*>.*>NL<\/a>.*>FR<\/a>.*>EN<\/a><\/nav>/);
     const uniqueLinks = new Set(Array.from(header.matchAll(/<a[^>]+href="([^"]+)"/g), item => item[1]));
@@ -95,7 +96,11 @@ test('hoofdbalk blijft op één regel, met toetsenbordlade en veegbaar sublint',
         const barItems = [...header.querySelectorAll('.gf-brand, .gf-home, .gf-cta, .gf-languages a, ' +
           (desktop ? '.gf-primary a' : '.gf-drawer summary'))];
         const brand = header.querySelector('.gf-brand').getBoundingClientRect();
-        const home = header.querySelector('.gf-home').getBoundingClientRect();
+        const homeLink = header.querySelector('.gf-home');
+        const home = homeLink.getBoundingClientRect();
+        const firstSection = homeLink.nextElementSibling;
+        const nextSection = firstSection.getBoundingClientRect();
+        const followingSection = firstSection.nextElementSibling.getBoundingClientRect();
         const ribbon = header.querySelector('.gf-ribbon').getBoundingClientRect();
         return {
           oneRow:barItems.every(node => {
@@ -104,11 +109,15 @@ test('hoofdbalk blijft op één regel, met toetsenbordlade en veegbaar sublint',
               Math.abs((box.bottom + box.top) / 2 - (row.bottom + row.top) / 2) < 1;
           }),
           adjacent:Math.abs(ribbon.top - row.bottom) < 1,
-          homeBesideLogo:home.left >= brand.right - 1 && home.width >= 24,
+          homeBesideLogo:home.left - brand.right >= 6 && home.width >= 24,
+          homeMatchesMenu:desktop
+            ? Math.abs((nextSection.left - home.right) - (followingSection.left - nextSection.right)) < 1 &&
+              getComputedStyle(homeLink).fontSize === getComputedStyle(firstSection).fontSize
+            : nextSection.width === 0,
           active:header.querySelector('.gf-primary [aria-current]')?.getAttribute('href'),
         };
       }, desktop);
-      assert.deepEqual(layout, {oneRow:true,adjacent:true,homeBesideLogo:true,active:parent}, route + ' @ ' + width);
+      assert.deepEqual(layout, {oneRow:true,adjacent:true,homeBesideLogo:true,homeMatchesMenu:true,active:parent}, route + ' @ ' + width);
     }
     if (width === 390) {
       await page.goto(base + '/uitdagingen/');

@@ -116,7 +116,7 @@ for (const [locale, links] of Object.entries(productionPrimary)) {
     }
     for (const route of cases) {
       await page.goto(new URL(route, baseURL).href, {waitUntil:'domcontentloaded'});
-      const items = page.locator('.gf-home, .gf-primary a, .gf-cta');
+      const items = page.locator('.gf-primary a, .gf-cta');
       await expect(items).toHaveText(links.map(([, label]) => label));
       expect(await items.evaluateAll(nodes => nodes.map(node => node.getAttribute('href')))).toEqual(links.map(([href]) => href));
       await expect(page.locator('.gf-brand')).toHaveAttribute('href', home);
@@ -155,9 +155,11 @@ for (const path of insightDestinations) {
 }
 
 async function visiblePrimaryNav(page) {
-  const toggle = page.locator('.gf-drawer:not([open]) summary');
-  if (await toggle.isVisible()) await toggle.click();
-  return page.locator('.gf-primary:visible, #gf-mobile-menu:visible');
+  const toggle = page.locator('.gf-drawer summary');
+  if (!await toggle.isVisible()) return page.locator('.gf-primary');
+  const drawer = page.locator('#gf-mobile-menu');
+  if (!await drawer.isVisible()) await toggle.click();
+  return drawer;
 }
 
 test('Blog opens all six localized executive case pages', async ({page}) => {
@@ -841,7 +843,7 @@ test('portfolio challenges open from the homepage footer in all three languages'
     for (const route of ['/uitdagingen/', '/fr/defis/', '/en/challenges/']) {
       await page.goto(new URL(route,baseURL).href);
       await page.evaluate(() => document.fonts.ready);
-      const items = page.locator('.gf-brand, .gf-home, .gf-primary a, .gf-cta, .gf-languages a');
+      const items = page.locator('.gf-brand, .gf-primary a, .gf-cta, .gf-languages a');
       await expect(items).toHaveCount(12);
       const centers = await items.evaluateAll(nodes => nodes.map(node => {
         const box = node.getBoundingClientRect();

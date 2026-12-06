@@ -134,6 +134,20 @@ test('demo-aanvraag gebruikt het bestaande gevalideerde contactpad en bewaart in
   await expect(page.locator('#request-status')).toContainText('Uw aanvraag is ontvangen');
   await expect(form).toBeHidden();
 });
+test('CSV beschermt vrij ingevoerde namen tegen spreadsheetformules', async ({page}) => {
+  await page.goto(base + '/tools/orion/');
+  const demo = page.locator('#orion-demo-root');
+  await demo.getByRole('button', {name:'Opnieuw valideren'}).click();
+  await demo.getByRole('button', {name:'3 Zoeken en controleren'}).click();
+  await demo.getByLabel('Naam beoordelaar').fill('=1+1');
+  await demo.getByLabel('Ik heb dit allergeen als kwaliteitsverantwoordelijke gecontroleerd.').check();
+  await demo.getByRole('button', {name:'Antwoord goedkeuren'}).click();
+  await demo.getByRole('button', {name:'4 Goedkeuring en export'}).click();
+  const waiting = page.waitForEvent('download');
+  await demo.getByRole('button', {name:'Download goedgekeurde antwoorden als CSV'}).click();
+  const contents = await fs.readFile(await (await waiting).path(), 'utf8');
+  expect(contents).toContain('"\'=1+1"');
+});
 test('automatische toegankelijkheidscontrole van alle demonstratiestappen', async ({page}) => {
   await page.goto(base + '/tools/orion/');
   const demo = page.locator('#orion-demo-root');

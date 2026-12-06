@@ -30,8 +30,8 @@ een hash van hun inhoud voor cacheverversing.
   wijziging/intrekking in het logboek, CSV-download, twee fictieve lijsten,
   gesimuleerde lokale bestandskeuze en fout- en succesafhandeling van het
   bestaande contactpad met onderschepte netwerkverzoeken.
-- Op de geïntegreerde Gemini-build slaagden 12 gerichte Playwright-proeven:
-  zes op Chromium desktop en zes op mobiele Chromium-emulatie. De focusbare
+- Op de geïntegreerde Gemini-build slaagden 14 gerichte Playwright-proeven:
+  zeven op Chromium desktop en zeven op mobiele Chromium-emulatie. De focusbare
   vergelijkingstabel reageert op de rechterpijl. Per proef zijn de vier
   demo-stappen met axe gecontroleerd. De geïntegreerde build en de
   artifact-/publicatiecontrole slaagden; de homepage-CSS/JS bleef met

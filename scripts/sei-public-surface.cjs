@@ -65,6 +65,8 @@ const toolPages = [
 ];
 
 const orionToolAssets = [
+  'assets/orion-demo.js',
+  'assets/orion-demo.css',
   'img/og-orion-nl.jpg',
   'img/orion-demo-vragenlijsten-detail.webp',
   'img/orion-kwaliteit-vragenlijst-480.webp',

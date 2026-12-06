@@ -1,7 +1,9 @@
 # Grow Faster — Control Tower (werkwijzer)
 
 **Status:** governance- en navigatiepunt; niet de live data zelf.  
-**Gecontroleerde momentopname:** 21 november 2026. Ververs feiten steeds bij de originele bron.
+**Oorspronkelijke gecontroleerde momentopname:** 21 november 2026 (historisch).
+
+**Latere toevoegingen:** onderdelen die na die datum zijn toegevoegd of bijgewerkt, waaronder de productmetrics in §5, dateren uit hun eigen commit en impliceren geen herverificatie van historische feiten. Ververs feiten steeds bij de originele bron.
 
 ## 1. Start hier
 

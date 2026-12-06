@@ -73,6 +73,10 @@ test('demonstratie blijft bereikbaar en binnen het scherm op mobiel en desktop',
     await expect(page.locator('#orion-demo-root nav')).toBeVisible();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
     await expect(page.locator('.gf-secondary').getByRole('link', {name:'Interactieve demonstratie'})).toBeAttached();
+    await expect(page.locator('link[href*="/assets/orion-demo.css"]')).toHaveAttribute('href', /\?v=[0-9a-f]{12}$/);
+    await expect(page.locator('script[src*="/assets/orion-demo.js"]')).toHaveAttribute('src', /\?v=[0-9a-f]{12}$/);
+    await page.locator('#prototype').scrollIntoViewIfNeeded();
+    await expect.poll(()=>page.locator('.gf-secondary [aria-current]').count()).toBe(1);
   }
 });
 test('vergelijking is met toetsenbord te schuiven en Tools-link opent apart', async ({page}) => {

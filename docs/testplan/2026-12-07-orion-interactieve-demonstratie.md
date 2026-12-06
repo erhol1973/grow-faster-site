@@ -16,6 +16,9 @@ ingecheckte CSS en JavaScript met de bestaande Gemini-afhankelijkheden. De
 standaard websitebuild neemt uitsluitend deze vaste output op. De React-bundel
 is circa 74 kB gzip en wordt alleen op Orion geladen; meet de impact op de
 productiebouw voor vrijgave.
+De geïntegreerde build regenereert de output in geheugen en vergelijkt die met
+de ingecheckte bestanden. De websitebuild versieert beide demo-assets met
+een hash van hun inhoud voor cacheverversing.
 
 ### Controle en bewijslimieten
 

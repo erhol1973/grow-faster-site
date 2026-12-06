@@ -73,13 +73,19 @@ function Demo() {
     return () => document.removeEventListener('click', handler);
   }, []);
   useEffect(() => {
-    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.gf-secondary a[href^="#"]'));
+    const allLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('.gf-secondary a'));
+    const pageLink = allLinks.find(link => link.getAttribute('aria-current') === 'page');
+    const links = allLinks.filter(link => link.getAttribute('href')?.startsWith('#'));
     const sections = links.map(link => document.getElementById(link.hash.slice(1))).filter((section): section is HTMLElement => !!section);
     if (!sections.length) return;
     const update = () => {
-      let active = sections[0];
+      let active: HTMLElement | undefined;
       for (const section of sections) if (section.getBoundingClientRect().top <= 180) active = section;
-      links.forEach(link => { if (link.hash === '#' + active.id) link.setAttribute('aria-current','location'); else link.removeAttribute('aria-current'); });
+      allLinks.forEach(link => {
+        if (active && link.hash === '#' + active.id) link.setAttribute('aria-current','location');
+        else if (!active && link === pageLink) link.setAttribute('aria-current','page');
+        else link.removeAttribute('aria-current');
+      });
     };
     window.addEventListener('scroll', update, {passive:true}); update();
     return () => window.removeEventListener('scroll', update);
@@ -115,7 +121,7 @@ function Demo() {
     const rows = [['Vraag','Antwoord','Bron','Beoordelaar','Goedgekeurd op'], ...approvedQuestions.map(item => [item.text,item.answer,sources.find(s=>s.id===item.source)?.name || 'Handmatig',approved[item.id].name,approved[item.id].time])];
     const content = '\ufeff' + rows.map(row=>row.map(csv).join(';')).join('\r\n');
     const url = URL.createObjectURL(new Blob([content], {type:'text/csv;charset=utf-8'}));
-    const link = document.createElement('a'); link.href=url; link.download='orion-fictieve-demonstratie.csv'; link.click();
+    const link = document.createElement('a'); link.href=url; link.download='orion-fictieve-demonstratie.csv'; document.body.appendChild(link); link.click(); link.remove();
     window.setTimeout(()=>URL.revokeObjectURL(url), 1000);
     record('Fictieve CSV gedownload met ' + approvedQuestions.length + ' goedgekeurde antwoorden.');
   };

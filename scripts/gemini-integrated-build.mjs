@@ -48,6 +48,7 @@ const addFiles = async (directory, target, pattern, expected) => {
 };
 
 try {
+  execFileSync(process.execPath, [fileAt(root, 'scripts/build-orion-demo.cjs'), '--check'], { cwd: root, stdio: 'inherit' });
   execFileSync(process.execPath, [fileAt(root, 'scripts/build.cjs'), '--gemini-base'], { cwd: root, stdio: 'inherit' });
   const evidence = {};
   for (const [file,id] of [['framework/index.html','digitalisering-in-cijfers'],['uitvoering-resultaat/index.html','productiviteit-in-cijfers']]) {

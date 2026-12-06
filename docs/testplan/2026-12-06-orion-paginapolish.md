@@ -45,6 +45,20 @@ screenshots:
     het algemeen — om de bestaande tweekoloms-tabel op `diagnose/index.html`
     niet te raken.
 
+### Vervolg: Ontdek Orion opent in nieuw tabblad
+
+Op expliciet verzoek van de Executive Sponsor opent de knop "Ontdek Orion" op
+`tools/index.html` voortaan in een nieuw tabblad (`target="_blank"
+rel="noopener"`), zodat de Orion-pagina losstaat van de grow-faster.be-sessie.
+Enkel deze ene knop is aangepast — niet de subnav-link naar Orion in de
+Tools-topbar, en niet de andere twee tool-kaarten (Prioriteitenkompas,
+KMO AI-Kompas blijven interne navigatie binnen hetzelfde tabblad). Een nieuwe,
+herbruikbare `.sr-only`-utility-klasse is toegevoegd aan `sei-shell.css` zodat
+een screenreader-gebruiker expliciet hoort dat de link een nieuw tabblad
+opent — hetzelfde patroon dat al elders op de site bestaat voor externe links
+(`boek/index.html`, de LinkedIn-link op de Over-pagina), nu ook beschikbaar
+voor de SEI-sjabloonpagina's.
+
 ### Regressiecontrole
 
 - `diagnose/index.html` (enige andere pagina met een `.route-band`-tabel) is

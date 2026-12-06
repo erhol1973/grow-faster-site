@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client';
 type Source = { id: string; name: string; version: string; expiry: string; approver: string; valid: boolean; section: string; quote: string };
 type Question = { id: string; text: string; source?: string; answer: string; allergen?: boolean; legal?: boolean };
 type Entry = { time: string; text: string };
+type Approval = { name: string; time: string };
 const initialSources: Source[] = [
   {id:'allergens', name:'Allergenenmatrix brood', version:'2.1', expiry:'31-12-2030', approver:'Kwaliteitsteam', valid:true, section:'Tarwebrood · gluten', quote:'Tarwebrood bevat gluten uit tarwe.'},
   {id:'pest', name:'Ongediertebestrijding', version:'1.4', expiry:'31-12-2025', approver:'Kwaliteitsteam', valid:false, section:'Controle · frequentie', quote:'De controle vindt maandelijks plaats.'},
@@ -41,7 +42,7 @@ function Demo() {
   const [localFile, setLocalFile] = useState(false);
   const [reviewer, setReviewer] = useState('');
   const [allergenChecked, setAllergenChecked] = useState(false);
-  const [approved, setApproved] = useState<Record<string, string>>({});
+  const [approved, setApproved] = useState<Record<string, Approval>>({});
   const [log, setLog] = useState<Entry[]>([]);
   const [view, setView] = useState<'result'|'log'>('result');
   const [newName, setNewName] = useState('');
@@ -59,7 +60,7 @@ function Demo() {
   const expiredUsed = sources.filter(item => !item.valid && questions.some(question => question.source === item.id));
   const approvedQuestions = questions.filter(item => approved[item.id]);
   const canExport = expiredUsed.length === 0 && approvedQuestions.length > 0;
-  const record = (text: string) => setLog(old => [{time:new Intl.DateTimeFormat('nl-BE', {dateStyle:'short', timeStyle:'medium'}).format(new Date()), text}, ...old]);
+  const record = (text: string, time = new Intl.DateTimeFormat('nl-BE', {dateStyle:'short', timeStyle:'medium'}).format(new Date())) => setLog(old => [{time, text}, ...old]);
   const openQuestion = (id: string) => {if (!initialQuestions.some(item => item.id === id)) return; setSelected(id); setQuestionFilter('Alle'); setAllergenChecked(false); setStep(3);};
   useEffect(() => {
     const handler = (event: MouseEvent) => {
@@ -104,13 +105,14 @@ function Demo() {
     if (q.allergen && !allergenChecked) {setNotice('Bevestig eerst de controle van het allergeen.'); return;}
     if (!q.answer.trim()) {setNotice(q.legal ? 'Deze vraag blijft voor een mens; vul eerst handmatig een antwoord in.' : 'Zonder bron is er geen voorstel om goed te keuren.'); return;}
     if (!q.source && !q.legal) {setNotice('Zonder bron is er geen voorstel om goed te keuren.'); return;}
-    setApproved(old => ({...old, [q.id]:reviewer.trim()}));
-    record('Voorbeeldantwoord goedgekeurd door ' + reviewer.trim() + ': ' + q.text);
+    const time = new Intl.DateTimeFormat('nl-BE', {dateStyle:'short', timeStyle:'medium'}).format(new Date());
+    setApproved(old => ({...old, [q.id]:{name:reviewer.trim(), time}}));
+    record('Voorbeeldantwoord goedgekeurd door ' + reviewer.trim() + ': ' + q.text + ' Antwoord: ' + q.answer.trim() + '. Bron: ' + (source ? source.name + ' · versie ' + source.version : 'handmatig'), time);
     setNotice('Het voorbeeldantwoord is goedgekeurd.');
   };
   const download = () => {
     if (!canExport) return;
-    const rows = [['Vraag','Antwoord','Bron','Beoordelaar'], ...approvedQuestions.map(item => [item.text,item.answer,sources.find(s=>s.id===item.source)?.name || 'Handmatig',approved[item.id]])];
+    const rows = [['Vraag','Antwoord','Bron','Beoordelaar','Goedgekeurd op'], ...approvedQuestions.map(item => [item.text,item.answer,sources.find(s=>s.id===item.source)?.name || 'Handmatig',approved[item.id].name,approved[item.id].time])];
     const content = '\ufeff' + rows.map(row=>row.map(csv).join(';')).join('\r\n');
     const url = URL.createObjectURL(new Blob([content], {type:'text/csv;charset=utf-8'}));
     const link = document.createElement('a'); link.href=url; link.download='orion-fictieve-demonstratie.csv'; link.click();
@@ -145,7 +147,7 @@ function Demo() {
             <label>Naam beoordelaar<input value={reviewer} onChange={e=>setReviewer(e.target.value)} placeholder="Fictieve naam" maxLength={80}/></label>
             {source && !source.valid && <button type="button" onClick={()=>setStep(1)}>Ga naar verlopen bron</button>}
             <button type="button" className="orion-primary" onClick={approve}>Antwoord goedkeuren</button>
-            {approved[q.id] && <p>Goedgekeurd door {approved[q.id]}.</p>}
+            {approved[q.id] && <p>Goedgekeurd door {approved[q.id].name}.</p>}
           </div></div>
       </section>}
       {step===4 && <section aria-labelledby="export-heading"><h3 id="export-heading">4 · Goedkeuring, logboek en export</h3>

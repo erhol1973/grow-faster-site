@@ -27,12 +27,23 @@ productiebouw voor vrijgave.
   wijziging/intrekking in het logboek, CSV-download, twee fictieve lijsten,
   gesimuleerde lokale bestandskeuze en fout- en succesafhandeling van het
   bestaande contactpad met onderschepte netwerkverzoeken.
+- Op de geïntegreerde Gemini-build slaagden 12 gerichte Playwright-proeven:
+  zes op Chromium desktop en zes op mobiele Chromium-emulatie. De focusbare
+  vergelijkingstabel reageert op de rechterpijl. Per proef zijn de vier
+  demo-stappen met axe gecontroleerd. De geïntegreerde build en de
+  artifact-/publicatiecontrole slaagden; de homepage-CSS/JS bleef met
+  4.393 gzip-bytes binnen het bestaande budget van 4.400.
+- Een lokale Chromium-meting van twaalf stapwissels per viewport registreerde
+  maximaal 34,2 ms bij 390 px en 34,7 ms bij 1440 px, gemeten van klik tot twee
+  animatieframes. Dit is een lokale indicatie, geen garantie op fysieke
+  toestellen, velddata of andere netwerkcondities.
 - Automatische axe-controle loopt afzonderlijk op elk van de vier stappen.
   Dit vervangt geen handmatige schermlezer- of fysieke-apparaatcontrole.
 - Firefox en WebKit konden lokaal niet starten omdat de overeenkomstige
   Playwright-browsers ontbraken. Laat de bestaande CI-browsermatrix deze
   profielen toetsen; beschouw ze niet als lokaal geslaagd.
-- PR #212 behandelt bestaande Orion-paginapolish, waaronder video en tabel.
-  Beide kandidaten moeten vóór eventuele vrijgave op één actuele basis worden
-  gereconcilieerd. Het is geen bewijs dat de nieuwe demo onafhankelijk is
-  geïntegreerd of geaccepteerd. Geen productie-GO voor deze kandidaat afleiden.
+- De branch van PR #212 is in deze kandidaat geïntegreerd. Het conflict bij de
+  vijf regels behoudt de demonstratielinks en de nieuwe, rustige opmaak; de
+  tabel behoudt het benoemde schuifgebied en de Orion-kolom uit #212. De oudere
+  #212-testplanbeschrijving van de lijst is een historische kandidaat. Herhaal
+  review en CI op de integratierevisie. Geen productie-GO afleiden.

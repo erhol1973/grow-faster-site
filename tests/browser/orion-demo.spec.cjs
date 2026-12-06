@@ -48,6 +48,8 @@ test('fictieve vierstapsdemo bewaakt bronnen, menselijke controle en CSV-export'
   expect(contents).toContain('Bevat het tarwebrood gluten?');
   expect(contents).toContain('Voorbeeld reviewer');
   await demo.getByRole('button', {name:'Volledig logboek'}).click();
+  const approvalTime = await demo.locator('.orion-log li').filter({hasText:'Voorbeeldantwoord goedgekeurd'}).first().locator('time').innerText();
+  expect(contents).toContain(approvalTime);
   await expect(demo.getByText(/Voorbeeldbron opnieuw gevalideerd/)).toBeVisible();
   await expect(demo.getByText(/Fictieve CSV gedownload/)).toBeVisible();
   await expect(demo.getByText(/Eerdere voorbeeldgoedkeuring ingetrokken/)).toBeVisible();
@@ -72,6 +74,20 @@ test('demonstratie blijft bereikbaar en binnen het scherm op mobiel en desktop',
     expect(await page.evaluate(()=>document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
     await expect(page.locator('.gf-secondary').getByRole('link', {name:'Interactieve demonstratie'})).toBeAttached();
   }
+});
+test('vergelijking is met toetsenbord te schuiven en Tools-link opent apart', async ({page}) => {
+  await page.setViewportSize({width:390,height:900});
+  await page.goto(base + '/tools/orion/');
+  const region = page.getByRole('region', {name:/Vergelijkingstabel/});
+  await region.focus();
+  await expect(region).toBeFocused();
+  const before = await region.evaluate(element=>element.scrollLeft);
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(()=>region.evaluate(element=>element.scrollLeft)).toBeGreaterThan(before);
+  await page.goto(base + '/tools/');
+  const link = page.getByRole('link', {name:/Ontdek Orion/});
+  await expect(link).toHaveAttribute('target','_blank');
+  await expect(link).toHaveAttribute('rel','noopener');
 });
 test('andere voorbeeldlijst wist goedkeuringen en cijfers en ontkenningen blokkeren', async ({page}) => {
   await page.goto(base + '/tools/orion/');

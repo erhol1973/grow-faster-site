@@ -57,10 +57,22 @@ const toolPages = [
   'tools/index.html',
   'tools/prioriteitenkompas/index.html',
   'tools/kmo-ai-kompas/index.html',
+  'tools/orion/index.html',
   'fr/outils/index.html',
   'fr/outils/boussole-des-priorites/index.html',
   'en/tools/index.html',
   'en/tools/priority-compass/index.html',
+];
+
+const orionToolAssets = [
+  'img/og-orion-nl.jpg',
+  'img/orion-demo-vragenlijsten-detail.webp',
+  'img/orion-kwaliteit-vragenlijst-480.webp',
+  'img/orion-kwaliteit-vragenlijst-960.webp',
+  'img/orion-demo-bronnen-verlopen-detail.webp',
+  'img/orion-demo-logboek-detail.webp',
+  'img/orion-werking-nl.webp',
+  'media/orion-werking-nl.mp4',
 ];
 
 const kmoAiKompasAssets = [
@@ -88,6 +100,7 @@ const kmoAiKompasAssets = [
 const publicFiles = [
   ...kmoAiKompasAssets,
   ...toolPages,
+  ...orionToolAssets,
   'assets/priority-compass.css', 'assets/priority-compass.js', 'img/grow-faster-kompas.webp',
   ...perspectivePages,
   'assets/sei-structure.css', 'assets/sei-structure.js',
@@ -249,7 +262,9 @@ function hasRetiredPositioning(file, text) {
     text = text.replace(/(\burl:)(["'`])(https:\/\/[^"'\x60\s]+)\2/g,
       (field, prefix, quote, href) => isExternal(href) ? prefix + quote + quote : field);
   }
-  const retiredCopy = /\b(?:Orion|vragenlijsten|maandelijks magazine|workflow[- ]automatisering|bedrijfsontwikkeling|training|insights|pilotgesprek)\b/i;
+  // Orion (incl. the term "vragenlijsten") was reactivated as a published Tools entry (GF Orion reactivation);
+  // the rest of the retired product-positioning vocabulary stays banned from the public SEI surface.
+  const retiredCopy = /\b(?:maandelijks magazine|workflow[- ]automatisering|bedrijfsontwikkeling|training|insights|pilotgesprek)\b/i;
   return retiredCopy.test(text);
 }
 

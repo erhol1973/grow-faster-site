@@ -20,7 +20,7 @@
   text-underline-offset:.23em;
 }
 .route-band {background:var(--paper);padding-block:clamp(3rem, 6vw, 6rem)}
-.route-table-wrap {overflow-x:auto;margin:1.5rem 0}
+.route-table-wrap {overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;margin:1.5rem 0}
 .route-band table {width:100%;border-collapse:collapse;margin:1.5rem 0}
 .route-table-wrap table {margin:0}
 .route-compare {min-width:38rem}

@@ -37,6 +37,38 @@
       ["/en/contact/", "Discuss your strategic goal"]
     ]
   },
+  "productionPrimary": {
+    "nl": [
+      ["/", "Home"],
+      ["/uitdagingen/", "Uitdagingen"],
+      ["/diensten/", "Diensten"],
+      ["/framework/", "Werkwijze"],
+      ["/uitvoering-resultaat/", "Resultaten"],
+      ["/inzichten/", "Inzichten"],
+      ["/tools/", "Tools"],
+      ["/contact/", "Plan gesprek"]
+    ],
+    "fr": [
+      ["/fr/", "Accueil"],
+      ["/fr/defis/", "Défis"],
+      ["/fr/services/", "Services"],
+      ["/fr/framework/", "Démarche"],
+      ["/fr/uitvoering-resultaat/", "Résultats"],
+      ["/fr/perspectives/", "Perspectives"],
+      ["/fr/outils/", "Outils"],
+      ["/fr/contact/", "Prendre RDV"]
+    ],
+    "en": [
+      ["/en/", "Home"],
+      ["/en/challenges/", "Challenges"],
+      ["/en/services/", "Services"],
+      ["/en/framework/", "How we work"],
+      ["/en/uitvoering-resultaat/", "Results"],
+      ["/en/perspectives/", "Perspectives"],
+      ["/en/tools/", "Tools"],
+      ["/en/contact/", "Book a call"]
+    ]
+  },
   "primary": [
     "index.html",
     "orion.html",

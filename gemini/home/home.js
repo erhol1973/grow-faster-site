@@ -29,13 +29,3 @@ function openVerification() {
 }
 addEventListener('hashchange', openVerification);
 openVerification();
-
-const menu = document.querySelector('.menu');
-const toggle = menu.querySelector('summary');
-menu.addEventListener('toggle', () => toggle.setAttribute('aria-label', menu.open ? 'Sluit menu' : 'Open menu'));
-menu.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && menu.open) {
-    menu.open = false;
-    toggle.focus();
-  }
-});

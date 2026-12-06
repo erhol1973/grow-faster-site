@@ -11,8 +11,10 @@ const require = createRequire(import.meta.url);
 const { assertSeiPublicSurface, publicFiles } = require('./sei-public-surface.cjs');
 const { assertPublicArtifact } = require('./baies-dev-public-policy.cjs');
 const { scan } = require('./security.cjs');
+const { integratedHeader } = require('./site-navigation.cjs');
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const design = path.join(root, 'gemini');
+const { transformSync } = createRequire(path.join(design, 'package.json'))('esbuild');
 const base = path.join(root, 'dist');
 const baseline = path.join(root, '.gemini-base');
 const candidate = path.join(root, `.gemini-dist-${process.pid}`);
@@ -72,7 +74,9 @@ try {
   const homepageAssets = [];
   let homepageGzip = 0;
   for (const extension of ['css','js']) {
-    const bytes = await fs.readFile(fileAt(design, 'home/home.'+extension));
+    const shared = await read(fileAt(candidate, 'assets/gf-navigation.'+extension));
+    const home = await read(fileAt(design, 'home/home.'+extension));
+    const bytes = Buffer.from(transformSync(home+'\n'+shared, {loader:extension,minify:true}).code);
     const hash = createHash('sha256').update(bytes).digest('hex').slice(0,12);
     const file = 'assets/gemini/home-'+hash+'.'+extension;
     await fs.writeFile(fileAt(candidate,file),bytes);
@@ -86,8 +90,6 @@ try {
     const original = await read(target);
     const head = original.match(/<head>\s*([\s\S]*?)<\/head>/)?.[1];
     if (!head) throw new Error('Ontbrekende metadata: ' + file);
-    const locales = Array.from(head.matchAll(/<link rel="alternate" hreflang="((?:fr|en)-[^"]+)" href="([^"]+)"/g), ([,language,url]) =>
-      ({ href: new URL(url).pathname, language, label: language.startsWith('fr') ? 'FR' : 'EN' }));
     const evidenceCss = head.match(/<link rel="stylesheet" href="\/assets\/sei-evidence\.css[^"]*">/)?.[0] ?? '';
     const metadata = head.split(/\r?\n/).map(line => line.trim()).flatMap(line => {
       if (/^<title>[^<>]*<\/title>$/.test(line) ||
@@ -98,7 +100,8 @@ try {
       const json = JSON.stringify(JSON.parse(structured[1])).replaceAll("<", "\\u003c");
       return ['<script type="application/ld+json">' + json + '</script>'];
     }).join('\n');
-    let markup = render(route, locales);
+    let markup = render(route);
+    const navigation = integratedHeader(file, original, markup);
     for (const {file: imageFile,width,height} of photos) {
       markup = markup.replace(new RegExp('<img\\b([^>]*?)\\bsrc="/img/gemini/'+imageFile.replaceAll('.','\\.')+'"([^>]*?)\\/>','g'), (tag, before, after) => {
         const attrs = (before+after).replace(/\s+(?:width|height)="[^"]*"/g,'');
@@ -107,7 +110,7 @@ try {
     }
     const resources = route === 'home' ? homepageAssets : assetTags;
     await fs.writeFile(target, '<!doctype html>\n<html lang="nl-BE"><head>\n'+metadata+'\n'+resources.join('\n')+'\n'+evidenceCss+
-      '\n</head><body><div id="root">'+markup+'</div></body></html>\n');
+      '\n'+(route === 'home' ? '' : navigation.tags)+'\n</head><body>'+navigation.header+'\n<div id="root">'+markup+'</div></body></html>\n');
   }
   // Keep the existing endpoint and fallback. Explain the two fields alongside the existing contact route.
   const contactFile = fileAt(candidate,'contact/index.html');

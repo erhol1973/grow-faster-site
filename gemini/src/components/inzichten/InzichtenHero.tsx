@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { ArrowRight } from 'lucide-react';
-import { INSIGHT_PILLARS } from '../../data/inzichtenContent';
 
 const HERO_IMAGE = '/img/gemini/inzichten_hero_editorial_1796385614625.webp';
 
@@ -66,28 +65,6 @@ export function InzichtenHero() {
             )}
           </div>
         </div>
-      </div>
-
-      {/* Three Pillar Quick Overview Strip below Hero */}
-      <div className="border-t border-white/10 bg-[#0d2541]">
-        <nav aria-label="Redactionele bestemmingen" className="structure-grid mx-auto grid max-w-[1440px] grid-cols-1 divide-y divide-white/10 px-6 md:grid-cols-3 md:divide-x md:divide-y-0 lg:px-14">
-          {INSIGHT_PILLARS.map((pillar) => (
-            <a
-              key={pillar.href}
-              href={pillar.href}
-              className="structure-card group flex flex-col justify-between py-5 transition-colors hover:bg-white/[0.03] md:px-6 md:first:pl-0 md:last:pr-0"
-            >
-              <div>
-                <p className="mb-1 text-xs font-semibold text-[#8bc5ff]">{pillar.meta}</p>
-                <h2 className="mb-1 flex items-center justify-between gap-2 text-base font-bold text-white group-hover:text-[#dcefff]">
-                  <span>{pillar.title}</span>
-                  <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-                </h2>
-                <p className="text-xs leading-relaxed text-[#b9cfe6]">{pillar.description}</p>
-              </div>
-            </a>
-          ))}
-        </nav>
       </div>
     </section>
   );

@@ -3,7 +3,7 @@ const AxeBuilder = require('@axe-core/playwright').default;
 const { createServer } = require('../../scripts/server.cjs');
 const { verifySeiHomepage, verifyPublicJourneys } = require('../../scripts/verify-production.cjs');
 const { publicFiles } = require('../../scripts/sei-public-surface.cjs');
-const { publicPrimary } = require('../navigation-cases.json');
+const { productionPrimary } = require('../navigation-cases.json');
 
 let server;
 let baseURL;
@@ -37,13 +37,7 @@ test('Gemini public release verifier visits all 27 commercial destinations', asy
 });
 
 async function chooseLanguage(page, route) {
-  const picker = page.locator('.language-picker');
-  if (!await picker.count()) {
-    await page.getByRole('navigation', {name:'Talen', exact:true}).locator('a[href="' + route + '"]').click();
-    return;
-  }
-  await picker.locator('summary').click();
-  await picker.locator('a[href="' + route + '"]').click();
+  await page.locator('.gf-languages a[href="' + route + '"]').click();
 }
 
 test('SEI homepage reveals evidence by keyboard in all three languages', async ({page}) => {
@@ -111,36 +105,24 @@ test('old homepage language parameters reach the canonical locale', async ({page
 });
 
 const publicPagesWithMenu = publicFiles.filter(file => file.endsWith('index.html'));
-for (const [locale, links] of Object.entries(publicPrimary)) {
+for (const [locale, links] of Object.entries(productionPrimary)) {
   const localized = file => (/^(fr|en)\//.exec(file)?.[1] ?? 'nl') === locale;
   const cases = publicPagesWithMenu.filter(localized).map(file => '/' + file.slice(0, -'index.html'.length));
-  test('published pages offer Home, the primary sections and a contact action in ' + locale, async ({page}) => {
-    for (const [href] of links) {
+  test('published pages offer a home logo, six sections and a contact action in ' + locale, async ({page}) => {
+    const home = locale === 'nl' ? '/' : '/' + locale + '/';
+    for (const href of [home, ...links.map(([href]) => href)]) {
       const response = await page.request.get(new URL(href, baseURL).href);
       expect(response.status(), href).toBe(200);
     }
     for (const route of cases) {
       await page.goto(new URL(route, baseURL).href, {waitUntil:'domcontentloaded'});
-      const modern = page.getByRole('navigation', {name:'Hoofdmenu', exact:true, includeHidden:true});
-      if (await modern.count() && !await page.locator('.sections').count()) {
-        const items = modern.locator('a');
-        await expect(items).toHaveText(links.map(([, label]) => label));
-        expect(await items.evaluateAll(nodes => nodes.map(node => node.getAttribute('href')))).toEqual(links.map(([href]) => href));
-        await expect(page.getByRole('navigation', {name:'Talen', exact:true}).locator('a')).toHaveCount(2);
-        continue;
-      }
-      const items = page.locator('.sections a');
+      const items = page.locator('.gf-primary a, .gf-cta');
       await expect(items).toHaveText(links.map(([, label]) => label));
-      await expect(page.locator('.sections a.action')).toHaveAttribute('href', links.at(-1)[0]);
       expect(await items.evaluateAll(nodes => nodes.map(node => node.getAttribute('href')))).toEqual(links.map(([href]) => href));
-      const choices = page.locator('.language-picker summary');
-      await expect(page.locator('.language-options a')).toHaveText(['België - NL','Belgique - FR','Belgium - EN']);
-      const languageColors = await choices.evaluate(choice => ({
-        ink: getComputedStyle(choice).color,
-        background: getComputedStyle(choice.closest('header')).backgroundColor,
-      }));
-      const darkHeader = ['rgb(11, 37, 69)', 'rgb(16, 46, 80)', 'rgb(1, 26, 68)'].includes(languageColors.background);
-      expect(languageColors.ink).toBe(darkHeader ? 'rgb(255, 255, 255)' : 'rgb(11, 37, 69)');
+      await expect(page.locator('.gf-brand')).toHaveAttribute('href', home);
+      await expect(page.locator('.gf-languages a')).toHaveText(['NL','FR','EN']);
+      await expect(page.locator('.gf-languages [aria-current]')).toHaveText(locale.toUpperCase());
+      await expect(page.locator('.gf-top')).toHaveCSS('background-color', 'rgb(1, 26, 68)');
     }
   });
 }
@@ -162,7 +144,7 @@ const insightDestinations = ['/blog/', '/executive-journal/', '/visie/'];
 for (const path of insightDestinations) {
   test('Gemini Inzichten links to ' + path, async ({page}) => {
     await page.goto(new URL('/inzichten/',baseURL).href,{waitUntil:'commit'});
-    const destinations = page.getByRole('navigation',{name:'Redactionele bestemmingen',exact:true});
+    const destinations = page.locator('.gf-secondary');
     await expect(destinations.getByRole('link')).toHaveCount(insightDestinations.length);
     expect(await destinations.getByRole('link').evaluateAll(links => links.map(link => link.getAttribute('href')))).toEqual(insightDestinations);
     await destinations.locator('a[href="' + path + '"]').press('Enter');
@@ -173,13 +155,11 @@ for (const path of insightDestinations) {
 }
 
 async function visiblePrimaryNav(page) {
-  const legacyToggle = page.locator('.menu-toggle');
-  if (await legacyToggle.isVisible()) await legacyToggle.click();
-  const homeToggle = page.locator('header details.menu > summary');
-  if (await homeToggle.isVisible()) await homeToggle.click();
-  const geminiToggle = page.getByRole('button',{name:'Open menu',exact:true});
-  if (!await homeToggle.isVisible() && await geminiToggle.isVisible()) await geminiToggle.click();
-  return page.locator('header :is(.sections, nav[aria-label="Hoofdmenu"], nav[aria-label="Mobiel menu"]):visible');
+  const toggle = page.locator('.gf-drawer summary');
+  if (!await toggle.isVisible()) return page.locator('.gf-primary');
+  const drawer = page.locator('#gf-mobile-menu');
+  if (!await drawer.isVisible()) await toggle.click();
+  return drawer;
 }
 
 test('Blog opens all six localized executive case pages', async ({page}) => {
@@ -189,8 +169,8 @@ test('Blog opens all six localized executive case pages', async ({page}) => {
     const perspective = prefix === '/' ? '/inzichten/' : prefix + 'perspectives/';
     await (await visiblePrimaryNav(page)).locator('a[href="' + perspective + '"]').click();
     await expect(page).toHaveURL(new URL(perspective, baseURL).href);
-    await expect(page.locator('main .structure-card')).toHaveCount(3);
-    await page.locator('main .structure-card[href="' + prefix + 'blog/"]').click();
+    await expect(page.locator('.gf-secondary a')).toHaveCount(3);
+    await page.locator('.gf-secondary a[href="' + prefix + 'blog/"]').click();
     const overview = new URL(prefix + 'blog/', baseURL);
     await expect(page).toHaveURL(overview.href);
     const cards = page.locator('.blog-card');
@@ -216,15 +196,15 @@ test('Blog opens all six localized executive case pages', async ({page}) => {
 test('compact menu returns keyboard focus on Escape and opens the selected page', async ({page}) => {
   await page.setViewportSize({width:390,height:844});
   await page.goto(new URL('/en/', baseURL).href);
-  const toggle = page.locator('.menu-toggle');
+  const toggle = page.locator('.gf-drawer summary');
   await toggle.click();
   await page.keyboard.press('Escape');
   await expect(toggle).toBeFocused();
-  await expect(page.locator('#site-menu')).toBeHidden();
+  await expect(page.locator('#gf-mobile-menu')).toBeHidden();
   await toggle.click();
-  await page.locator('.sections a[href="/en/framework/"]').click();
+  await page.locator('#gf-mobile-menu a[href="/en/framework/"]').click();
   await expect(page).toHaveURL(new URL('/en/framework/',baseURL).href);
-  await expect(page.locator('#site-menu')).toBeHidden();
+  await expect(page.locator('#gf-mobile-menu')).toBeHidden();
 });
 
 test('Dutch leadership journey reaches the diagnosis, questions and email contact', async ({page}) => {
@@ -253,7 +233,7 @@ for (const [service, contact, lang, diagnosisTitle] of serviceContactCases) {
     });
     await page.goto(new URL(service, baseURL).href, {waitUntil:'domcontentloaded'});
     await expect(page.locator('#service-deliverables-title')).toBeVisible();
-    const gemini = await page.getByRole('navigation', {name:'Diensten', exact:true}).count() === 1;
+    const gemini = await page.locator('#root #diagnose-uitkomst').count() === 1;
     await expect(page.locator(gemini ? '#diagnose-uitkomst ul > li' : '.service-deliverables ul > li')).toHaveCount(3);
     const start = page.locator('#diagnose-start');
     await expect(start.locator('#diagnose-start-title')).toHaveText(diagnosisTitle);
@@ -284,8 +264,8 @@ for (const [service, contact, lang, diagnosisTitle] of serviceContactCases) {
     expect(success).toBeTruthy();
     await copy.click();
     await expect(page.locator('#copy-status')).toHaveText(success);
-    await expect(page.locator('.language-options a')).toHaveCount(3);
-    expect(await page.locator('.language-options a').evaluateAll(links =>
+    await expect(page.locator('.gf-languages a')).toHaveCount(3);
+    expect(await page.locator('.gf-languages a').evaluateAll(links =>
       links.map(link => link.getAttribute('href')))).toEqual(['/contact/', '/fr/contact/', '/en/contact/']);
   });
 }
@@ -303,57 +283,31 @@ for (const [service, contact, ...labels] of serviceSubmenuLocales) {
       test('the services submenu presents three offers at ' + service + ' ' + width + 'px', async ({page}) => {
         const anchors = serviceSubmenuAnchors;
         await page.goto(new URL(service, baseURL).href);
-        const offers = page.getByRole('navigation', {name:'Diensten', exact:true});
-        if (await offers.count()) {
-          const links = offers.getByRole('link');
-          await expect(links).toHaveText(labels);
-          expect(await links.evaluateAll(nodes => nodes.map(node => node.hash))).toEqual(anchors);
-          expect(await links.evaluateAll(nodes => nodes.every(node => node.getBoundingClientRect().height >= 44))).toBe(true);
-          for (const anchor of anchors) {
-            await offers.locator('a[href="' + anchor + '"]').press('Enter');
-            await expect(page).toHaveURL(new URL(service + anchor, baseURL).href);
-            await expect(page.locator(anchor)).toBeFocused();
-            await expect(page.locator(anchor)).toHaveAttribute('aria-pressed', 'true');
-          }
-          await page.locator('#diagnose-uitkomst a[href="#voorbeeldbeslisnota"]').click();
-          await expect(page).toHaveURL(new URL(service + '#voorbeeldbeslisnota', baseURL).href);
-          await page.locator('#diagnose-start a[href="' + contact + '"]').click();
-          await expect(page).toHaveURL(new URL(contact, baseURL).href);
-          return;
-        }
-        const nav = page.locator('header.top > .sei-topics');
-        await expect(page.locator('.sei-topics')).toHaveCount(1);
+        const nav = page.locator('.gf-secondary');
         await expect(nav).toBeInViewport();
-        if (width <= 1200) {
-          const toggle = page.locator('.menu-toggle');
-          await toggle.click();
-          await expect(nav).toBeHidden();
-          await toggle.press('Escape');
-          await expect(nav).toBeInViewport();
-        }
-        const links = nav.locator('a');
+        const links = nav.locator('a[href^="#dienst-"]');
         await expect(links).toHaveText(labels);
-        expect(await links.evaluateAll(nodes => nodes.map(node => node.getAttribute('href'))))
-          .toEqual(anchors);
+        expect(await links.evaluateAll(nodes => nodes.map(node => node.hash))).toEqual(anchors);
         expect(await links.evaluateAll(nodes => nodes.every(node =>
-          node.getBoundingClientRect().height >= 44 &&
-          node.offsetTop === nodes[0].offsetTop))).toBe(true);
+          node.getBoundingClientRect().height >= 44 && node.offsetTop === nodes[0].offsetTop))).toBe(true);
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
         if (width <= 390) {
-          const strip = nav.locator('.sei-topics-inner');
-          expect(await strip.evaluate(node => node.scrollWidth > node.clientWidth)).toBe(true);
+          expect(await nav.evaluate(node => node.scrollWidth > node.clientWidth)).toBe(true);
           await links.last().focus();
           await expect(links.last()).toBeInViewport({ratio:0.95});
-          expect(await strip.evaluate(node => node.scrollLeft)).toBeGreaterThan(0);
+          expect(await nav.evaluate(node => node.scrollLeft)).toBeGreaterThan(0);
         }
         for (const anchor of anchors) {
-          await nav.locator('a[href="' + anchor + '"]').press('Enter');
+          const link = nav.locator('a[href="' + anchor + '"]');
+          await link.press('Enter');
           await expect(page).toHaveURL(new URL(service + anchor, baseURL).href);
+          await expect(link).toHaveAttribute('aria-current', 'location');
           await expect(page.locator(anchor)).toBeFocused();
+          if (service === '/diensten/') await expect(page.locator(anchor)).toHaveAttribute('aria-pressed', 'true');
         }
         await page.locator('#diagnose-uitkomst a[href="#voorbeeldbeslisnota"]').click();
         await expect(page).toHaveURL(new URL(service + '#voorbeeldbeslisnota', baseURL).href);
-        await page.locator('#diagnose-start + .route-actions .action').click();
+        await page.locator(service === '/diensten/' ? '#diagnose-start a[href="/contact/"]' : '#diagnose-start + .route-actions .action').click();
         await expect(page).toHaveURL(new URL(contact, baseURL).href);
       });
     });
@@ -413,7 +367,7 @@ test('homepage entry points fit on the first mobile screen and precede the custo
     await page.setViewportSize({width:1440,height:900});
     await page.goto(new URL(route, baseURL).href);
     if (route === '/') {
-      const topics = page.getByRole('navigation',{name:'Directienavigatie',exact:true});
+      const topics = page.locator('.gf-secondary');
       const links = topics.getByRole('link');
       const anchors = ['#questions','#case','#techniques'];
       expect(await links.evaluateAll(nodes => nodes.map(node => node.hash))).toEqual(anchors);
@@ -428,9 +382,9 @@ test('homepage entry points fit on the first mobile screen and precede the custo
           expect(box.height).toBeGreaterThanOrEqual(44);
         }
         await expect(page.locator('.hero a[href="#contact"]')).toBeInViewport({ratio:1});
-        const toggle = page.locator('header details.menu > summary');
+        const toggle = page.locator('.gf-drawer summary');
         await toggle.press('Enter');
-        await expect(page.getByRole('navigation',{name:'Mobiel menu'})).toBeVisible();
+        await expect(page.locator('#gf-mobile-menu')).toBeVisible();
         await toggle.press('Escape');
         await expect(toggle).toBeFocused();
       }
@@ -443,8 +397,8 @@ test('homepage entry points fit on the first mobile screen and precede the custo
       await expect(page).toHaveURL(new URL('/visie/',baseURL).href);
       continue;
     }
-    const topics = page.locator('header.top > .sei-topics');
-    await expect(page.locator('.sei-topics')).toHaveCount(1);
+    const topics = page.locator('.gf-secondary');
+    await expect(page.locator('.gf-secondary')).toHaveCount(1);
     await expect(topics).toBeInViewport();
     const starts = page.locator('.hero-journeys a');
     await expect(starts).toHaveCount(3);
@@ -455,9 +409,9 @@ test('homepage entry points fit on the first mobile screen and precede the custo
       await page.goto(new URL(route, baseURL).href);
       await expect(starts).toHaveCount(3);
       await expect(topics).toBeInViewport();
-      const toggle = page.locator('.menu-toggle');
+      const toggle = page.locator('.gf-drawer summary');
       await toggle.click();
-      await expect(topics).toBeHidden();
+      await expect(page.locator('#gf-mobile-menu')).toBeVisible();
       await toggle.press('Escape');
       await expect(topics).toBeInViewport();
       await expect(page.locator('.hero a.action')).toBeInViewport({ratio:1});
@@ -517,7 +471,7 @@ test('execution leads with the reported ERP case before the worked example', asy
     await expect(section.locator('dt').last()).toHaveText(outcome);
     const opening = await section.locator('.lead').innerText();
     await expect(page.locator('#erp-resultaat ~ .route-band #outcome')).toBeVisible();
-    const jump = page.locator('.sei-topics a').first();
+    const jump = page.locator('.gf-secondary a').first();
     await expect(jump).toHaveAttribute('href', '#erp-resultaat');
     await jump.press('Enter');
     await expect(page).toHaveURL(new URL(prefix + 'uitvoering-resultaat/#erp-resultaat', baseURL).href);
@@ -567,12 +521,10 @@ for (const [prefix, label, phases, slug, services, challenges] of approachLocale
     const route = new URL(prefix + 'framework/',baseURL).href;
     await expect(page).toHaveURL(route);
     await expect((await visiblePrimaryNav(page)).locator('[aria-current="page"]')).toHaveText(label);
-    const legacyToggle = page.locator('.menu-toggle[aria-expanded="true"]');
-    const geminiToggle = page.getByRole('button',{name:'Sluit menu',exact:true});
-    if (await legacyToggle.isVisible()) await legacyToggle.press('Escape');
-    if (await geminiToggle.isVisible()) await geminiToggle.press('Escape');
+    const toggle = page.locator('.gf-drawer[open] summary');
+    if (await toggle.isVisible()) await toggle.press('Escape');
     if (prefix === '/') {
-      const topics = page.getByRole('navigation',{name:'Onderdelen van de werkwijze'});
+      const topics = page.locator('.gf-secondary');
       for (const [phase, anchor] of phases.map((name,index) => [name,['doel-scope','twee-sporen','proef-besluit'][index]])) {
         await topics.getByRole('link',{name:phase,exact:true}).press('Enter');
         await expect(page).toHaveURL(route + '#' + anchor);
@@ -606,7 +558,7 @@ for (const [prefix, label, phases, slug, services, challenges] of approachLocale
     const anchors = ['doel-scope', 'twee-sporen', 'proef-besluit'];
     for (const [index, anchor] of anchors.entries()) {
       const name = phases[index];
-      const topic = page.locator('.sei-topics').getByRole('link',{name,exact:true});
+      const topic = page.locator('.gf-secondary').getByRole('link',{name,exact:true});
       await topic.focus();
       await page.keyboard.press('Enter');
       await expect(page).toHaveURL(route + '#' + anchor);
@@ -640,9 +592,9 @@ for (const [prefix, label, phases, slug, services, challenges] of approachLocale
     await page.goto(route);
     await choices.first().press('Enter');
     await expect(page).toHaveURL(new URL(detail, baseURL).href);
-    await expect(page.locator('.sections [aria-current="true"]')).toHaveText(label);
+    await expect(page.locator('.gf-primary [aria-current="true"]')).toHaveText(label);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://grow-faster.be' + detail);
-    expect(await page.locator('.language-options a').evaluateAll(links => links.map(link => link.getAttribute('href')))).toEqual(
+    expect(await page.locator('.gf-languages a').evaluateAll(links => links.map(link => link.getAttribute('href')))).toEqual(
       approachLocales.map(([language, , , detailSlug]) => language + 'framework/' + detailSlug + '/'));
     await expect(page.locator('#dimensions ol.approach-model-steps > li')).toHaveCount(4);
     const suffix = prefix === '/' ? '' : '-' + prefix.split('/')[1];
@@ -686,8 +638,8 @@ test('Gemini Werkwijze gives keyboard access to context, diagnosis and intake', 
   await expect(page.locator('#strategy-request')).toBeVisible();
 });
 
-test('the official homepage logo keeps its header width on desktop and mobile', async ({page}) => {
-  for (const [width, logoWidth] of [[320, 160], [1440, 216]]) {
+test('the official logo stays legible within the single navigation row', async ({page}) => {
+  for (const [width, minLogoWidth, maxLogoWidth] of [[320, 80, 108], [1440, 186, 188]]) {
     await page.setViewportSize({width, height: 900});
     for (const route of ['/', '/uitdagingen/']) {
       await page.goto(new URL(route, baseURL).href);
@@ -695,7 +647,8 @@ test('the official homepage logo keeps its header width on desktop and mobile', 
       await expect(logo).toHaveAttribute('src', '/img/grow-faster-officieel.webp');
       await expect(logo).toBeVisible();
       const box = await logo.boundingBox();
-      expect(box.width).toBe(logoWidth);
+      expect(box.width).toBeGreaterThanOrEqual(minLogoWidth);
+      expect(box.width).toBeLessThanOrEqual(maxLogoWidth);
       expect(box.x + box.width).toBeLessThanOrEqual(width);
       expect(await logo.locator('xpath=ancestor::header').evaluate(header => header.scrollWidth - header.clientWidth))
         .toBeLessThanOrEqual(1);
@@ -708,7 +661,7 @@ for (const route of [...homeRoutes, '/uitdagingen/', '/tools/', '/tools/kmo-ai-k
   test(`public menu matches the logo background on ${route}`, async ({page}) => {
     await page.goto(new URL(route, baseURL).href, {waitUntil:'domcontentloaded'});
     const header = page.locator('header').first();
-    await expect(header).toHaveCSS('background-color', 'rgb(1, 26, 68)');
+    await expect(page.locator('.gf-top')).toHaveCSS('background-color', 'rgb(1, 26, 68)');
     if (homeRoutes.includes(route)) {
       await expect(header).toHaveCSS('border-bottom-width', '0px');
       await expect(header).toHaveCSS('box-shadow', 'none');
@@ -722,131 +675,83 @@ for (const route of [...homeRoutes, '/uitdagingen/', '/tools/', '/tools/kmo-ai-k
   });
 }
 
-test('the language selector sits alongside the logo above the mobile menu', async ({page}) => {
+test('the language selector and logo stay alongside the mobile menu', async ({page}) => {
   for (const width of [320,390]) {
     await page.setViewportSize({width,height:844});
     await page.goto(new URL('/framework/', baseURL).href);
-    const geminiLanguages = page.getByRole('navigation',{name:'Talen',exact:true});
-    const geminiToggle = page.getByRole('button',{name:'Open menu',exact:true});
-    if (await geminiToggle.isVisible()) {
-      const languageLinks = geminiLanguages.getByRole('link');
-      await expect(languageLinks).toHaveText(['FR','EN']);
-      for (const link of await languageLinks.all()) expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
-      const brand = await page.locator('header a[href="/"]').first().boundingBox();
-      const languages = await geminiLanguages.boundingBox();
-      expect(Math.abs(brand.y + brand.height / 2 - languages.y - languages.height / 2)).toBeLessThan(2);
-      await languageLinks.last().focus();
-      await page.keyboard.press('Tab');
-      await expect(geminiToggle).toBeFocused();
-      await geminiToggle.press('Enter');
-      await expect(page.getByRole('navigation',{name:'Mobiel menu'})).toBeVisible();
-      await page.getByRole('navigation',{name:'Mobiel menu'}).getByRole('link').first().press('Escape');
-      await expect(geminiToggle).toBeFocused();
-      await expect(page.getByRole('navigation',{name:'Mobiel menu'})).toBeHidden();
-      await chooseLanguage(page, '/fr/framework/');
-      await expect(page).toHaveURL(new URL('/fr/framework/',baseURL).href);
-      await chooseLanguage(page, '/en/framework/');
-      await expect(page).toHaveURL(new URL('/en/framework/',baseURL).href);
-      await page.goBack();
-      await expect(page).toHaveURL(new URL('/fr/framework/',baseURL).href);
-      continue;
+    const toggle = page.locator('.gf-drawer summary');
+    const links = page.locator('.gf-languages a');
+    const current = page.locator('.gf-languages [aria-current]');
+    await expect(links).toHaveText(['NL','FR','EN']);
+    for (const link of await links.all()) expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    const row = await page.locator('.gf-top').boundingBox();
+    for (const control of [page.locator('.gf-brand'), page.locator('.gf-home'), page.locator('.gf-cta'), toggle, ...await links.all()]) {
+      const box = await control.boundingBox();
+      expect(Math.abs(box.y + box.height / 2 - row.y - row.height / 2)).toBeLessThan(2);
     }
-    const toggle = page.locator('.menu-toggle');
-    const picker = page.locator('.language-picker');
-    const summary = picker.locator('summary');
-    const choices = picker.locator('.language-options');
-    const logo = await page.locator('.top .brand').boundingBox();
-    const language = await summary.boundingBox();
-    const hamburger = await toggle.boundingBox();
-    expect(Math.abs(logo.y + logo.height/2 - language.y - language.height/2)).toBeLessThan(2);
-    expect(language.y + language.height).toBeLessThanOrEqual(hamburger.y);
-    await expect(summary).toHaveCSS('min-height','44px');
-    expect(Math.round(language.height)).toBeGreaterThanOrEqual(44);
-    await expect(summary).toHaveText('België - NL');
-    await expect(choices).toBeHidden();
-    await summary.focus();
-    await page.keyboard.press('Enter');
-    await expect(choices).toBeVisible();
-    await expect(choices.locator('a')).toHaveText(['België - NL','Belgique - FR','Belgium - EN']);
-    await page.keyboard.press('Escape');
-    await expect(summary).toBeFocused();
-    await expect(choices).toBeHidden();
-    await summary.press('Enter');
-    await choices.locator('a').last().focus();
-    await page.keyboard.press('Tab');
+    await links.last().press('Tab');
     await expect(toggle).toBeFocused();
-    await expect(choices).toBeHidden();
+    await toggle.press('Enter');
+    await expect(page.locator('#gf-mobile-menu')).toBeVisible();
+    await page.locator('#gf-mobile-menu a').first().press('Escape');
+    await expect(toggle).toBeFocused();
+    await expect(page.locator('#gf-mobile-menu')).toBeHidden();
+    await expect(current).toHaveText('NL');
     await chooseLanguage(page, '/fr/framework/');
     await expect(page).toHaveURL(new URL('/fr/framework/',baseURL).href);
-    await expect(summary).toHaveText('Belgique - FR');
+    await expect(current).toHaveText('FR');
     await chooseLanguage(page, '/en/framework/');
     await expect(page).toHaveURL(new URL('/en/framework/',baseURL).href);
-    await expect(summary).toHaveText('Belgium - EN');
+    await expect(current).toHaveText('EN');
     await page.goBack();
-    await expect(summary).toHaveText('Belgique - FR');
+    await expect(current).toHaveText('FR');
   }
 });
 
-test('mobile menu shows the localized navigation, active section and close icon', async ({page}) => {
+test('mobile menu shows the localized navigation and active section', async ({page}) => {
   for (const width of [320,390]) {
     await page.setViewportSize({width,height:844});
     for (const route of ['/diensten/','/fr/framework/','/en/executive-journal/']) {
       await page.goto(new URL(route, baseURL).href);
-      const modern = page.getByRole('button', {name:'Open menu', exact:true});
-      if (await modern.count()) {
-        await modern.click();
-        const panel = page.getByRole('navigation', {name:'Mobiel menu'});
-        await expect(panel.locator('[aria-current=page]')).toHaveCount(1);
-        await expect(panel.locator('a')).toHaveCount(publicPrimary.nl.length);
-        for (const link of await panel.locator('a').all()) expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(48);
-        await page.getByRole('button', {name:'Sluit menu'}).click();
-        await expect(panel).toBeHidden();
-        continue;
-      }
-      const toggle = page.locator('.menu-toggle');
+      const toggle = page.locator('.gf-drawer summary');
       await toggle.click();
-      await expect(toggle.locator('span')).toBeVisible();
-      const panel = page.locator('#site-menu .sections');
-      const active = panel.locator('[aria-current]');
-      await expect(active).toHaveCount(1);
-      await expect(active).toHaveCSS('box-shadow', /inset/);
-      const bounds = await panel.boundingBox();
-      const rows = await panel.locator('a').evaluateAll(links =>
-        links.map(link => link.getBoundingClientRect().toJSON()));
+      const panel = page.locator('#gf-mobile-menu');
+      await expect(panel).toBeVisible();
+      await expect(panel.locator('[aria-current]')).toHaveCount(1);
+      await expect(panel.locator('[aria-current]')).toHaveCSS('box-shadow', /inset/);
       const locale = (await page.locator('html').getAttribute('lang')).split('-')[0];
-      expect(rows).toHaveLength(publicPrimary[locale].length);
+      const links = panel.locator('a');
+      await expect(links).toHaveText(productionPrimary[locale].slice(1, -1).map(([,label]) => label));
+      const bounds = await panel.boundingBox();
+      const rows = await links.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().toJSON()));
       rows.forEach((row,i) => {
         expect(row.x).toBe(rows[0].x);
         expect(row.width).toBe(rows[0].width);
         expect(row.x).toBeGreaterThan(bounds.x);
         expect(row.right).toBeLessThan(bounds.x + bounds.width);
         expect(row.height).toBeGreaterThanOrEqual(48);
-        if (i) expect(row.y).toBeGreaterThan(rows[i-1].bottom);
+        if (i) expect(row.y).toBeGreaterThanOrEqual(rows[i-1].bottom);
       });
       await toggle.click();
-      await expect(page.locator('#site-menu')).toBeHidden();
+      await expect(panel).toBeHidden();
     }
   }
 });
 
-test('Home and the logo lead to the same localized homepage', async ({page}) => {
-  await page.emulateMedia({reducedMotion:'reduce'});
-  for (const [home, label] of [['/', 'Home'], ['/fr/', 'Accueil'], ['/en/', 'Home']]) {
+test('Home stays visible beside the logo and opens the localized homepage', async ({page}) => {
+  for (const [home, label] of [['/','Home'], ['/fr/','Accueil'], ['/en/','Home']]) {
     for (const width of [320,1440]) {
       await page.setViewportSize({width,height:844});
       await page.goto(new URL(home + 'framework/', baseURL).href);
-      const toggle = page.locator('.menu-toggle');
-      if (await toggle.isVisible()) await toggle.click();
-      const modern = page.getByRole('navigation',{name:'Hoofdmenu',exact:true,includeHidden:true});
-      if (!await page.locator('.sections').count() && await modern.count() && width === 320) await page.getByRole('button',{name:'Open menu',exact:true}).click();
-      const homeLink = (await page.locator('.sections').count() ? page.locator('.sections a') : width === 320 ? page.getByRole('navigation',{name:'Mobiel menu'}).locator('a') : modern.locator('a')).first();
-      await expect(homeLink).toHaveText(label);
-      await expect(homeLink).toHaveAttribute('href', home);
-      await expect(page.locator('header a').first()).toHaveAttribute('href', home);
-      await homeLink.press('Enter');
+      const logo = page.locator('.gf-brand');
+      await expect(logo).toHaveAttribute('href', home);
+      const link = page.locator('.gf-home');
+      await expect(link).toBeVisible();
+      await expect(link).toHaveText(label);
+      await expect(link).toHaveAttribute('href', home);
+      await link.press('Enter');
       await expect(page).toHaveURL(new URL(home, baseURL).href);
-      const current = page.locator('.sections').count().then(count => count ? page.locator('.sections a[aria-current="page"]') : page.locator('#site-menu a[aria-current="page"]'));
-      await expect(await current).toHaveText(label);
+      await expect(link).toHaveAttribute('aria-current','page');
     }
   }
 });
@@ -858,7 +763,7 @@ test('portfolio challenges open from the homepage footer in all three languages'
     await page.locator('footer a[href="' + route + '"]').click();
     await expect(page).toHaveURL(new URL(route,baseURL).href);
     if (home === '/') {
-      const topics = page.getByRole('navigation',{name:'Uitdagingen op deze pagina'});
+      const topics = page.locator('.gf-secondary');
       const bottlenecks = page.locator('#knelpunten');
       const choices = bottlenecks.getByRole('button');
       await expect(choices).toHaveCount(5);
@@ -898,10 +803,10 @@ test('portfolio challenges open from the homepage footer in all three languages'
     const sections = page.locator('main > .challenge:not(#silent-killers, #dynamic-capabilities)');
     for (const section of await sections.all()) await expect(section.locator('dl dt')).toHaveCount(3);
     await page.locator('details.challenge-more > summary').click();
-    await page.locator('.sei-topics a[href="#haalbaarheid"]').click();
+    await page.locator('.gf-secondary a[href="#haalbaarheid"]').click();
     await expect(page).toHaveURL(new URL(route+'#haalbaarheid',baseURL).href);
     await expect(page.locator('#haalbaarheid .challenge-example')).toContainText(/180[\s\S]*168[\s\S]*184/);
-    const killersLink = page.locator('.sei-topics a[href="#silent-killers"]');
+    const killersLink = page.locator('.gf-secondary a[href="#silent-killers"]');
     await killersLink.focus();
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(new URL(route+'#silent-killers',baseURL).href);
@@ -915,7 +820,7 @@ test('portfolio challenges open from the homepage footer in all three languages'
     await expect(barriers.first()).toHaveAttribute('open','');
     await expect(barriers.first().getByRole('definition').first()).toBeVisible();
     await expect(killers.locator('.killer-figures a')).toHaveCount(4);
-    const dynamicLink = page.locator('.sei-topics a[href="#silent-killers"] + a[href="#dynamic-capabilities"]');
+    const dynamicLink = page.locator('.gf-secondary a[href="#silent-killers"] + a[href="#dynamic-capabilities"]');
     await expect(dynamicLink).toHaveText('Dynamic capabilities');
     await dynamicLink.focus();
     await page.keyboard.press('Enter');
@@ -925,7 +830,7 @@ test('portfolio challenges open from the homepage footer in all three languages'
     await expect(dynamic.locator('.capability-figure')).toHaveCount(3);
     await expect(dynamic.locator('meter[value="34.5"]')).toHaveCount(1);
     await expect(dynamic.locator('meter[value="65"]')).toHaveCount(1);
-    await page.locator('.sei-topics a[href="#opschalen"]').click();
+    await page.locator('.gf-secondary a[href="#opschalen"]').click();
     await expect(page).toHaveURL(new URL(route+'#opschalen',baseURL).href);
     await expect(page.locator('#opschalen table')).toContainText(/92\s*%.*78\s*%/s);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
@@ -933,36 +838,18 @@ test('portfolio challenges open from the homepage footer in all three languages'
   await chooseLanguage(page, '/fr/defis/');
   await expect(page).toHaveURL(new URL('/fr/defis/',baseURL).href);
 
-  for (const [width, columnGap] of [[1201, '20px'], [1440, '20px']]) {
+  for (const width of [1201,1440]) {
     await page.setViewportSize({width,height:850});
     for (const route of ['/uitdagingen/', '/fr/defis/', '/en/challenges/']) {
       await page.goto(new URL(route,baseURL).href);
       await page.evaluate(() => document.fonts.ready);
-      const controls = await page.locator('.top :is(.brand,.language-picker)').evaluateAll(nodes =>
-        nodes.map(node => {
-          const box = node.getBoundingClientRect();
-          return box.top + box.height / 2;
-        }));
-      if (route === '/uitdagingen/') {
-        const nav = await visiblePrimaryNav(page);
-        await expect(nav.getByRole('link')).toHaveCount(publicPrimary.nl.length);
-        const header = page.locator('header').first();
-        const box = await header.boundingBox();
-        const links = await nav.getByRole('link').evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().toJSON()));
-        expect(links.every(link => link.left >= box.x && link.right <= box.x + box.width)).toBe(true);
-        if (width === 1440) {
-          const centers = links.map(link => link.y + link.height / 2);
-          expect(Math.max(...centers) - Math.min(...centers)).toBeLessThan(2);
-        }
-        continue;
-      }
-      const menu = page.locator('#site-menu .sections');
-      await expect(menu).toHaveCSS('column-gap',columnGap);
-      const rows = await menu.locator('a').evaluateAll(links => links.map(link => link.offsetTop));
-      expect(new Set(rows).size).toBe(1);
-      expect(controls).toHaveLength(2);
-      expect((await menu.boundingBox()).y).toBeGreaterThan(Math.max(...controls));
-      expect(Math.max(...controls) - Math.min(...controls)).toBeLessThan(2);
+      const items = page.locator('.gf-brand, .gf-primary a, .gf-cta, .gf-languages a');
+      await expect(items).toHaveCount(12);
+      const centers = await items.evaluateAll(nodes => nodes.map(node => {
+        const box = node.getBoundingClientRect();
+        return box.top + box.height / 2;
+      }));
+      expect(Math.max(...centers) - Math.min(...centers)).toBeLessThan(2);
     }
   }
 });
@@ -995,7 +882,7 @@ test('process mining keeps its context across languages and displays distinct ph
     await expect(improvement.locator('p')).toHaveCount(3);
     await expect(page.locator('#procesverbetering + #procesbeeld')).toBeVisible();
     const parent = route === '/process-mining/' ? '/diensten/' : route.replace('process-mining/','services/');
-    await expect(page.locator('.sections [aria-current="true"]')).toHaveAttribute('href',parent);
+    await expect(page.locator('.gf-primary [aria-current="true"]')).toHaveAttribute('href',parent);
     const photos = page.locator('main img');
     await expect(photos).toHaveCount(3);
     for (const photo of await photos.all()) {
@@ -1084,17 +971,17 @@ test('the brand opens the locale homepage with an untinted hero photo', async ({
         else expect(photo.y).toBeGreaterThanOrEqual(copy.y + copy.height - 1);
         continue;
       }
-      const home = page.locator('.top .brand');
+      const home = page.locator('.gf-brand');
       await expect(home).toHaveAttribute('href', prefix);
       await home.click();
       await expect(page).toHaveURL(new URL(prefix,baseURL).href);
-      await expect(home).toHaveAttribute('aria-current','page');
+      await expect(page.locator('.gf-home')).toHaveAttribute('aria-current','page');
       const image = page.locator('.hero-photo');
       await expect(image).toHaveAttribute('src', '/img/sei-strategie-atomium.webp');
       await expect(image).toHaveAttribute('alt', /Atomium/);
       await expect.poll(() => image.evaluate(photo => photo.naturalWidth)).toBeGreaterThan(0);
       const layout = await page.evaluate(() => {
-        const header = document.querySelector('.top');
+        const header = document.querySelector('.gf-header');
         const hero = document.querySelector('.hero');
         const copy = document.querySelector('.hero-grid');
         const photo = document.querySelector('.hero-photo');
@@ -1134,18 +1021,12 @@ test('the navigation stays at the top while the page scrolls', async ({page}) =>
       await expect(header).toBeInViewport();
       expect(Math.abs((await header.boundingBox()).y)).toBeLessThan(1);
       if (width === 390) {
-        const legacyToggle = page.locator('.menu-toggle');
-        const summary = page.locator('header details.menu > summary');
-        const modernToggle = page.getByRole('button',{name:'Open menu',exact:true});
-        const toggle = await legacyToggle.isVisible() ? legacyToggle : await summary.isVisible() ? summary : modernToggle;
-        const hasToggle = await toggle.isVisible();
+        const toggle = page.locator('.gf-drawer summary');
         const navigation = await visiblePrimaryNav(page);
         await expect(navigation.getByRole('link').last()).toBeInViewport();
-        if (hasToggle) {
-          const close = toggle === modernToggle ? page.getByRole('button',{name:'Sluit menu',exact:true}) : toggle;
-          await close.click();
-          await expect(navigation).toHaveCount(0);
-        }
+        await toggle.click();
+        await expect(navigation).toBeHidden();
+        await expect(page.locator('.gf-drawer[open]')).toHaveCount(0);
       }
       await page.evaluate(() => window.scrollTo(0,0));
       await expect(header).toBeInViewport();
@@ -1197,13 +1078,13 @@ test('the Executive Journal offers the issue contents without the separate artic
     const perspectives = prefix === '/' ? '/inzichten/' : prefix + 'perspectives/';
     await (await visiblePrimaryNav(page)).locator('a[href="' + perspectives + '"]').click();
     await expect(page).toHaveURL(new URL(perspectives, baseURL).href);
-    await page.locator('main .structure-card[href="' + prefix + 'executive-journal/"]').click();
+    await page.locator('.gf-secondary a[href="' + prefix + 'executive-journal/"]').click();
     const journal = new URL(prefix + 'executive-journal/', baseURL);
     await expect(page).toHaveURL(journal.href);
     await expect(page.locator('html')).toHaveAttribute('lang', lang);
-    await expect(page.locator('#articles, .ej-short-article, .sei-topics a[href="#articles"]')).toHaveCount(0);
+    await expect(page.locator('#articles, .ej-short-article, .gf-secondary a[href="#articles"]')).toHaveCount(0);
 
-    const contentsLink = prefix === '/' ? page.getByRole('navigation',{name:'Navigatie in het maandblad'}).locator('a[href="#inhoud"]') : page.locator('.sei-topics').getByRole('link', {name:contents, exact:true});
+    const contentsLink = prefix === '/' ? page.locator('.gf-secondary').locator('a[href="#inhoud"]') : page.locator('.gf-secondary').getByRole('link', {name:contents, exact:true});
     await contentsLink.focus();
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(journal.href + '#inhoud');

@@ -104,7 +104,11 @@ test('the public server returns a neutral 404 for old addresses', async () => {
       assert.equal(response.status, 404, route);
       const body = await response.text();
       assert.match(body, /href="\/">Naar de SEI-homepage/);
-      assert.doesNotMatch(body, /<nav|<script|Orion|pilotgesprek|CMS/);
+      assert.match(body, /<header class="gf-header">[\s\S]*?<\/header>/);
+      const errorContent = body
+        .replace(/<header class="gf-header">[\s\S]*?<\/header>/, '')
+        .replace(/<script defer src="\/assets\/gf-navigation\.js\?v=[a-f0-9]{12}"><\/script>/, '');
+      assert.doesNotMatch(errorContent, /<nav|<script|Orion|pilotgesprek|CMS/);
     }
   } finally {
     server.closeAllConnections();

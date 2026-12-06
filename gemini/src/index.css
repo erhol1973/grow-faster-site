@@ -50,22 +50,11 @@
 
 html { scroll-padding-top: 6rem; }
 .evidence-band .shell { max-width: 90rem; margin-inline: auto; padding-inline: 1.5rem; }
-.skip-link {
-  position: fixed;
-  z-index: 60;
-  inset: .5rem auto auto .5rem;
-  background: white;
-  padding: .75rem 1rem;
-  transform: translateY(-150%);
-}
-.skip-link:focus { transform: none; }
 :where(a, button, input, select, textarea):focus-visible {
   outline: 2px solid #174b90;
   outline-offset: 3px;
 }
 header :where(a, button):focus-visible { outline-color: white; }
-.site-masthead { --masthead: #011a44; background: var(--masthead); }
-.site-masthead #mobile-site-menu { background: var(--masthead); }
 
 @media (max-width: 30rem) and (max-height: 42rem) {
   .executive-hero .hero-layout { padding-top: 1.25rem; gap: 1.5rem; }

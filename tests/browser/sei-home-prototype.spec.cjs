@@ -1025,7 +1025,8 @@ test('the navigation stays at the top while the page scrolls', async ({page}) =>
         const navigation = await visiblePrimaryNav(page);
         await expect(navigation.getByRole('link').last()).toBeInViewport();
         await toggle.click();
-        await expect(navigation).toHaveCount(0);
+        await expect(navigation).toBeHidden();
+        await expect(page.locator('.gf-drawer[open]')).toHaveCount(0);
       }
       await page.evaluate(() => window.scrollTo(0,0));
       await expect(header).toBeInViewport();

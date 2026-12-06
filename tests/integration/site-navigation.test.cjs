@@ -132,7 +132,13 @@ test('hoofdbalk blijft op één regel, met toetsenbordlade en veegbaar sublint',
       await toggle.press('Enter');
       await drawer.locator('a').last().press('Tab');
       await drawer.waitFor({state:'hidden'});
-      assert.ok(await page.locator('.gf-secondary a').first().evaluate(node => document.activeElement === node));
+      const focusedAfterDrawer = await page.evaluate(() => ({
+        tag: document.activeElement?.tagName,
+        href: document.activeElement?.getAttribute('href'),
+        className: document.activeElement?.className,
+      }));
+      assert.ok(await page.locator('.gf-secondary a').first().evaluate(node => document.activeElement === node),
+        'Focus na de menulade: ' + JSON.stringify(focusedAfterDrawer));
 
       const ribbon = page.locator('.gf-secondary');
       const bounds = await ribbon.boundingBox();

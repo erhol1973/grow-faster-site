@@ -204,7 +204,7 @@ export default function App({ activeRoute = resolveRouteFromLocation(), locales 
         event.preventDefault();
         setMobileMenuOpen(false);
         event.currentTarget.querySelector<HTMLButtonElement>('#mobile-menu-toggle')?.focus();
-      }} className="sticky top-0 z-40 border-b border-white/10 bg-[#0b2545]/95 text-white backdrop-blur-md print:hidden">
+      }} className="site-masthead sticky top-0 z-40 text-white print:hidden">
         <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-2 px-3 py-3.5 sm:gap-6 sm:px-6 lg:px-14">
           <a
             href="/"
@@ -266,7 +266,7 @@ export default function App({ activeRoute = resolveRouteFromLocation(), locales 
           <nav
             id="mobile-site-menu"
             aria-label="Mobiel menu"
-            className="border-t border-white/10 bg-[#0b2545] px-6 py-4 xl:hidden"
+            className="border-t border-white/10 px-6 py-4 xl:hidden"
           >
             <div className="flex flex-col gap-1">
                 {HEADER_ROUTES.map((item) => {

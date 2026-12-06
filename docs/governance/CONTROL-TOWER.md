@@ -60,6 +60,21 @@ Voor nieuwe taken:
 
 **Beveiliging:** geen klantdata, sleutels of privé-documentinhoud in publieke GitHub-issues of dit document. Orion is een private repository; publieke Grow Faster-documenten bevatten alleen veilige links en procesinformatie.
 
+### Productmetrics voor Commercial Foundation
+
+De Portfolio PO bespreekt wekelijks de dekking, open bewijs en eerstvolgende acties in het bestaande CPO-overzicht. Raadpleeg de goedgekeurde meetdefinities en beslispoorten in de interne canonieke backlog. De productreview registreert bron, periode, meetversie, eigenaar en bewijsstatus bij de bestaande bron.
+
+| Maatstaf | Gezaghebbend brontype | Meetmoment en rol |
+|---|---|---|
+| Intentie | Goedgekeurde geaggregeerde website-instrumentatie | Na maandafsluiting · PO Product |
+| Opgeslagen aanvraag | Bevestigde serveropslag in de afgeschermde intake | Na maandafsluiting · PO Product |
+| Ontvangen gesprek | Bestaand verkoopdossier met geverifieerde ontvangst | Na maandafsluiting · PO Klant |
+| Gekwalificeerde verkenning | Bestaand verkoopdossier met vastgelegde kwalificatie | Na maandafsluiting · PO Klant |
+| Betaalde diagnose | Bestaand verkoopdossier met bevestigd gesprek en bevoegd opdrachtbewijs | Na maandafsluiting voor het volume en na afloop van het opvolgvenster voor het cohort · PO Klant |
+| Klantwaarde | Samen goedgekeurde procesmeting, met tegenindicator | Bij beoordeling van de diagnose en beschikbare vergelijkbare meetperioden · PO Strategie |
+
+Sluit de maand in Europe/Brussels. Volg voor betaalde diagnoses bij de afzonderlijke cohortreview het goedgekeurde opvolgvenster. Rapporteer per teller **onbekend** wanneer bron of dekking ontbreekt. Een uitkomst van nul vraagt volledige geverifieerde dekking. Voeg geen dossiergegevens toe aan de rapportage.
+
 ## 6. Bekende verificatiepunten bij opzet (niet als actuele status gebruiken)
 
 - [PR #57](https://github.com/erhol1973/grow-faster-site/pull/57) was gemerged op 11 november 2026; CMS-productieacceptatie is daarvan te onderscheiden.

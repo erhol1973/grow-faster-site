@@ -52,7 +52,7 @@ if (reference) {
 } else {
   fs.writeFileSync(path.join(out,'404.html'),readRegularFile(path.join(root,'sei-not-found.html')));
   const navigationVersions = new Map(
-    ['assets/sei-shell.css', 'assets/sei-route-actions.css', 'assets/sei-homepage.css', 'assets/sei-structure.css', 'assets/framework-decision-flow.css'].map(file => [
+    ['assets/sei-shell.css', 'assets/sei-route-actions.css', 'assets/sei-homepage.css', 'assets/sei-structure.css', 'assets/framework-decision-flow.css', 'assets/orion-demo.css', 'assets/orion-demo.js'].map(file => [
       file, createHash('sha256').update(readRegularFile(path.join(out, file))).digest('hex').slice(0, 12)
     ])
   );
@@ -64,7 +64,9 @@ if (reference) {
       (link, prefix, asset, quote) => navigationVersions.has(asset)
         ? prefix + asset + '?v=' + navigationVersions.get(asset) + quote
         : link);
-    fs.writeFileSync(target, navigation.replaceNavigation(versioned, file, sharedNavigation));
+    const withDemoVersion = versioned.replace(/(<script\b[^>]*\bsrc="\/)(assets\/orion-demo\.js)(?:\?[^"]*)?(")/g,
+      (script, prefix, asset, quote) => prefix + asset + '?v=' + navigationVersions.get(asset) + quote);
+    fs.writeFileSync(target, navigation.replaceNavigation(withDemoVersion, file, sharedNavigation));
   }
 }
 for (const file of reference ? publicFiles.filter(file => file.endsWith('index.html') && files.includes(file)) : []) {

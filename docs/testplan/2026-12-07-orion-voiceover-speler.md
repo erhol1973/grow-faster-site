@@ -1,0 +1,5 @@
+## Orion: tweetalige voice-over en toegankelijke videospeler
+
+De sponsor leverde een Nederlandse en een Franse video zonder muziek en vroeg om bediening in de video met afspelen, geluid, tijd, transcript, ondertiteling en volledig scherm. De Nederlandse en Franse audioversies zijn selecteerbaar; ondertitels en tijdgestempeld transcript volgen de gekozen taal. De tekst bij de film blijft beschikbaar en de filmtoelichting begrenst het getoonde toekomstbeeld.
+
+Controleer de integriteit van beide aangeleverde videobestanden, lokale transcriptie en tijdstempels in beide talen. Toets op desktop en mobiel afspelen, pauzeren, volume en dempen, tijd en positie, taalwissel, synchronisatie van tekst en ondertiteling, openen en sluiten van transcript en volledig scherm, toetsenbord en terugval zonder JavaScript. Controleer ook opnieuw de Orion-demo, navigatie, CI en onafhankelijke review. Automatische transcriptie moet nog auditief worden nagekeken voordat deze als definitief releasebewijs kan gelden.

@@ -1,3 +1,4 @@
+.sr-only {position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .route-actions {display:flex;align-items:center;flex-wrap:wrap;gap:.5rem 1.25rem}
 .route-actions {margin-top:1.2rem}
 .route-next {padding-block:1.5rem 2.5rem}

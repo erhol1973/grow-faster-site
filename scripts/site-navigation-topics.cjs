@@ -16,6 +16,7 @@ const topics = {
   "/tools/orion/": [
     ["#probleem","Het probleem"],
     ["#werking","Zo werkt Orion"],
+    ["#prototype","Interactieve demonstratie"],
     ["#regels","Vijf regels"],
     ["#vergelijking","Vergelijking"]
   ],

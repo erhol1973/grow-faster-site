@@ -30,6 +30,10 @@ test('Orion-afbeelding vergroot op de pagina en video staat voor de demo met toe
   await expect(page.locator('#regels img')).toHaveCount(0);
   const video = page.locator('#orion-film');
   await expect(video).toBeVisible();
+  await expect(page.locator('.orion-film figcaption')).toContainText('vooraf als tekst klaargezet');
+  await page.getByText('Lees de tekst bij de video').click();
+  await expect(page.locator('.orion-film-text')).toContainText('De kwaliteitsmanager beslist');
+  await expect(page.locator('#regels')).toContainText('In deze simulatie');
   expect(await video.evaluate((e, prototype) => Boolean(e.compareDocumentPosition(prototype) & Node.DOCUMENT_POSITION_FOLLOWING), await page.locator('#prototype').elementHandle())).toBe(true);
   await expect(video).not.toHaveAttribute('controls', '');
   const mute = page.getByRole('button', {name:'Geluid uit'});

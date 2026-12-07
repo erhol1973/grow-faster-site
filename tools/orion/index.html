@@ -26,7 +26,7 @@
   <link rel="stylesheet" href="/assets/sei-content.css">
   <link rel="stylesheet" href="/assets/orion-demo.css?v=20261207-2">
   <script defer src="/assets/orion-demo.js?v=20261207-1"></script>
-  <script defer src="/assets/orion-film-controls.js?v=1"></script>
+  <script defer src="/assets/orion-film-controls.js?v=2"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://grow-faster.be/tools/orion/#webpage","url":"https://grow-faster.be/tools/orion/","name":"Orion: klantvragenlijsten invullen vanuit uw eigen documenten","description":"Orion helpt voedingsbedrijven om klantvragenlijsten in te vullen. Het zoekt in uw documenten en toont bij elk voorstel de bron. Uw team controleert de antwoorden.","inLanguage":"nl-BE","isPartOf":{"@id":"https://grow-faster.be/#website"},"publisher":{"@id":"https://grow-faster.be/#organization"}},{"@type":"SoftwareApplication","name":"Orion","applicationCategory":"BusinessApplication","description":"Orion helpt voedingsbedrijven om klantvragenlijsten in te vullen. Het zoekt in uw documenten en toont bij elk voorstel de bron. Uw team controleert de antwoorden.","url":"https://grow-faster.be/tools/orion/"}]}</script>
 </head>
 <body>
@@ -51,15 +51,16 @@
   </header>
   <main id="top" tabindex="-1">
 
-    <section class="shell route-intro">
+    <div class="orion-hero"><section class="shell route-intro">
       <div>
         <p>Voor kwaliteitsteams in voedingsbedrijven</p>
-        <h1>De vragenlijst van uw klant, ingevuld vanuit uw eigen documenten.</h1>
+        <h1>Klantvragenlijsten ingevuld vanuit uw eigen documenten.</h1>
         <p class="lead">Een retailer vraagt hoe u allergenen beheert. Een afnemer wil uw certificaten en uw traceerprocedure. Orion zoekt in uw eigen documenten en toont bij elk voorstel de bron. Uw team controleert het antwoord en beslist wat het verstuurt. Geen bron, geen antwoord.</p>
         <div class="route-actions"><a class="action" href="/contact/">Bespreek een demo op uw eigen vragenlijst</a> <a href="#werking">Bekijk hoe het werkt</a></div>
       </div>
-      <div class="orion-preview"><img src="/img/orion-demo-vragenlijsten-detail.webp" width="1280" height="540" alt="Fictieve klantvragenlijst in Orion" loading="eager" fetchpriority="high"><a href="/img/orion-demo-vragenlijsten-detail.webp" target="_blank" rel="noopener">Vergroot de vragenlijst (opent in nieuw tabblad) ↗</a><p>Kies een voorbeeldvraag</p><a href="#prototype" data-demo-question="allergen" aria-label="Open de voorbeeldvraag over allergenen in de demonstratie">Bevat het tarwebrood gluten? →</a><a href="#prototype" data-demo-question="pest">Hoe vaak controleert u op ongedierte? →</a><a href="#prototype" data-demo-question="missing">Wat is de herkomst van de verpakking? →</a></div>
-    </section>
+      <div class="orion-preview"><img src="/img/orion-demo-vragenlijsten-detail.webp" width="1280" height="540" alt="Fictieve klantvragenlijst in Orion" loading="eager" fetchpriority="high"><a class="orion-enlarge" href="/img/orion-demo-vragenlijsten-detail.webp" target="_blank" rel="noopener" data-orion-enlarge>Vergroot de vragenlijst ↗</a><p>Kies een voorbeeldvraag</p><div class="orion-example-links"><a href="#prototype" data-demo-question="allergen" aria-label="Open de voorbeeldvraag over allergenen in de demonstratie"><span>Allergeen</span>Bevat het tarwebrood gluten? →</a><a href="#prototype" data-demo-question="pest"><span>Verlopen bron</span>Hoe vaak controleert u op ongedierte? →</a><a href="#prototype" data-demo-question="missing"><span>Ontbrekende bron</span>Wat is de herkomst van de verpakking? →</a></div></div>
+    </section></div>
+    <dialog class="orion-lightbox" aria-labelledby="orion-lightbox-title"><div><h2 id="orion-lightbox-title">Fictieve vragenlijsten in Orion</h2><button type="button" data-orion-close aria-label="Vergroting sluiten">Sluiten ×</button></div><img src="/img/orion-demo-vragenlijsten-detail.webp" width="1280" height="540" alt="Fictieve vragenlijsten in Orion, met twee voorbeelden"></dialog>
 
     <section id="probleem" class="shell editorial route-row" tabindex="-1" aria-labelledby="probleem-h">
       <img src="/img/orion-kwaliteit-vragenlijst-960.webp" srcset="/img/orion-kwaliteit-vragenlijst-480.webp 480w, /img/orion-kwaliteit-vragenlijst-960.webp 960w" sizes="(min-width:761px) 48vw, 94vw" width="960" height="640" loading="lazy" alt="Kwaliteitsverantwoordelijke vult een klantvragenlijst in Excel in, met specificaties ernaast">
@@ -74,7 +75,6 @@
       <div class="shell">
         <h2 id="werking-h">Zo werkt Orion</h2>
         <p class="lead">Vier stappen. Orion doet het zoek- en overtypwerk. De beslissing blijft bij u.</p>
-        <p>De interactieve demonstratie hieronder gebruikt uitsluitend fictieve gegevens en levert een CSV-voorbeeld; ze verwerkt geen echt Excel-bestand.</p>
         <ol>
           <li><h3><a href="#prototype" data-demo-step="1">U bepaalt de bronnen.</a></h3><p>U zet de documenten die u goedkeurt in het bronnenregister, met versie, vervaldatum en de naam van wie ze heeft goedgekeurd.</p></li>
           <li><h3><a href="#prototype" data-demo-step="2">U laadt de vragenlijst op.</a></h3><p>U start met het Excel-bestand dat uw klant heeft gestuurd.</p></li>
@@ -82,6 +82,20 @@
           <li><h3><a href="#prototype" data-demo-step="4">U keurt goed en verstuurt.</a></h3><p>U krijgt hetzelfde Excel-bestand terug, ingevuld en leesbaar opgemaakt. Orion verstuurt nooit zelf iets naar uw klant.</p></li>
         </ol>
       </div>
+    </section>
+
+    <section class="shell orion-film" aria-labelledby="orion-film-title">
+      <h2 id="orion-film-title">Bekijk hoe Orion werkt</h2>
+      <figure>
+        <video id="orion-film" controls preload="none" playsinline width="1600" height="900" poster="/img/orion-werking-nl.webp" aria-label="Film: zo werkt Orion in vier stappen">
+          <source src="/media/orion-werking-nl.mp4" type="video/mp4">
+        </video>
+        <div class="orion-film-controls" hidden>
+          <button type="button" data-film-play>Film afspelen</button>
+          <label>Positie in de film <input type="range" data-film-position min="0" max="1000" value="0" aria-label="Positie in de film"></label>
+          <button type="button" data-film-sound aria-pressed="false">Geluid uit</button>
+        </div>
+      </figure>
     </section>
 
     <section id="prototype" class="shell orion-demo-section" tabindex="-1" aria-labelledby="prototype-title">
@@ -102,7 +116,6 @@
           <div><dt>Aansprakelijkheid is mensenwerk.</dt><dd>Vragen over aansprakelijkheid, vrijwaring of auditkosten gaan altijd naar een mens. Orion doet daar geen voorstel. <a href="#prototype" data-demo-question="legal">Bekijk in de demonstratie</a></dd></div>
           <div><dt>Alles in het logboek.</dt><dd>U ziet later terug welk antwoord uit welk document kwam, wie het heeft goedgekeurd en wanneer. <a href="#prototype" data-demo-step="4">Bekijk in de demonstratie</a></dd></div>
         </dl>
-        <p>In de fictieve demonstratie wordt een verlopen voorbeeldbron steeds eerst opnieuw gevalideerd. De definitieve productregel wordt nog afgestemd.</p>
       </div>
     </section>
 
@@ -124,36 +137,27 @@
       </div>
     </section>
 
-    <section class="shell editorial route-row">
+    <section class="shell editorial route-row orion-contact">
       <div>
-        <h2>Benieuwd of Orion past bij uw vragenlijsten?</h2>
-        <p>We bekijken samen een echte vragenlijst van uw klant en tonen hoe Orion die zou invullen.</p>
+        <h2>Ontdek Orion met uw eigen vragenlijst.</h2>
+        <p>Bespreek vrijblijvend hoe Orion uw team kan helpen bij een vragenlijst van uw klant.</p>
+        <p>Uw team houdt de controle over antwoorden en bronnen. Deel geen vertrouwelijke gegevens via dit formulier.</p>
+        <div class="route-actions"><a href="/contact/">Of neem contact met ons op</a></div>
+      </div>
+      <div class="orion-contact-form">
         <form id="strategy-request" class="orion-request" hidden data-success="Uw aanvraag is ontvangen. We antwoorden op het opgegeven e-mailadres." data-error="We konden de ontvangst niet bevestigen. Probeer opnieuw of gebruik de contactpagina hieronder.">
           <label for="reply-email">Uw e-mailadres</label>
           <input id="reply-email" name="reply_email" type="email" autocomplete="email" required maxlength="254">
           <label for="strategy-question">Uw vraag over een Orion-demonstratie</label>
           <textarea id="strategy-question" name="question" rows="3" required maxlength="2000"></textarea>
           <p>Deel hier geen vertrouwelijke of gevoelige gegevens. Uw gegevens gebruiken we om uw aanvraag te beantwoorden.</p>
-          <button class="action" type="submit">Vraag een gesprek aan</button>
+          <button class="action" type="submit">Bespreek een demo op uw eigen vragenlijst</button>
         </form>
         <p id="request-status" role="status" aria-live="polite" tabindex="-1"></p>
-        <div class="route-actions"><a class="action" href="/contact/">Bespreek uw strategisch doel</a></div>
       </div>
     </section>
 
-    <section class="shell orion-film" aria-labelledby="orion-film-title">
-      <h2 id="orion-film-title">Bekijk hoe Orion werkt</h2>
-      <figure>
-        <video id="orion-film" controls preload="none" playsinline width="1600" height="900" poster="/img/orion-werking-nl.webp" aria-label="Film: zo werkt Orion in vier stappen">
-          <source src="/media/orion-werking-nl.mp4" type="video/mp4">
-        </video>
-        <div class="orion-film-controls" hidden>
-          <button type="button" data-film-play>Film afspelen</button>
-          <label>Positie in de film <input type="range" data-film-position min="0" max="1000" value="0" aria-label="Positie in de film"></label>
-          <button type="button" data-film-sound aria-pressed="false">Geluid uit</button>
-        </div>
-      </figure>
-    </section>
+
 
   </main>
   <footer class="bottom">

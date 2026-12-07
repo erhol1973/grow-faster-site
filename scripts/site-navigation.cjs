@@ -40,7 +40,7 @@ function sectionLinks(route, parent, section, isStatic) {
   const linksFor = (path) => (isStatic ? staticTopics[path] : undefined) ?? topics[path] ?? [];
   const own = linksFor(route);
   // Tools and Insights keep sibling destinations visible on their child pages.
-  const keepSiblings = section === 'insights' || section === 'tools';
+  const keepSiblings = (section === 'insights' || section === 'tools') && route !== '/tools/orion/';
   const inherited = parent && parent !== route && (keepSiblings || !own.length)
     ? linksFor(parent).map(([href, label]) => [href.startsWith('#') ? parent + href : href, label])
     : [];

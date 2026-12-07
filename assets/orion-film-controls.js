@@ -1,4 +1,12 @@
 (() => {
+  const enlarge = document.querySelector('[data-orion-enlarge]');
+  const dialog = document.querySelector('.orion-lightbox');
+  if (enlarge && dialog && typeof dialog.showModal === 'function') {
+    enlarge.addEventListener('click', event => { event.preventDefault(); dialog.showModal(); });
+    dialog.querySelector('[data-orion-close]')?.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+    dialog.addEventListener('close', () => enlarge.focus());
+  }
   const video = document.querySelector('#orion-film');
   const controls = document.querySelector('.orion-film-controls');
   if (!video || !controls) return;

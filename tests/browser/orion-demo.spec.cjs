@@ -12,18 +12,25 @@ test.afterAll(async () => {
   server.closeAllConnections();
   await new Promise(resolve => server.close(resolve));
 });
-test('Orion-afbeelding is volledig en video staat onderaan met toegankelijke bediening', async ({page}) => {
+test('Orion-afbeelding vergroot op de pagina en video staat voor de demo met toegankelijke bediening', async ({page}) => {
   await page.goto(base + '/tools/orion/');
   const image = page.locator('.orion-preview img');
   await expect(image).toBeVisible();
   const size = await image.evaluate(e => ({width:e.clientWidth, height:e.clientHeight, naturalWidth:e.naturalWidth, naturalHeight:e.naturalHeight, fit:getComputedStyle(e).objectFit}));
   expect(size.fit).toBe('contain');
   expect(Math.abs(size.width / size.height - size.naturalWidth / size.naturalHeight)).toBeLessThan(0.03);
-  await expect(page.getByRole('link', {name:/Vergroot de vragenlijst/})).toHaveAttribute('href', '/img/orion-demo-vragenlijsten-detail.webp');
+  const enlarge = page.getByRole('link', {name:/Vergroot de vragenlijst/});
+  await expect(enlarge).toHaveAttribute('href', '/img/orion-demo-vragenlijsten-detail.webp');
+  await enlarge.click();
+  await expect(page.getByRole('dialog', {name:'Fictieve vragenlijsten in Orion'})).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(enlarge).toBeFocused();
+  await expect(page.locator('.gf-secondary a')).toHaveCount(5);
   await expect(page.locator('#regels img')).toHaveCount(0);
   const video = page.locator('#orion-film');
   await expect(video).toBeVisible();
-  expect(await page.locator('#vergelijking').evaluate((e, v) => Boolean(e.compareDocumentPosition(v) & Node.DOCUMENT_POSITION_FOLLOWING), await video.elementHandle())).toBe(true);
+  expect(await video.evaluate((e, prototype) => Boolean(e.compareDocumentPosition(prototype) & Node.DOCUMENT_POSITION_FOLLOWING), await page.locator('#prototype').elementHandle())).toBe(true);
   await expect(video).not.toHaveAttribute('controls', '');
   const mute = page.getByRole('button', {name:'Geluid uit'});
   await mute.click();
@@ -95,7 +102,10 @@ test('fictieve vierstapsdemo bewaakt bronnen, menselijke controle en CSV-export'
   await expect(demo.getByRole('textbox', {name:'Antwoord'})).toHaveValue('');
   await demo.getByRole('button', {name:'2 Vragenlijst'}).click();
   await demo.getByLabel('Of selecteer een lokaal Excel- of CSV-bestand').setInputFiles({name:'vertrouwelijk.csv',mimeType:'text/csv',buffer:Buffer.from('niet inlezen')});
-  await expect(demo.getByText(/inhoud wordt niet gelezen/)).toBeVisible();
+  await expect(demo.getByRole('status')).toContainText('inhoud wordt niet gelezen');
+  const transfer = await page.evaluateHandle(() => {const data = new DataTransfer();data.items.add(new File(['fictief'], 'voorbeeld.csv', {type:'text/csv'}));return data;});
+  await demo.locator('.orion-file').dispatchEvent('drop', {dataTransfer:transfer});
+  await expect(demo.getByRole('status')).toContainText('Bestandsselectie gesimuleerd');
   expect(outbound).toEqual([]);
 });
 test('demonstratie blijft bereikbaar en binnen het scherm op mobiel en desktop', async ({page}) => {
@@ -104,6 +114,7 @@ test('demonstratie blijft bereikbaar en binnen het scherm op mobiel en desktop',
     await page.goto(base + '/tools/orion/');
     await expect(page.locator('#orion-demo-root nav')).toBeVisible();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+    expect(await page.locator('.orion-demo-content section').evaluate(e => e.getBoundingClientRect().right)).toBeLessThanOrEqual(width);
     await expect(page.locator('.gf-secondary').getByRole('link', {name:'Interactieve demonstratie'})).toBeAttached();
     await expect(page.locator('link[href*="/assets/orion-demo.css"]')).toHaveAttribute('href', /\?v=[0-9a-f]{12}$/);
     await expect(page.locator('script[src*="/assets/orion-demo.js"]')).toHaveAttribute('src', /\?v=[0-9a-f]{12}$/);
@@ -157,11 +168,11 @@ test('demo-aanvraag gebruikt het bestaande gevalideerde contactpad en bewaart in
   await expect(form).toBeVisible();
   await form.getByLabel('Uw e-mailadres').fill('voorbeeld@example.test');
   await form.getByLabel('Uw vraag over een Orion-demonstratie').fill('Ik wil de fictieve demonstratie bespreken.');
-  await form.getByRole('button', {name:'Vraag een gesprek aan'}).click();
+  await form.getByRole('button', {name:'Bespreek een demo op uw eigen vragenlijst'}).click();
   await expect(page.locator('#request-status')).toContainText('niet bevestigen');
   await expect(form.getByLabel('Uw e-mailadres')).toHaveValue('voorbeeld@example.test');
   success = true;
-  await form.getByRole('button', {name:'Vraag een gesprek aan'}).click();
+  await form.getByRole('button', {name:'Bespreek een demo op uw eigen vragenlijst'}).click();
   await expect(page.locator('#request-status')).toContainText('Uw aanvraag is ontvangen');
   await expect(form).toBeHidden();
 });

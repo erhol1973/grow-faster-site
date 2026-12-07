@@ -1,0 +1,30 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.540 line:75%
+Le questionnaire client et les documents
+internes arrivent dans Orion.
+
+00:00:04.500 --> 00:00:07.040 line:75%
+Orion lit les fichiers et en extrait les
+questions.
+
+00:00:08.960 --> 00:00:12.600 line:75%
+Pour chaque question, Orion cherche des
+preuves dans les sources à jour.
+
+00:00:13.600 --> 00:00:16.620 line:75%
+À partir de ces preuves, Orion propose une
+réponse.
+
+00:00:18.840 --> 00:00:21.600 line:75%
+Des règles vérifient les sources et
+signalent les risques.
+
+00:00:23.540 --> 00:00:27.920 line:75%
+Le responsable qualité examine les
+propositions et décide quelle réponse
+valider.
+
+00:00:28.940 --> 00:00:32.560 line:75%
+Seules les réponses validées sont ajoutées
+au fichier Excel d'origine.

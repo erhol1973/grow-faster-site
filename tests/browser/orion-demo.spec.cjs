@@ -41,15 +41,36 @@ test('Orion-afbeelding vergroot op de pagina en video staat voor de demo met toe
   await expect(page.locator('#regels')).toContainText('In deze simulatie');
   expect(await video.evaluate((e, prototype) => Boolean(e.compareDocumentPosition(prototype) & Node.DOCUMENT_POSITION_FOLLOWING), await page.locator('#prototype').elementHandle())).toBe(true);
   await expect(video).not.toHaveAttribute('controls', '');
-  await expect(page.locator('[data-film-sound]')).toHaveCount(0);
-  await expect(video.locator('source')).toHaveAttribute('src', '/media/orion-werking-nl-stil.mp4');
+  await expect(video.locator('source')).toHaveAttribute('src', '/media/orion-voiceover-nl.mp4');
   await page.getByRole('button', {name:'Film afspelen'}).click();
   await expect(page.getByRole('button', {name:'Pauzeren'})).toBeVisible();
-  await expect(page.getByRole('slider', {name:'Positie in de film'})).toBeEnabled();
+  await expect(page.getByRole('slider', {name:'Positie in de film'})).toBeEnabled({timeout:15000});
   const audioTracks = await video.evaluate(e => typeof e.captureStream === 'function' ? e.captureStream().getAudioTracks().length : null);
-  if (audioTracks !== null) expect(audioTracks).toBe(0);
+  if (audioTracks !== null) expect(audioTracks).toBeGreaterThan(0);
   await page.getByRole('button', {name:'Pauzeren'}).click();
   await expect(page.getByRole('button', {name:'Film afspelen'})).toBeVisible();
+  await page.getByRole('button', {name:'Geluid uitschakelen'}).click();
+  await expect(page.getByRole('button', {name:'Geluid inschakelen'})).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', {name:'Ondertiteling inschakelen'}).click();
+  await expect(page.getByRole('button', {name:'Ondertiteling uitschakelen'})).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', {name:'In deze video'}).click();
+  await expect(page.locator('[data-film-transcript-list] li')).toHaveCount(7);
+  await expect(page.locator('[data-film-transcript-list]')).toContainText('klantvragenlijst');
+  await page.locator('[data-film-transcript-list] li').nth(1).getByRole('button').click();
+  await expect.poll(()=>video.evaluate(e=>e.currentTime)).toBeGreaterThan(4);
+  await page.getByRole('button', {name:'Transcript sluiten'}).click();
+  await page.getByLabel('Taal van de video').selectOption('fr');
+  await expect.poll(()=>video.evaluate(e=>e.currentSrc)).toContain('/media/orion-voiceover-fr.mp4');
+  await page.getByRole('button', {name:'In deze video'}).click();
+  await expect(page.locator('[data-film-transcript-list] li')).toHaveCount(7);
+  await expect(page.locator('[data-film-transcript-list]')).toContainText('questionnaire client');
+  await page.getByRole('button', {name:'Transcript sluiten'}).click();
+  const fullscreen = page.getByRole('button', {name:'Volledig scherm', exact:true});
+  if (await fullscreen.isVisible()) {
+    await fullscreen.click();
+    await expect(page.getByRole('button', {name:'Volledig scherm afsluiten'})).toBeVisible();
+    await page.getByRole('button', {name:'Volledig scherm afsluiten'}).click();
+  }
 });
 test('video behoudt browserbediening zonder JavaScript', async ({browser}) => {
   const context = await browser.newContext({javaScriptEnabled:false});
@@ -57,7 +78,18 @@ test('video behoudt browserbediening zonder JavaScript', async ({browser}) => {
   await page.goto(base + '/tools/orion/');
   await expect(page.locator('#orion-film')).toHaveAttribute('controls', '');
   await expect(page.locator('.orion-film-controls')).toBeHidden();
+  const frVideo = page.locator('video[lang="fr"]');
+  await expect(frVideo).toHaveAttribute('controls', '');
+  await expect(frVideo.locator('track')).toHaveAttribute('src', '/media/orion-voiceover-fr.vtt');
   await context.close();
+});
+test('transcript springt ook vóór afspelen naar de gekozen passage', async ({page}) => {
+  await page.goto(base + '/tools/orion/');
+  await page.getByRole('button', {name:'In deze video'}).click();
+  const entries = page.locator('[data-film-transcript-list] li');
+  await expect(entries).toHaveCount(7);
+  await entries.nth(1).getByRole('button').click();
+  await expect.poll(()=>page.locator('#orion-film').evaluate(e=>e.currentTime)).toBeGreaterThan(4);
 });
 test('fictieve vierstapsdemo bewaakt bronnen, menselijke controle en CSV-export', async ({page}) => {
   const outbound = [];
@@ -128,6 +160,15 @@ test('demonstratie blijft bereikbaar en binnen het scherm op mobiel en desktop',
     expect(Math.abs(film.x)).toBeLessThanOrEqual(1);
     expect(Math.abs(film.width - width)).toBeLessThanOrEqual(1);
     expect(Math.abs(film.width / film.height - 16 / 9)).toBeLessThan(0.02);
+    if (width <= 390) {
+      const controls = await page.locator('.orion-film-controls').boundingBox();
+      expect(controls.y).toBeGreaterThanOrEqual(film.y + film.height - 1);
+      await page.getByRole('button', {name:'In deze video'}).click();
+      await expect(page.locator('[data-film-transcript-list] li')).toHaveCount(7);
+      const panel = await page.locator('#orion-film-transcript').boundingBox();
+      expect(panel.height).toBeGreaterThanOrEqual(180);
+      await page.getByRole('button', {name:'Transcript sluiten'}).click();
+    }
     await expect(page.locator('.gf-secondary').getByRole('link', {name:'Interactieve demonstratie'})).toBeAttached();
     await expect(page.locator('link[href*="/assets/orion-demo.css"]')).toHaveAttribute('href', /\?v=[0-9a-f]{12}$/);
     await expect(page.locator('script[src*="/assets/orion-demo.js"]')).toHaveAttribute('src', /\?v=[0-9a-f]{12}$/);

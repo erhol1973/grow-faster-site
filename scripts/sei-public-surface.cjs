@@ -77,6 +77,11 @@ const orionToolAssets = [
   'img/orion-werking-nl.webp',
   'media/orion-werking-nl.mp4',
   'media/orion-werking-nl-stil.mp4',
+  'media/orion-voiceover-nl.mp4',
+  'media/orion-voiceover-fr.mp4',
+  'media/orion-voiceover-nl.vtt',
+  'media/orion-voiceover-fr.vtt',
+  'img/orion-werking-fr.webp',
 ];
 
 const kmoAiKompasAssets = [

@@ -26,7 +26,7 @@
   <link rel="stylesheet" href="/assets/sei-content.css">
   <link rel="stylesheet" href="/assets/orion-demo.css?v=20261207-2">
   <script defer src="/assets/orion-demo.js?v=20261207-1"></script>
-  <script defer src="/assets/orion-film-controls.js?v=3"></script>
+  <script defer src="/assets/orion-film-controls.js?v=4"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://grow-faster.be/tools/orion/#webpage","url":"https://grow-faster.be/tools/orion/","name":"Orion: klantvragenlijsten invullen vanuit uw eigen documenten","description":"Orion helpt voedingsbedrijven om klantvragenlijsten in te vullen. Het zoekt in uw documenten en toont bij elk voorstel de bron. Uw team controleert de antwoorden.","inLanguage":"nl-BE","isPartOf":{"@id":"https://grow-faster.be/#website"},"publisher":{"@id":"https://grow-faster.be/#organization"}},{"@type":"SoftwareApplication","name":"Orion","applicationCategory":"BusinessApplication","description":"Orion helpt voedingsbedrijven om klantvragenlijsten in te vullen. Het zoekt in uw documenten en toont bij elk voorstel de bron. Uw team controleert de antwoorden.","url":"https://grow-faster.be/tools/orion/"}]}</script>
 </head>
 <body>
@@ -87,14 +87,29 @@
     <section class="shell orion-film" aria-labelledby="orion-film-title">
       <h2 id="orion-film-title">Bekijk hoe Orion werkt</h2>
       <figure>
-        <video id="orion-film" controls preload="none" playsinline width="1600" height="900" poster="/img/orion-werking-nl.webp" aria-label="Film zonder geluid: zo werkt Orion in vier stappen" aria-describedby="orion-film-note">
-          <source src="/media/orion-werking-nl-stil.mp4" type="video/mp4">
-        </video>
-        <figcaption id="orion-film-note">Deze video heeft geen geluid. De film toont ook het rechtstreeks lezen van bronbestanden. In de huidige Orion-kandidaat worden brondocumenten vooraf als tekst klaargezet.</figcaption>
-        <div class="orion-film-controls" hidden>
-          <button type="button" data-film-play>Film afspelen</button>
-          <label>Positie in de film <input type="range" data-film-position min="0" max="1000" value="0" aria-label="Positie in de film"></label>
+        <div class="orion-player" data-orion-player>
+          <video id="orion-film" controls preload="none" playsinline width="1600" height="900" poster="/img/orion-werking-nl.webp" aria-label="Film: zo werkt Orion in vier stappen" aria-describedby="orion-film-note">
+            <source src="/media/orion-voiceover-nl.mp4" type="video/mp4">
+            <track kind="captions" src="/media/orion-voiceover-nl.vtt" srclang="nl" label="Nederlands" default>
+            <track kind="captions" src="/media/orion-voiceover-fr.vtt" srclang="fr" label="Français">
+          </video>
+          <div class="orion-film-controls" hidden>
+            <label class="orion-seek"><span class="orion-sr-only">Positie in de film</span><input type="range" data-film-position min="0" max="1000" value="0" aria-label="Positie in de film"></label>
+            <div class="orion-control-row">
+              <button type="button" data-film-play aria-label="Film afspelen">▶</button>
+              <button type="button" data-film-mute aria-label="Geluid uitschakelen" aria-pressed="false">🔊</button>
+              <label class="orion-volume"><span class="orion-sr-only">Geluidsvolume</span><input type="range" data-film-volume min="0" max="1" step="0.05" value="1" aria-label="Geluidsvolume"></label>
+              <output data-film-time aria-label="Afspeeltijd">0:00 / 0:35</output>
+              <button type="button" data-film-transcript aria-expanded="false" aria-controls="orion-film-transcript">In deze video</button>
+              <label class="orion-language">Taal <select data-film-language aria-label="Taal van de video"><option value="nl">NL</option><option value="fr">FR</option></select></label>
+              <button type="button" data-film-captions aria-pressed="false" aria-label="Ondertiteling inschakelen">CC</button>
+              <button type="button" data-film-fullscreen aria-label="Volledig scherm">⛶</button>
+            </div>
+          </div>
+          <aside id="orion-film-transcript" class="orion-transcript" aria-label="Transcript van de video" hidden><div><strong>In deze video</strong><button type="button" data-film-transcript-close aria-label="Transcript sluiten">×</button></div><p data-film-transcript-status>Transcript laden…</p><ol data-film-transcript-list></ol></aside>
         </div>
+        <figcaption id="orion-film-note">De film toont ook het rechtstreeks lezen van bronbestanden. In de huidige Orion-kandidaat worden brondocumenten vooraf als tekst klaargezet. De ondertiteling is automatisch opgesteld en wordt nog gecontroleerd.</figcaption>
+        <noscript><p>Franstalige versie:</p><video controls preload="none" playsinline width="1600" height="900" poster="/img/orion-werking-fr.webp" aria-label="Vidéo en français : comment fonctionne Orion" lang="fr"><source src="/media/orion-voiceover-fr.mp4" type="video/mp4"><track kind="captions" src="/media/orion-voiceover-fr.vtt" srclang="fr" label="Français" default></video></noscript>
       </figure>
       <details class="orion-film-text"><summary>Lees de tekst bij de video</summary>
         <ol>

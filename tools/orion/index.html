@@ -24,8 +24,9 @@
   <link rel="stylesheet" href="/assets/sei-shell.css?v=header-5">
   <script defer blocking="render" src="/assets/sei-navigation.js?v=header-3"></script>
   <link rel="stylesheet" href="/assets/sei-content.css">
-  <link rel="stylesheet" href="/assets/orion-demo.css?v=20261207-1">
+  <link rel="stylesheet" href="/assets/orion-demo.css?v=20261207-2">
   <script defer src="/assets/orion-demo.js?v=20261207-1"></script>
+  <script defer src="/assets/orion-film-controls.js?v=1"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://grow-faster.be/tools/orion/#webpage","url":"https://grow-faster.be/tools/orion/","name":"Orion: klantvragenlijsten invullen vanuit uw eigen documenten","description":"Orion helpt voedingsbedrijven om klantvragenlijsten in te vullen. Het zoekt in uw documenten en toont bij elk voorstel de bron. Uw team controleert de antwoorden.","inLanguage":"nl-BE","isPartOf":{"@id":"https://grow-faster.be/#website"},"publisher":{"@id":"https://grow-faster.be/#organization"}},{"@type":"SoftwareApplication","name":"Orion","applicationCategory":"BusinessApplication","description":"Orion helpt voedingsbedrijven om klantvragenlijsten in te vullen. Het zoekt in uw documenten en toont bij elk voorstel de bron. Uw team controleert de antwoorden.","url":"https://grow-faster.be/tools/orion/"}]}</script>
 </head>
 <body>
@@ -57,7 +58,7 @@
         <p class="lead">Een retailer vraagt hoe u allergenen beheert. Een afnemer wil uw certificaten en uw traceerprocedure. Orion zoekt in uw eigen documenten en toont bij elk voorstel de bron. Uw team controleert het antwoord en beslist wat het verstuurt. Geen bron, geen antwoord.</p>
         <div class="route-actions"><a class="action" href="/contact/">Bespreek een demo op uw eigen vragenlijst</a> <a href="#werking">Bekijk hoe het werkt</a></div>
       </div>
-      <div class="orion-preview"><img src="/img/orion-demo-vragenlijsten-detail.webp" width="1280" height="540" alt="Fictieve klantvragenlijst in Orion" loading="eager" fetchpriority="high"><p>Kies een voorbeeldvraag</p><a href="#prototype" data-demo-question="allergen" aria-label="Open de voorbeeldvraag over allergenen in de demonstratie">Bevat het tarwebrood gluten? →</a><a href="#prototype" data-demo-question="pest">Hoe vaak controleert u op ongedierte? →</a><a href="#prototype" data-demo-question="missing">Wat is de herkomst van de verpakking? →</a></div>
+      <div class="orion-preview"><img src="/img/orion-demo-vragenlijsten-detail.webp" width="1280" height="540" alt="Fictieve klantvragenlijst in Orion" loading="eager" fetchpriority="high"><a href="/img/orion-demo-vragenlijsten-detail.webp" target="_blank" rel="noopener">Vergroot de vragenlijst (opent in nieuw tabblad) ↗</a><p>Kies een voorbeeldvraag</p><a href="#prototype" data-demo-question="allergen" aria-label="Open de voorbeeldvraag over allergenen in de demonstratie">Bevat het tarwebrood gluten? →</a><a href="#prototype" data-demo-question="pest">Hoe vaak controleert u op ongedierte? →</a><a href="#prototype" data-demo-question="missing">Wat is de herkomst van de verpakking? →</a></div>
     </section>
 
     <section id="probleem" class="shell editorial route-row" tabindex="-1" aria-labelledby="probleem-h">
@@ -80,11 +81,6 @@
           <li><h3><a href="#prototype" data-demo-step="3">Orion zoekt en controleert.</a></h3><p>Voor elke vraag zoekt Orion een antwoord in uw documenten. Bij elk voorstel toont het de bron en controleert het onder meer de citaten, cijfers, allergenen en ontkenningen.</p></li>
           <li><h3><a href="#prototype" data-demo-step="4">U keurt goed en verstuurt.</a></h3><p>U krijgt hetzelfde Excel-bestand terug, ingevuld en leesbaar opgemaakt. Orion verstuurt nooit zelf iets naar uw klant.</p></li>
         </ol>
-        <figure>
-          <video controls preload="none" playsinline width="1600" height="900" poster="/img/orion-werking-nl.webp" aria-label="Film: zo werkt Orion in vier stappen">
-            <source src="/media/orion-werking-nl.mp4" type="video/mp4">
-          </video>
-        </figure>
       </div>
     </section>
 
@@ -107,10 +103,6 @@
           <div><dt>Alles in het logboek.</dt><dd>U ziet later terug welk antwoord uit welk document kwam, wie het heeft goedgekeurd en wanneer. <a href="#prototype" data-demo-step="4">Bekijk in de demonstratie</a></dd></div>
         </dl>
         <p>In de fictieve demonstratie wordt een verlopen voorbeeldbron steeds eerst opnieuw gevalideerd. De definitieve productregel wordt nog afgestemd.</p>
-        <div class="route-row">
-          <img src="/img/orion-demo-bronnen-verlopen-detail.webp" width="1040" height="704" loading="lazy" alt="Bronnenregister van Orion met versie, vervaldatum en goedkeurder per document">
-          <img src="/img/orion-demo-logboek-detail.webp" width="1280" height="708" loading="lazy" alt="Logboek van Orion met controle, goedkeuring en export, elk met naam en tijdstip">
-        </div>
       </div>
     </section>
 
@@ -147,6 +139,20 @@
         <p id="request-status" role="status" aria-live="polite" tabindex="-1"></p>
         <div class="route-actions"><a class="action" href="/contact/">Bespreek uw strategisch doel</a></div>
       </div>
+    </section>
+
+    <section class="shell orion-film" aria-labelledby="orion-film-title">
+      <h2 id="orion-film-title">Bekijk hoe Orion werkt</h2>
+      <figure>
+        <video id="orion-film" controls preload="none" playsinline width="1600" height="900" poster="/img/orion-werking-nl.webp" aria-label="Film: zo werkt Orion in vier stappen">
+          <source src="/media/orion-werking-nl.mp4" type="video/mp4">
+        </video>
+        <div class="orion-film-controls" hidden>
+          <button type="button" data-film-play>Film afspelen</button>
+          <label>Positie in de film <input type="range" data-film-position min="0" max="1000" value="0" aria-label="Positie in de film"></label>
+          <button type="button" data-film-sound aria-pressed="false">Geluid uit</button>
+        </div>
+      </figure>
     </section>
 
   </main>

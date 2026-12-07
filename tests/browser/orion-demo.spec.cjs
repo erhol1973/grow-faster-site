@@ -12,6 +12,37 @@ test.afterAll(async () => {
   server.closeAllConnections();
   await new Promise(resolve => server.close(resolve));
 });
+test('Orion-afbeelding is volledig en video staat onderaan met toegankelijke bediening', async ({page}) => {
+  await page.goto(base + '/tools/orion/');
+  const image = page.locator('.orion-preview img');
+  await expect(image).toBeVisible();
+  const size = await image.evaluate(e => ({width:e.clientWidth, height:e.clientHeight, naturalWidth:e.naturalWidth, naturalHeight:e.naturalHeight, fit:getComputedStyle(e).objectFit}));
+  expect(size.fit).toBe('contain');
+  expect(Math.abs(size.width / size.height - size.naturalWidth / size.naturalHeight)).toBeLessThan(0.03);
+  await expect(page.getByRole('link', {name:/Vergroot de vragenlijst/})).toHaveAttribute('href', '/img/orion-demo-vragenlijsten-detail.webp');
+  await expect(page.locator('#regels img')).toHaveCount(0);
+  const video = page.locator('#orion-film');
+  await expect(video).toBeVisible();
+  expect(await page.locator('#vergelijking').evaluate((e, v) => Boolean(e.compareDocumentPosition(v) & Node.DOCUMENT_POSITION_FOLLOWING), await video.elementHandle())).toBe(true);
+  await expect(video).not.toHaveAttribute('controls', '');
+  const mute = page.getByRole('button', {name:'Geluid uit'});
+  await mute.click();
+  await expect(page.getByRole('button', {name:'Geluid aan'})).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', {name:'Geluid aan'}).click();
+  await page.getByRole('button', {name:'Film afspelen'}).click();
+  await expect(page.getByRole('button', {name:'Pauzeren'})).toBeVisible();
+  await expect(page.getByRole('slider', {name:'Positie in de film'})).toBeEnabled();
+  await page.getByRole('button', {name:'Pauzeren'}).click();
+  await expect(page.getByRole('button', {name:'Film afspelen'})).toBeVisible();
+});
+test('video behoudt browserbediening zonder JavaScript', async ({browser}) => {
+  const context = await browser.newContext({javaScriptEnabled:false});
+  const page = await context.newPage();
+  await page.goto(base + '/tools/orion/');
+  await expect(page.locator('#orion-film')).toHaveAttribute('controls', '');
+  await expect(page.locator('.orion-film-controls')).toBeHidden();
+  await context.close();
+});
 test('fictieve vierstapsdemo bewaakt bronnen, menselijke controle en CSV-export', async ({page}) => {
   const outbound = [];
   page.on('request', request => {if (request.method() !== 'GET' && request.method() !== 'HEAD') outbound.push(request.url())});

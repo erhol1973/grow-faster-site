@@ -8,7 +8,8 @@
 .orion-preview {display:block;position:relative;text-decoration:none;min-width:0}
 .route-intro .orion-preview img {display:block;aspect-ratio:auto;object-fit:contain;height:auto}
 .orion-preview p {margin:1rem 0 .6rem;color:#dbeafa;font-weight:700}
-.orion-preview>a {display:inline-flex;padding:.5rem 0;color:#dbeafa;font-weight:600}
+.orion-preview>a {display:block;padding:0;color:#dbeafa;font-weight:600;cursor:zoom-in;border-radius:.75rem}
+.orion-preview>a:hover {box-shadow:0 0 0 2px #a9d8ff}
 .orion-example-links {display:grid;gap:.45rem}
 .orion-example-links a {display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;padding:.65rem .8rem;border:1px solid #49627c;border-radius:.6rem;color:#fff;text-decoration:none;font-weight:600}
 .orion-example-links a:hover {background:#193852}

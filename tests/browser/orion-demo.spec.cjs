@@ -21,10 +21,15 @@ test('Orion-afbeelding vergroot op de pagina en video staat voor de demo met toe
   expect(Math.abs(size.width / size.height - size.naturalWidth / size.naturalHeight)).toBeLessThan(0.03);
   const enlarge = page.getByRole('link', {name:/Vergroot de vragenlijst/});
   await expect(enlarge).toHaveAttribute('href', '/img/orion-demo-vragenlijsten-detail.webp');
-  await enlarge.click();
+  await expect(enlarge).toHaveText('');
+  await image.click();
   await expect(page.getByRole('dialog', {name:'Fictieve vragenlijsten in Orion'})).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(enlarge).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.getByRole('button', {name:'Vergroting sluiten'}).click();
   await expect(enlarge).toBeFocused();
   await expect(page.locator('.gf-secondary a')).toHaveCount(5);
   await expect(page.locator('#regels img')).toHaveCount(0);

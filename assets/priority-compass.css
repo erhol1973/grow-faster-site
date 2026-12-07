@@ -21,5 +21,11 @@
 .compass #result,.compass #map-key {overflow-wrap:anywhere}
 .compass #result h3 {margin-top:1.5rem}
 .tool-hub article {max-width:48rem;margin-block:2rem}
+.tool-hub-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5rem;margin-block:2rem}
+.tool-hub-grid article {display:flex;flex-direction:column;align-items:flex-start;max-width:none;min-width:0;margin:0}
+.tool-hub-grid article h2 {font-size:clamp(1.25rem,1.8vw,1.65rem);letter-spacing:-.03em;overflow-wrap:anywhere}
+.tool-hub-grid article .action {margin-top:auto}
+@media(max-width:60rem){.tool-hub-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:40rem){.tool-hub-grid{grid-template-columns:1fr}}
 @media(max-width:48rem){.compass-grid,.compass .dimensions{grid-template-columns:1fr}.compass .dimensions{gap:0}}
 @media print{body:has(.compass) :is(.top,.bottom,.skip-link,.compass-grid,.compass .no-print){display:none!important}.compass.shell{padding:0}.compass #result{border:0;padding:0}}

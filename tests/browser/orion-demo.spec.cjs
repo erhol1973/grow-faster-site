@@ -118,12 +118,16 @@ test('fictieve vierstapsdemo bewaakt bronnen, menselijke controle en CSV-export'
   expect(outbound).toEqual([]);
 });
 test('demonstratie blijft bereikbaar en binnen het scherm op mobiel en desktop', async ({page}) => {
-  for (const width of [320,390,1440]) {
+  for (const width of [320,390,1440,1920,2560]) {
     await page.setViewportSize({width,height:900});
     await page.goto(base + '/tools/orion/');
     await expect(page.locator('#orion-demo-root nav')).toBeVisible();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
     expect(await page.locator('.orion-demo-content section').evaluate(e => e.getBoundingClientRect().right)).toBeLessThanOrEqual(width);
+    const film = await page.locator('#orion-film').boundingBox();
+    expect(Math.abs(film.x)).toBeLessThanOrEqual(1);
+    expect(Math.abs(film.width - width)).toBeLessThanOrEqual(1);
+    expect(Math.abs(film.width / film.height - 16 / 9)).toBeLessThan(0.02);
     await expect(page.locator('.gf-secondary').getByRole('link', {name:'Interactieve demonstratie'})).toBeAttached();
     await expect(page.locator('link[href*="/assets/orion-demo.css"]')).toHaveAttribute('href', /\?v=[0-9a-f]{12}$/);
     await expect(page.locator('script[src*="/assets/orion-demo.js"]')).toHaveAttribute('src', /\?v=[0-9a-f]{12}$/);

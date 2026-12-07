@@ -26,7 +26,7 @@
   <link rel="stylesheet" href="/assets/sei-content.css">
   <link rel="stylesheet" href="/assets/orion-demo.css?v=20261207-2">
   <script defer src="/assets/orion-demo.js?v=20261207-1"></script>
-  <script defer src="/assets/orion-film-controls.js?v=4"></script>
+  <script defer src="/assets/orion-film-controls.js?v=5"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://grow-faster.be/tools/orion/#webpage","url":"https://grow-faster.be/tools/orion/","name":"Orion: klantvragenlijsten invullen vanuit uw eigen documenten","description":"Orion helpt voedingsbedrijven om klantvragenlijsten in te vullen. Het zoekt in uw documenten en toont bij elk voorstel de bron. Uw team controleert de antwoorden.","inLanguage":"nl-BE","isPartOf":{"@id":"https://grow-faster.be/#website"},"publisher":{"@id":"https://grow-faster.be/#organization"}},{"@type":"SoftwareApplication","name":"Orion","applicationCategory":"BusinessApplication","description":"Orion helpt voedingsbedrijven om klantvragenlijsten in te vullen. Het zoekt in uw documenten en toont bij elk voorstel de bron. Uw team controleert de antwoorden.","url":"https://grow-faster.be/tools/orion/"}]}</script>
 </head>
 <body>
@@ -104,6 +104,7 @@
               <label class="orion-language">Taal <select data-film-language aria-label="Taal van de video"><option value="nl">NL</option><option value="fr">FR</option></select></label>
               <button type="button" data-film-captions aria-pressed="false" aria-label="Ondertiteling inschakelen">CC</button>
               <button type="button" data-film-fullscreen aria-label="Volledig scherm">⛶</button>
+              <span class="orion-player-feedback" data-film-feedback role="status" aria-live="polite"></span>
             </div>
           </div>
           <aside id="orion-film-transcript" class="orion-transcript" aria-label="Transcript van de video" hidden><div><strong>In deze video</strong><button type="button" data-film-transcript-close aria-label="Transcript sluiten">×</button></div><p data-film-transcript-status>Transcript laden…</p><ol data-film-transcript-list></ol></aside>

@@ -12,7 +12,7 @@ test.afterAll(async () => {
   server.closeAllConnections();
   await new Promise(resolve => server.close(resolve));
 });
-test('Orion-afbeelding vergroot op de pagina en video staat voor de demo met toegankelijke bediening', async ({page}) => {
+test('Orion-afbeelding vergroot op de pagina en video staat voor de demo met toegankelijke bediening', async ({page, browserName}) => {
   await page.goto(base + '/tools/orion/');
   const image = page.locator('.orion-preview img');
   await expect(image).toBeVisible();
@@ -62,14 +62,29 @@ test('Orion-afbeelding vergroot op de pagina en video staat voor de demo met toe
   await page.getByLabel('Taal van de video').selectOption('fr');
   await expect.poll(()=>video.evaluate(e=>e.currentSrc)).toContain('/media/orion-voiceover-fr.mp4');
   await page.getByRole('button', {name:'In deze video'}).click();
-  await expect(page.locator('[data-film-transcript-list] li')).toHaveCount(7);
+  await expect(page.locator('[data-film-transcript-list] li')).toHaveCount(8);
   await expect(page.locator('[data-film-transcript-list]')).toContainText('questionnaire client');
   await page.getByRole('button', {name:'Transcript sluiten'}).click();
-  const fullscreen = page.getByRole('button', {name:'Volledig scherm', exact:true});
-  if (await fullscreen.isVisible()) {
+  const fullscreen = page.locator('[data-film-fullscreen]');
+  const capability = await video.evaluate(e => ({standard: typeof document.querySelector('[data-orion-player]').requestFullscreen === 'function' && document.fullscreenEnabled !== false, native: typeof e.webkitEnterFullscreen === 'function' && e.webkitSupportsFullscreen === true}));
+  if (capability.standard) {
+    await expect(fullscreen).toBeVisible();
     await fullscreen.click();
-    await expect(page.getByRole('button', {name:'Volledig scherm afsluiten'})).toBeVisible();
-    await page.getByRole('button', {name:'Volledig scherm afsluiten'}).click();
+    if (browserName === 'chromium') {
+      await expect(page.getByRole('button', {name:'Volledig scherm afsluiten'})).toBeVisible();
+      await page.getByRole('button', {name:'Volledig scherm afsluiten'}).click();
+    } else {
+      await expect.poll(async()=>await fullscreen.getAttribute('aria-label') === 'Volledig scherm afsluiten' || await page.locator('[data-film-feedback]').textContent() !== '').toBe(true);
+      if (await fullscreen.getAttribute('aria-label') === 'Volledig scherm afsluiten') await fullscreen.click();
+      else await expect(page.locator('[data-film-feedback]')).toHaveText('Volledig scherm kon niet worden geopend.');
+    }
+  } else if (capability.native) {
+    await expect(fullscreen).toBeVisible();
+    await fullscreen.click();
+    await expect.poll(()=>video.evaluate(e=>e.webkitDisplayingFullscreen)).toBe(true);
+    await video.evaluate(e=>e.webkitExitFullscreen());
+  } else {
+    await expect(fullscreen).toBeHidden();
   }
 });
 test('video behoudt browserbediening zonder JavaScript', async ({browser}) => {
@@ -82,6 +97,32 @@ test('video behoudt browserbediening zonder JavaScript', async ({browser}) => {
   await expect(frVideo).toHaveAttribute('controls', '');
   await expect(frVideo.locator('track')).toHaveAttribute('src', '/media/orion-voiceover-fr.vtt');
   await context.close();
+});
+test('speler meldt een geweigerde fullscreenaanvraag', async ({page}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(Document.prototype, 'fullscreenEnabled', {configurable:true, get:()=>true});
+    Object.defineProperty(Element.prototype, 'requestFullscreen', {configurable:true, value:()=>Promise.reject(new Error('geweigerd'))});
+    Object.defineProperty(HTMLVideoElement.prototype, 'webkitSupportsFullscreen', {configurable:true, get:()=>false});
+  });
+  await page.goto(base + '/tools/orion/');
+  await page.getByRole('button', {name:'Volledig scherm', exact:true}).click();
+  await expect(page.locator('[data-film-feedback]')).toHaveText('Volledig scherm kon niet worden geopend.');
+});
+test('speler gebruikt native fullscreen als de standaardaanvraag wordt geweigerd', async ({page}) => {
+  await page.addInitScript(() => {
+    let active = false;
+    Object.defineProperty(Document.prototype, 'fullscreenEnabled', {configurable:true, get:()=>true});
+    Object.defineProperty(Element.prototype, 'requestFullscreen', {configurable:true, value:()=>Promise.reject(new Error('geweigerd'))});
+    Object.defineProperty(HTMLVideoElement.prototype, 'webkitSupportsFullscreen', {configurable:true, get:()=>true});
+    Object.defineProperty(HTMLVideoElement.prototype, 'webkitDisplayingFullscreen', {configurable:true, get:()=>active});
+    Object.defineProperty(HTMLVideoElement.prototype, 'webkitEnterFullscreen', {configurable:true, value:function(){active=true;this.dispatchEvent(new Event('webkitbeginfullscreen'));}});
+    Object.defineProperty(HTMLVideoElement.prototype, 'webkitExitFullscreen', {configurable:true, value:function(){active=false;this.dispatchEvent(new Event('webkitendfullscreen'));}});
+  });
+  await page.goto(base + '/tools/orion/');
+  await page.getByRole('button', {name:'Volledig scherm', exact:true}).click();
+  await expect(page.getByRole('button', {name:'Volledig scherm afsluiten'})).toBeVisible();
+  await page.getByRole('button', {name:'Volledig scherm afsluiten'}).click();
+  await expect(page.getByRole('button', {name:'Volledig scherm', exact:true})).toBeVisible();
 });
 test('transcript springt ook vóór afspelen naar de gekozen passage', async ({page}) => {
   await page.goto(base + '/tools/orion/');

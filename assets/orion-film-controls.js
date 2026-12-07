@@ -15,11 +15,12 @@
   const play = get('play'), mute = get('mute'), volume = get('volume'), position = get('position');
   const time = get('time'), language = get('language'), captions = get('captions');
   const transcript = get('transcript'), fullscreen = get('fullscreen');
+  const feedback = get('feedback');
   const panel = document.querySelector('#orion-film-transcript');
   const closePanel = panel?.querySelector('[data-film-transcript-close]');
   const list = panel?.querySelector('[data-film-transcript-list]');
   const status = panel?.querySelector('[data-film-transcript-status]');
-  if (![play,mute,volume,position,time,language,captions,transcript,fullscreen,panel,closePanel,list,status].every(Boolean)) return;
+  if (![play,mute,volume,position,time,language,captions,transcript,fullscreen,feedback,panel,closePanel,list,status].every(Boolean)) return;
   const files = {nl:'/media/orion-voiceover-nl.mp4',fr:'/media/orion-voiceover-fr.mp4'};
   const posters = {nl:'/img/orion-werking-nl.webp',fr:'/img/orion-werking-fr.webp'};
   const tracks = [...video.querySelectorAll('track')];
@@ -71,8 +72,32 @@
     video.addEventListener('loadedmetadata',()=>{video.currentTime=Math.min(previous,video.duration || previous);if(wasPlaying)video.play().catch(()=>{});},{once:true});
     video.load();updateTracks();
   });
-  fullscreen.addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(player.requestFullscreen)await player.requestFullscreen();else if(video.webkitEnterFullscreen)video.webkitEnterFullscreen();}catch{}});
-  document.addEventListener('fullscreenchange',()=>{fullscreen.setAttribute('aria-label',document.fullscreenElement ? 'Volledig scherm afsluiten' : 'Volledig scherm');fullscreen.textContent=document.fullscreenElement?'⛶':'⛶';});
-  if(!player.requestFullscreen && !video.webkitEnterFullscreen)fullscreen.hidden=true;
+  const standardFullscreen = () => typeof player.requestFullscreen === 'function' && document.fullscreenEnabled !== false;
+  const nativeFullscreen = () => typeof video.webkitEnterFullscreen === 'function' && video.webkitSupportsFullscreen === true;
+  const updateFullscreen = () => {
+    const active = Boolean(document.fullscreenElement || video.webkitDisplayingFullscreen);
+    fullscreen.hidden = !active && !standardFullscreen() && !nativeFullscreen();
+    fullscreen.setAttribute('aria-label',active ? 'Volledig scherm afsluiten' : 'Volledig scherm');
+  };
+  fullscreen.addEventListener('click',async()=>{
+    feedback.textContent = '';
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else if (video.webkitDisplayingFullscreen && video.webkitExitFullscreen) video.webkitExitFullscreen();
+      else if (standardFullscreen()) {
+        try { await player.requestFullscreen(); }
+        catch (error) { if (nativeFullscreen()) video.webkitEnterFullscreen(); else throw error; }
+      } else if (nativeFullscreen()) video.webkitEnterFullscreen();
+      else feedback.textContent = 'Volledig scherm is niet beschikbaar in deze browser.';
+    } catch { feedback.textContent = 'Volledig scherm kon niet worden geopend.'; }
+    updateFullscreen();
+  });
+  document.addEventListener('fullscreenchange',updateFullscreen);
+  video.addEventListener('webkitbeginfullscreen',updateFullscreen);
+  video.addEventListener('webkitendfullscreen',updateFullscreen);
+  video.addEventListener('loadedmetadata',updateFullscreen);
+  video.addEventListener('canplay',updateFullscreen);
+  video.addEventListener('playing',updateFullscreen);
+  updateFullscreen();
   video.controls=false;controls.hidden=false;updateTracks();updatePlay();updateTime();updateVolume();
 })();

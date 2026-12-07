@@ -31,6 +31,9 @@ for (const journey of executiveJourneys) {
     const start = page.locator('#diagnose-start');
     await expect(start).toBeFocused();
     await expect(start.locator(':scope > p')).toHaveCount(2);
+    const exampleParagraphs = journey.lang === 'nl-BE' ? 0 : 4;
+    await expect(start.locator('p')).toHaveCount(2 + exampleParagraphs);
+    await expect(start.locator('section[aria-labelledby="diagnose-example-title"] p')).toHaveCount(exampleParagraphs);
     await expect(page.locator('#diagnose-uitkomst ul > li')).toHaveCount(3);
     const contact = page.locator('#diagnose-start + .route-actions .action');
     await contact.press('Enter');
@@ -45,6 +48,18 @@ test('the public verifier follows all 27 commercial link destinations', async ({
   expect(results.map(({language, status}) => [language, status])).toEqual(
     ['nl-BE', 'fr-BE', 'en-GB'].flatMap(language => Array.from({length:9}, () => [language, 200])),
   );
+});
+
+test('the public verifier rejects unexpected nested diagnosis paragraphs', async ({page, baseURL}, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium', 'The public verifier uses desktop Chromium');
+  await page.route('**/fr/services/', async route => {
+    const response = await route.fetch();
+    const html = await response.text();
+    const marker = '<h3 id="diagnose-example-title">Exemple fictif de mission de diagnostic</h3>';
+    expect(html).toContain(marker);
+    await route.fulfill({response, body:html.replace(marker, marker + '<p>Unexpected extra paragraph</p>')});
+  });
+  await expect(verifyPublicJourneys(page, baseURL)).rejects.toThrow('Diagnosis preparation or deliverables missing');
 });
 
 // Release 2 (23 Nov 2026, owner decision): one flat menu without dropdowns: Home · Orion · Workflow-automatisering ·

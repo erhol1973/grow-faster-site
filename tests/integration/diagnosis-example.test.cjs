@@ -30,8 +30,8 @@ test('diagnosevoorbeeld in geïntegreerde build is fictief en bereikbaar in drie
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth),true,`${route} ${width}px`);
     const example = await page.locator('section[aria-labelledby="diagnose-example-title"]').innerText();
     const markers = route === '/diensten/' ? ['offerteaanvraag','verkoop','planning','nulmeting','Ontbreken']
-      : route.startsWith('/fr/') ? ['demande de devis','commerciale','planification','mesure de départ','manquent']
-      : ['quote request','sales','planning','baseline','missing'];
+      : route.startsWith('/fr/') ? ['demande de devis','commerciale','planification','moments de réception des demandes','mesure initiale','manquent']
+      : ['quote request','sales','planning','baseline','assessment criteria','missing'];
     for (const marker of markers) assert.ok(example.includes(marker),`${route}: ${marker}`);
     if (width===390) {
       const report = await new AxeBuilder({page}).include('section[aria-labelledby="diagnose-example-title"]').analyze();

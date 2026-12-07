@@ -122,8 +122,12 @@ async function verifyLocaleJourneys(page, site, {route:home, lang, challenges, s
 
   destinations.push(await followJourney(page, hero.locator('a[href="' + challenges + '"]'), site, challenges, lang));
   destinations.push(await followJourney(page, page.locator(gemini ? '#diagnose-start a[href="/diensten/#diagnose-start"]' : '#directievraagstukken + .route-actions .action'), site, deepDiagnosis, lang));
-  const preparation = gemini ? '#diagnose-start ol > li' : '#diagnose-start p';
+  const preparation = gemini ? '#diagnose-start ol > li' : '#diagnose-start > p';
+  const exampleParagraphs = gemini || home !== '/' ? 4 : 0;
+  const allParagraphs = gemini ? 13 : 2 + exampleParagraphs;
   if (await page.locator(preparation).count() !== (gemini ? 3 : 2) ||
+      await page.locator('#diagnose-start p').count() !== allParagraphs ||
+      await page.locator('#diagnose-start section[aria-labelledby="diagnose-example-title"] p').count() !== exampleParagraphs ||
       await page.locator('#diagnose-uitkomst li').count() !== 3) {
     throw Error('Diagnosis preparation or deliverables missing ' + JSON.stringify(destinations.at(-1)));
   }

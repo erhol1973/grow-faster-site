@@ -238,7 +238,10 @@ for (const [service, contact, lang, diagnosisTitle] of serviceContactCases) {
     const start = page.locator('#diagnose-start');
     await expect(start.locator('#diagnose-start-title')).toHaveText(diagnosisTitle);
     if (gemini) await expect(start.locator('ol > li')).toHaveCount(3);
-    else await expect(start.locator('p')).toHaveCount(2);
+    else await expect(start.locator(':scope > p')).toHaveCount(2);
+    const exampleParagraphs = gemini || service !== '/diensten/' ? 4 : 0;
+    await expect(start.locator('p')).toHaveCount(gemini ? 13 : 2 + exampleParagraphs);
+    await expect(start.locator('section[aria-labelledby="diagnose-example-title"] p')).toHaveCount(exampleParagraphs);
     const diagnosisAction = gemini ? start : page.locator('#diagnose-start + .route-actions');
     await expect(diagnosisAction.locator('a[href="' + contact + '"]')).toBeVisible();
     const caseLink = gemini ? page.getByRole('link', {name:'Bekijk de ERP-praktijkcase', exact:true}).and(page.locator('section[aria-labelledby=page-title] a')) : page.locator('.framework-intro .route-actions a[href="#erp-praktijkcase"]');

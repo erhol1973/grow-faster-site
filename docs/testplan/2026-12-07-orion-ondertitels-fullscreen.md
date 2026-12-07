@@ -1,0 +1,5 @@
+## Orion: ondertitelcontrole en mobiele fullscreen-terugval
+
+De sponsor vroeg om de Nederlandse en Franse ondertiteling tegen de voice-overs te controleren en de browsercontroles op te volgen. Een onafhankelijke machinecontrole vergeleek beide VTT's met de aangeleverde video's en spraakdetectie. Mogelijk te vroeg eindigende ondertitels zijn verlengd zonder overlap; de lange Franse passage is opgesplitst en een Nederlandse overgang is aangepast. De tekst en timing zijn daarmee niet door een mens beluisterd; definitieve ondertitelacceptatie blijft open.
+
+In CI faalde mobile WebKit tweemaal doordat de speler een fullscreenknop toonde terwijl de functie in die omgeving niet beschikbaar was. De speler toetst nu standaard- en native mogelijkheden, verbergt een niet-beschikbare knop, meldt een geweigerde aanvraag en volgt ook de native WebKit-status. Toets ondersteunde en niet-ondersteunde fullscreen, een expliciete weigering en native terugval, plus beide ondertiteltracks, tijdgestempeld transcript en terugval zonder JavaScript. Fysieke iOS-apparaten en auditieve controle blijven afzonderlijk nodig; nieuwe CI en bestaande releasepoorten gelden onverminderd.

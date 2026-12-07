@@ -20,10 +20,15 @@
   text-underline-offset:.23em;
 }
 .route-band {background:var(--paper);padding-block:clamp(3rem, 6vw, 6rem)}
+.route-table-wrap {overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;margin:1.5rem 0}
 .route-band table {width:100%;border-collapse:collapse;margin:1.5rem 0}
+.route-table-wrap table {margin:0}
+.route-compare {min-width:38rem}
 .route-band caption {text-align:left;font-weight:700;padding-bottom:.75rem}
 .route-band td,.route-band th {padding:.9rem .65rem;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
 .route-band thead {background:var(--ink);color:white}
+.route-compare th:last-child,.route-compare td:last-child {background:var(--white);border-inline-start:1px solid var(--line);font-weight:650}
+.route-compare thead th:last-child {background:var(--blue)}
 .result-case {padding-block:clamp(2rem,4vw,4rem)}
 .result-case h2 {max-width:31ch}
 .result-case p:not(.product) {max-width:66ch}

@@ -36,13 +36,13 @@ test('Orion-afbeelding vergroot op de pagina en video staat voor de demo met toe
   await expect(page.locator('#regels')).toContainText('In deze simulatie');
   expect(await video.evaluate((e, prototype) => Boolean(e.compareDocumentPosition(prototype) & Node.DOCUMENT_POSITION_FOLLOWING), await page.locator('#prototype').elementHandle())).toBe(true);
   await expect(video).not.toHaveAttribute('controls', '');
-  const mute = page.getByRole('button', {name:'Geluid uit'});
-  await mute.click();
-  await expect(page.getByRole('button', {name:'Geluid aan'})).toHaveAttribute('aria-pressed', 'true');
-  await page.getByRole('button', {name:'Geluid aan'}).click();
+  await expect(page.locator('[data-film-sound]')).toHaveCount(0);
+  await expect(video.locator('source')).toHaveAttribute('src', '/media/orion-werking-nl-stil.mp4');
   await page.getByRole('button', {name:'Film afspelen'}).click();
   await expect(page.getByRole('button', {name:'Pauzeren'})).toBeVisible();
   await expect(page.getByRole('slider', {name:'Positie in de film'})).toBeEnabled();
+  const audioTracks = await video.evaluate(e => typeof e.captureStream === 'function' ? e.captureStream().getAudioTracks().length : null);
+  if (audioTracks !== null) expect(audioTracks).toBe(0);
   await page.getByRole('button', {name:'Pauzeren'}).click();
   await expect(page.getByRole('button', {name:'Film afspelen'})).toBeVisible();
 });

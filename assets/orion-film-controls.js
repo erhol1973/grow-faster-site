@@ -11,9 +11,8 @@
   const controls = document.querySelector('.orion-film-controls');
   if (!video || !controls) return;
   const play = controls.querySelector('[data-film-play]');
-  const sound = controls.querySelector('[data-film-sound]');
   const position = controls.querySelector('[data-film-position]');
-  if (!play || !sound || !position) return;
+  if (!play || !position) return;
   video.controls = false;
   controls.hidden = false;
   position.disabled = true;
@@ -33,10 +32,5 @@
   });
   position.addEventListener('input', () => {
     if (Number.isFinite(video.duration)) video.currentTime = Number(position.value) / 1000 * video.duration;
-  });
-  sound.addEventListener('click', () => {
-    video.muted = !video.muted;
-    sound.textContent = video.muted ? 'Geluid aan' : 'Geluid uit';
-    sound.setAttribute('aria-pressed', String(video.muted));
   });
 })();

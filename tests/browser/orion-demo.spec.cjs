@@ -270,11 +270,11 @@ test('demo-aanvraag gebruikt het bestaande gevalideerde contactpad en bewaart in
   await expect(form).toBeVisible();
   await form.getByLabel('Uw e-mailadres').fill('voorbeeld@example.test');
   await form.getByLabel('Uw vraag over een Orion-demonstratie').fill('Ik wil de fictieve demonstratie bespreken.');
-  await form.getByRole('button', {name:'Bespreek een demo op uw eigen vragenlijst'}).click();
+  await form.getByRole('button', {name:'Bespreek een demonstratie'}).click();
   await expect(page.locator('#request-status')).toContainText('niet bevestigen');
   await expect(form.getByLabel('Uw e-mailadres')).toHaveValue('voorbeeld@example.test');
   success = true;
-  await form.getByRole('button', {name:'Bespreek een demo op uw eigen vragenlijst'}).click();
+  await form.getByRole('button', {name:'Bespreek een demonstratie'}).click();
   await expect(page.locator('#request-status')).toContainText('Uw aanvraag is ontvangen');
   await expect(form).toBeHidden();
 });

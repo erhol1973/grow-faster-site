@@ -99,12 +99,19 @@ test('video behoudt browserbediening zonder JavaScript', async ({browser}) => {
   await context.close();
 });
 test('speler meldt een geweigerde fullscreenaanvraag', async ({page}) => {
-  await page.addInitScript(() => {
-    Object.defineProperty(Document.prototype, 'fullscreenEnabled', {configurable:true, get:()=>true});
-    Object.defineProperty(Element.prototype, 'requestFullscreen', {configurable:true, value:()=>Promise.reject(new Error('geweigerd'))});
-    Object.defineProperty(HTMLVideoElement.prototype, 'webkitSupportsFullscreen', {configurable:true, get:()=>false});
+  await page.route('**/assets/orion-film-controls.js*', async route => {
+    const response = await route.fetch();
+    const setup = `{
+      const player = document.querySelector('[data-orion-player]');
+      const video = document.querySelector('#orion-film');
+      Object.defineProperty(document, 'fullscreenEnabled', {configurable:true, value:true});
+      Object.defineProperty(player, 'requestFullscreen', {configurable:true, value:()=>Promise.reject(new Error('geweigerd'))});
+      Object.defineProperty(video, 'webkitSupportsFullscreen', {configurable:true, value:false});
+    }\n`;
+    await route.fulfill({response, body:setup + await response.text()});
   });
   await page.goto(base + '/tools/orion/');
+  expect(await page.locator('#orion-film').evaluate(video => ({enabled:document.fullscreenEnabled, request:typeof document.querySelector('[data-orion-player]').requestFullscreen, native:video.webkitSupportsFullscreen}))).toEqual({enabled:true, request:'function', native:false});
   await page.getByRole('button', {name:'Volledig scherm', exact:true}).click();
   await expect(page.locator('[data-film-feedback]')).toHaveText('Volledig scherm kon niet worden geopend.');
 });

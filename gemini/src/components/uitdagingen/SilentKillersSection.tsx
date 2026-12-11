@@ -1,16 +1,17 @@
 import { useState } from 'react';
 import { ExternalLink } from 'lucide-react';
-import { RESEARCH_FIGURES, SILENT_KILLERS } from '../../data/uitdagingenContent';
+import type { ChallengesCopy } from '../../data/uitdagingenLocales';
 
 type CategoryFilter = 'Alle' | 'Richting' | 'Leren' | 'Uitvoering';
 
-export function SilentKillersSection() {
+export function SilentKillersSection({ t }: { t: ChallengesCopy }) {
+  const c = t.killers;
   const [filter, setFilter] = useState<CategoryFilter>('Alle');
 
   const visibleKillers =
     filter === 'Alle'
-      ? SILENT_KILLERS
-      : SILENT_KILLERS.filter((item) => item.category === filter);
+      ? t.silentKillers
+      : t.silentKillers.filter((item) => item.category === filter);
 
   return (
     <section
@@ -23,23 +24,20 @@ export function SilentKillersSection() {
         <div className="mb-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div>
             <p className="mb-2 text-xs font-semibold tracking-[0.08em] text-[#174b90] uppercase">
-              Organisatorische barrières
+              {c.kicker}
             </p>
             <h2 className="mb-3 max-w-[20ch] text-[clamp(1.75rem,3vw,2.75rem)] leading-[1.1] font-bold tracking-[-0.035em] text-[#0b2545] [text-wrap:balance]">
-              De zes silent killers
+              {c.title}
             </h2>
             <p className="max-w-[66ch] text-[15px] leading-[1.65] text-[#3c5676]">
-              Michael Beer en Russell A. Eisenstat beschreven zes barrières die de uitvoering van
-              strategie en het leren uit de praktijk afremmen. Gebruik ze als onderzoeksvragen:
-              begin bij één bedreigd resultaat en volg het naar de initiatieven en besluiten die
-              ervan afhangen.{' '}
+              {c.intro}{' '}
               <a
                 href="https://shop.sloanreview.mit.edu/store/the-silent-killers-of-strategy-implementation-and-learning"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="font-semibold text-[#174b90] underline underline-offset-4 hover:text-[#0b2545]"
               >
-                Beer &amp; Eisenstat, MIT Sloan Management Review (2000)
+                {c.citation}
               </a>
             </p>
           </div>
@@ -57,7 +55,7 @@ export function SilentKillersSection() {
                     : 'text-[#3c5676] hover:text-[#0b2545]'
                 }`}
               >
-                {cat === 'Alle' ? 'Alle 6' : cat}
+                {cat === 'Alle' ? c.all : c.categories[cat]}
               </button>
             ))}
           </div>
@@ -72,23 +70,23 @@ export function SilentKillersSection() {
             >
               <summary className="cursor-pointer">
                 <span className="mb-2 block text-xs font-semibold tracking-wide text-[#174b90] uppercase">
-                  {killer.category}
+                  {c.categories[killer.category]}
                 </span>
                 <span className="block text-lg font-bold tracking-tight text-[#0b2545]">{killer.title}</span>
               </summary>
 
                 <dl className="mt-4 space-y-3 border-t border-[#0b2545]/10 pt-4 text-sm leading-relaxed">
                   <div>
-                    <dt className="inline font-bold text-[#0b2545]">Signaal: </dt>
+                    <dt className="inline font-bold text-[#0b2545]">{c.signal}</dt>
                     <dd className="inline text-[#3c5676]">{killer.signal}</dd>
                   </div>
                   <div>
-                    <dt className="inline font-bold text-[#0b2545]">Mogelijke oorzaak: </dt>
+                    <dt className="inline font-bold text-[#0b2545]">{c.cause}</dt>
                     <dd className="inline text-[#3c5676]">{killer.cause}</dd>
                   </div>
                   <div>
                     <dt className="inline font-bold text-[#0b2545]">
-                      Waar kijkt u in de portefeuille?{' '}
+                      {c.portfolio}{' '}
                     </dt>
                     <dd className="inline text-[#3c5676]">{killer.portfolioCheck}</dd>
                   </div>
@@ -101,16 +99,15 @@ export function SilentKillersSection() {
         <div className="border-t border-[#0b2545]/10 pt-12">
           <div className="mb-8 max-w-2xl">
             <h3 className="mb-2 text-xl font-bold tracking-tight text-[#0b2545]">
-              Wat internationale studies rapporteren
+              {c.researchTitle}
             </h3>
             <p className="text-sm leading-relaxed text-[#3c5676]">
-              De cijfers komen uit verschillende onderzoeken, vooral bij grote bedrijven. Gebruik
-              ze om gerichte vragen te stellen over uw eigen portefeuille.
+              {c.researchIntro}
             </p>
           </div>
 
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-4">
-            {RESEARCH_FIGURES.map((fig) => (
+            {t.research.map((fig) => (
               <div
                 key={fig.stat}
                 className="flex flex-col justify-between rounded-2xl border border-[#0b2545]/10 bg-white p-6"

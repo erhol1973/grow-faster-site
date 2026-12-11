@@ -23,9 +23,11 @@ if ([base, baseline, candidate].some(directory => path.dirname(directory) !== ro
 }
 const routes = new Map([
   ['index.html', 'home'],
-  ['fr/index.html', 'home-fr'],
-  ['en/index.html', 'home-en'],
+  ['fr/index.html', 'home@fr'],
+  ['en/index.html', 'home@en'],
   ['uitdagingen/index.html', 'uitdagingen'],
+  ['fr/defis/index.html', 'uitdagingen@fr'],
+  ['en/challenges/index.html', 'uitdagingen@en'],
   ['diensten/index.html', 'diensten'],
   ['framework/index.html', 'framework'],
   ['uitvoering-resultaat/index.html', 'resultaten'],
@@ -104,7 +106,8 @@ try {
       const json = JSON.stringify(JSON.parse(structured[1])).replaceAll("<", "\\u003c");
       return ['<script type="application/ld+json">' + json + '</script>'];
     }).join('\n');
-    let markup = render(route);
+    const [page, locale = 'nl'] = route.split('@');
+    let markup = render(page, locale);
     const navigation = integratedHeader(file, original, markup);
     for (const {file: imageFile,width,height} of photos) {
       markup = markup.replace(new RegExp('<img\\b([^>]*?)\\bsrc="/img/gemini/'+imageFile.replaceAll('.','\\.')+'"([^>]*?)\\/>','g'), (tag, before, after) => {
@@ -112,7 +115,7 @@ try {
         return '<img '+attrs.trim()+' src="/img/gemini/'+imageFile+'" width="'+width+'" height="'+height+'"/>';
       });
     }
-    const isHome = route.startsWith('home');
+    const isHome = page === 'home';
     const lang = file.startsWith('fr/') ? 'fr-BE' : file.startsWith('en/') ? 'en-GB' : 'nl-BE';
     const resources = isHome ? homepageAssets : assetTags;
     await fs.writeFile(target, '<!doctype html>\n<html lang="'+lang+'"><head>\n'+metadata+'\n'+resources.join('\n')+'\n'+evidenceCss+

@@ -108,6 +108,12 @@ async function followJourney(page, link, site, route, language) {
   return verifyDestination(page, response, site, route, language, failure);
 }
 
+const challengeLabels = {
+  nl: {test:'Test ingreep: +16 plaatsen/week', perWeek:'/ week'},
+  fr: {test:'Tester l’action : +16 places/semaine', perWeek:'/ semaine'},
+  en: {test:'Test the change: +16 slots/week', perWeek:'/ week'},
+};
+
 async function verifyLocaleJourneys(page, site, {route:home, lang, challenges, services}) {
   const destinations = [];
   const contact = home + 'contact/';
@@ -123,7 +129,9 @@ async function verifyLocaleJourneys(page, site, {route:home, lang, challenges, s
   const approach = home + 'framework/';
 
   destinations.push(await followJourney(page, hero.locator('a[href="' + challenges + '"]'), site, challenges, lang));
-  destinations.push(await followJourney(page, page.locator(gemini ? '#diagnose-start a[href="/diensten/#diagnose-start"]' : '#directievraagstukken + .route-actions .action'), site, deepDiagnosis, lang));
+  // The challenge pages use the Gemini layout in every language; the services pages only in Dutch.
+  const geminiChallenges = await page.locator('#knelpunten [aria-pressed]').count() > 0;
+  destinations.push(await followJourney(page, page.locator(geminiChallenges ? '#diagnose-start a[href="' + deepDiagnosis + '"]' : '#directievraagstukken + .route-actions .action'), site, deepDiagnosis, lang));
   const preparation = gemini ? '#diagnose-start ol > li' : '#diagnose-start p';
   if (await page.locator(preparation).count() !== (gemini ? 3 : 2) ||
       await page.locator('#diagnose-uitkomst li').count() !== 3) {
@@ -299,14 +307,16 @@ async function verifySeiHomepage(page, site = productionOrigin) {
             links.map(link => link.getAttribute('href')))) !== JSON.stringify(hubLinks)) {
         throw Error('Editorial destinations unavailable in ' + lang);
       }
-      if (route === challenges && gemini) {
+      const geminiChallenges = route === challenges && await page.locator('#knelpunten [aria-pressed]').count() > 0;
+      if (geminiChallenges) {
+        const {test: testLabel, perWeek} = challengeLabels[locale];
         const topics = page.locator('.gf-secondary');
         await topics.locator('a[href="#haalbaarheid"]').press('Enter');
         await page.locator('#haalbaarheid').getByRole('button', {pressed:true}).waitFor();
-        const test = page.getByRole('button', {name:'Test ingreep: +16 plaatsen/week'});
-        if (!await page.getByText('168 / week', {exact:true}).isVisible()) throw Error('Missing baseline capacity');
+        const test = page.getByRole('button', {name:testLabel});
+        if (!await page.getByText('168 ' + perWeek, {exact:true}).isVisible()) throw Error('Missing baseline capacity');
         await test.press('Enter');
-        await page.getByText('184 / week', {exact:true}).waitFor();
+        await page.getByText('184 ' + perWeek, {exact:true}).waitFor();
         await topics.locator('a[href="#silent-killers"]').press('Enter');
         const barriers = page.locator('#silent-killers details');
         if (await barriers.count() !== 6) throw Error('Missing six organizational barriers');
@@ -322,9 +332,9 @@ async function verifySeiHomepage(page, site = productionOrigin) {
         await topics.locator('a[href="#opschalen"]').press('Enter');
         const table = page.locator('#stress-test table');
         await table.waitFor();
-        if (!/92%[\s\S]*78%/.test(await table.innerText())) throw Error('Missing scaling metrics');
+        if (!/92\s?%[\s\S]*78\s?%/.test(await table.innerText())) throw Error('Missing scaling metrics');
       }
-      if (route === challenges && !gemini && (await page.locator('main > .challenge').count() !== 9 ||
+      if (route === challenges && !geminiChallenges && (await page.locator('main > .challenge').count() !== 9 ||
           await page.locator('main #haalbaarheid h2').count() !== 1 ||
           await page.locator('#silent-killers details').count() !== 6 ||
           await page.locator('#dynamic-capabilities .capability-figure').count() !== 3 ||

@@ -1,11 +1,14 @@
 import { useState } from 'react';
+import type { ChallengesCopy } from '../../data/uitdagingenLocales';
 
 interface StressTestSectionProps {
   activeTab: 'haalbaarheid' | 'opschalen';
   onTabChange: (tab: 'haalbaarheid' | 'opschalen') => void;
+  t: ChallengesCopy;
 }
 
-export function StressTestSection({ activeTab, onTabChange }: StressTestSectionProps) {
+export function StressTestSection({ activeTab, onTabChange, t }: StressTestSectionProps) {
+  const c = t.stress;
   const [simulateIntervention, setSimulateIntervention] = useState(false);
 
   const capacity = simulateIntervention ? 184 : 168;
@@ -20,12 +23,10 @@ export function StressTestSection({ activeTab, onTabChange }: StressTestSectionP
       <div className="mb-10 flex flex-col justify-between gap-6 border-b border-[#0b2545]/10 pb-8 lg:flex-row lg:items-end">
         <div>
           <p className="mb-2 text-xs font-semibold tracking-[0.08em] text-[#174b90] uppercase">
-            Capaciteit &amp; Schaalbaarheid
+            {c.kicker}
           </p>
           <h2 className="max-w-[22ch] text-[clamp(1.75rem,3vw,2.75rem)] leading-[1.1] font-bold tracking-[-0.035em] text-[#0b2545] [text-wrap:balance]">
-            {activeTab === 'haalbaarheid'
-              ? 'Het project loopt volgens plan. Kan het doel nog gehaald worden?'
-              : 'Waar blijft de winst na het opschalen?'}
+            {activeTab === 'haalbaarheid' ? c.titleFeasibility : c.titleScaling}
           </h2>
         </div>
 
@@ -41,7 +42,7 @@ export function StressTestSection({ activeTab, onTabChange }: StressTestSectionP
                 : 'text-[#3c5676] hover:text-[#0b2545]'
             }`}
           >
-            01. Haalbaarheid (180 orders)
+            {c.tabFeasibility}
           </button>
           <button
             type="button"
@@ -54,7 +55,7 @@ export function StressTestSection({ activeTab, onTabChange }: StressTestSectionP
                 : 'text-[#3c5676] hover:text-[#0b2545]'
             }`}
           >
-            02. Winst na opschalen
+            {c.tabScaling}
           </button>
         </div>
       </div>
@@ -65,34 +66,28 @@ export function StressTestSection({ activeTab, onTabChange }: StressTestSectionP
           <dl className="space-y-6 lg:col-span-5">
             <div className="rounded-xl border border-[#0b2545]/10 bg-white p-6">
               <dt className="mb-1.5 text-xs font-bold tracking-wide text-[#174b90] uppercase">
-                Wat merkt u?
+                {c.notice}
               </dt>
               <dd className="text-[15px] leading-[1.6] text-[#3c5676]">
-                De projectmijlpalen zijn op tijd, maar het aandeel klantorders dat op tijd aankomt
-                blijft achter. Bekijk of de resterende tijd en de capaciteit op de krapste
-                processtap volstaan om de klantbelofte te halen.
+                {c.feasibility[0]}
               </dd>
             </div>
 
             <div className="rounded-xl border border-[#0b2545]/10 bg-white p-6">
               <dt className="mb-1.5 text-xs font-bold tracking-wide text-[#174b90] uppercase">
-                Welke aanname toetst u?
+                {c.assumption}
               </dt>
               <dd className="text-[15px] leading-[1.6] text-[#3c5676]">
-                Maak de belofte meetbaar. Leg de huidige prestatie, de termijn en het verwachte
-                volume naast de capaciteit die overblijft na andere toezeggingen. Spreek af welke
-                afwijking een nieuw besluit vraagt.
+                {c.feasibility[1]}
               </dd>
             </div>
 
             <div className="rounded-xl border border-[#0b2545]/10 bg-white p-6">
               <dt className="mb-1.5 text-xs font-bold tracking-wide text-[#174b90] uppercase">
-                Waar kijkt u in de portefeuille?
+                {c.portfolio}
               </dt>
               <dd className="text-[15px] leading-[1.6] text-[#3c5676]">
-                Open onder de beoogde klantwaarde de businesscase, de capaciteitsplanning per rol en
-                het besluitenlogboek. Controleer welke bezetting is toegezegd, welk werk eventueel
-                kan wachten en wie dat mag beslissen.
+                {c.feasibility[2]}
               </dd>
             </div>
           </dl>
@@ -102,10 +97,10 @@ export function StressTestSection({ activeTab, onTabChange }: StressTestSectionP
             <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
               <div>
                 <p className="mb-1 text-xs font-bold tracking-wide text-[#174b90] uppercase">
-                  Fictief rekenvoorbeeld
+                  {c.calcKicker}
                 </p>
                 <h3 className="text-xl font-bold tracking-tight text-[#0b2545]">
-                  De klantbelofte vraagt 180 tijdige leveringen per week
+                  {c.calcTitle}
                 </h3>
               </div>
 
@@ -119,43 +114,41 @@ export function StressTestSection({ activeTab, onTabChange }: StressTestSectionP
                     : 'border border-[#174b90] bg-white text-[#174b90] hover:bg-[#dcefff]'
                 }`}
               >
-                {simulateIntervention
-                  ? 'Toon huidige situatie (168)'
-                  : 'Test ingreep: +16 plaatsen/week'}
+                {simulateIntervention ? c.reset : c.test}
               </button>
             </div>
 
             {/* Key Tabular Metrics */}
             <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div className="rounded-xl border border-[#0b2545]/10 bg-white p-5">
-                <p className="text-xs font-semibold text-[#3c5676]">Instroom per week</p>
+                <p className="text-xs font-semibold text-[#3c5676]">{c.inflow}</p>
                 <p className="mt-1 font-mono text-2xl font-bold text-[#0b2545] tabular-nums">
-                  200 orders
+                  {c.inflowValue}
                 </p>
-                <p className="mt-1 text-xs text-[#3c5676]">Doelstelling 90% = 180 orders</p>
+                <p className="mt-1 text-xs text-[#3c5676]">{c.inflowTarget}</p>
               </div>
 
               <div className="rounded-xl border border-[#0b2545]/10 bg-white p-5">
-                <p className="text-xs font-semibold text-[#3c5676]">Specialistencapaciteit</p>
+                <p className="text-xs font-semibold text-[#3c5676]">{c.capacity}</p>
                 <p className="mt-1 font-mono text-2xl font-bold text-[#174b90] tabular-nums">
-                  {capacity} / week
+                  {capacity} {c.perWeek}
                 </p>
                 <p className="mt-1 text-xs font-medium text-[#3c5676] tabular-nums">
-                  {pctOnTime}% binnen 5 werkdagen
+                  {pctOnTime}{c.pct} {c.withinFive}
                 </p>
               </div>
 
               <div className="rounded-xl border border-[#0b2545]/10 bg-white p-5">
-                <p className="text-xs font-semibold text-[#3c5676]">Marge vs. drempel (180)</p>
+                <p className="text-xs font-semibold text-[#3c5676]">{c.gap}</p>
                 <p
                   className={`mt-1 font-mono text-2xl font-bold tabular-nums ${
                     gapToTarget >= 0 ? 'text-[#146848]' : 'text-[#b91c1c]'
                   }`}
                 >
-                  {gapToTarget >= 0 ? `+${gapToTarget}` : gapToTarget} orders
+                  {gapToTarget >= 0 ? `+${gapToTarget}` : gapToTarget} {c.orders}
                 </p>
                 <p className="mt-1 text-xs text-[#3c5676]">
-                  {gapToTarget >= 0 ? 'Belofte haalbaar in proef' : 'Belofte onhaalbaar'}
+                  {gapToTarget >= 0 ? c.feasible : c.unfeasible}
                 </p>
               </div>
             </div>
@@ -164,8 +157,8 @@ export function StressTestSection({ activeTab, onTabChange }: StressTestSectionP
             <div className="mb-6 space-y-3 rounded-xl border border-[#0b2545]/10 bg-white p-5">
               <div>
                 <div className="mb-1.5 flex justify-between text-xs font-semibold">
-                  <span className="text-[#0b2545]">Huidig gerealiseerd binnen 5 werkdagen</span>
-                  <span className="font-mono text-[#3c5676] tabular-nums">160 / 200 (80%)</span>
+                  <span className="text-[#0b2545]">{c.barCurrent}</span>
+                  <span className="font-mono text-[#3c5676] tabular-nums">{c.currentRatio}</span>
                 </div>
                 <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#e2edf7]">
                   <div className="h-full rounded-full bg-[#3c5676]" style={{ width: '80%' }} />
@@ -175,12 +168,10 @@ export function StressTestSection({ activeTab, onTabChange }: StressTestSectionP
               <div>
                 <div className="mb-1.5 flex justify-between text-xs font-semibold">
                   <span className="text-[#0b2545]">
-                    {simulateIntervention
-                      ? 'Capaciteit tijdens proef (+16 door uitstel interne rapportage)'
-                      : 'Huidige maximale specialistencapaciteit'}
+                    {simulateIntervention ? c.barTrial : c.barMax}
                   </span>
                   <span className="font-mono text-[#174b90] tabular-nums">
-                    {capacity} / 200 ({pctOnTime}%)
+                    {capacity} / 200 ({pctOnTime}{c.pct})
                   </span>
                 </div>
                 <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#e2edf7]">
@@ -195,12 +186,8 @@ export function StressTestSection({ activeTab, onTabChange }: StressTestSectionP
             </div>
 
             <p className="text-sm leading-relaxed text-[#3c5676]">
-              <strong className="font-bold text-[#0b2545]">Let op het neveneffect: </strong>
-              De directie kan een interne rapportage uitstellen om zestien extra
-              verwerkingsplaatsen per week vrij te maken (184 plaatsen: +4 boven de drempel). Bij
-              een blijvende instroom van 200 groeit echter het aantal orders zonder specialistische
-              controle met minstens 16 per week. Meet dus zowel de levering binnen 5 werkdagen als
-              de openstaande achterstand.
+              <strong className="font-bold text-[#0b2545]">{c.sideEffectLabel}</strong>
+              {c.sideEffect}
             </p>
           </div>
         </div>
@@ -210,34 +197,28 @@ export function StressTestSection({ activeTab, onTabChange }: StressTestSectionP
           <dl className="space-y-6 lg:col-span-5">
             <div className="rounded-xl border border-[#0b2545]/10 bg-white p-6">
               <dt className="mb-1.5 text-xs font-bold tracking-wide text-[#174b90] uppercase">
-                Wat merkt u?
+                {c.notice}
               </dt>
               <dd className="text-[15px] leading-[1.6] text-[#3c5676]">
-                Het volume groeit, maar de kosten per goed afgewerkt dossier dalen niet. Tegelijk
-                halen minder klanten de beloofde termijn of is meer herstelwerk nodig.
+                {c.scaling[0]}
               </dd>
             </div>
 
             <div className="rounded-xl border border-[#0b2545]/10 bg-white p-6">
               <dt className="mb-1.5 text-xs font-bold tracking-wide text-[#174b90] uppercase">
-                Welke oorzaken toetst u?
+                {c.causes}
               </dt>
               <dd className="text-[15px] leading-[1.6] text-[#3c5676]">
-                De proef kan voorrang hebben gekregen bij ervaren medewerkers. Ga na of opleiding,
-                beslisruimte en gedeelde capaciteit meegroeien wanneer meer teams uitzonderingen
-                moeten afhandelen.
+                {c.scaling[1]}
               </dd>
             </div>
 
             <div className="rounded-xl border border-[#0b2545]/10 bg-white p-6">
               <dt className="mb-1.5 text-xs font-bold tracking-wide text-[#174b90] uppercase">
-                Waar kijkt u in de portefeuille?
+                {c.portfolio}
               </dt>
               <dd className="text-[15px] leading-[1.6] text-[#3c5676]">
-                Open de businesscase en het uitrolplan onder de beoogde klantwaarde. Vergelijk de
-                proef met de uitrolgolven per team of vestiging. Leg werkelijke inzet,
-                uitzonderingen, overdrachten en besliswachttijd naast elkaar voor dossiers met
-                gelijkaardige complexiteit.
+                {c.scaling[2]}
               </dd>
             </div>
           </dl>
@@ -245,15 +226,13 @@ export function StressTestSection({ activeTab, onTabChange }: StressTestSectionP
           {/* Right: Scaling Comparison Panel */}
           <div className="rounded-2xl border border-[#0b2545]/10 bg-[#edf4fc] p-7 lg:col-span-7 lg:p-9">
             <p className="mb-1 text-xs font-bold tracking-wide text-[#174b90] uppercase">
-              Fictief voorbeeld
+              {c.exampleKicker}
             </p>
             <h3 className="mb-3 text-xl font-bold tracking-tight text-[#0b2545]">
-              Meer dossiers, maar een lager leveringspercentage
+              {c.exampleTitle}
             </h3>
             <p className="mb-6 text-sm leading-relaxed text-[#3c5676]">
-              Een proef verwerkt 100 vergelijkbare dossiers. Na uitbreiding verwerken meerdere teams
-              er 300. De strategische afspraak blijft gelijk: minstens 90% op tijd én in één keer
-              correct.
+              {c.exampleIntro}
             </p>
 
             <div className="mb-6 overflow-hidden rounded-xl border border-[#0b2545]/10 bg-white">
@@ -261,37 +240,37 @@ export function StressTestSection({ activeTab, onTabChange }: StressTestSectionP
                 <thead className="border-b border-[#0b2545]/10 bg-[#f8fafc] text-xs font-bold text-[#3c5676] uppercase">
                   <tr>
                     <th scope="col" className="px-5 py-3.5">
-                      Maatstaf
+                      {c.measure}
                     </th>
                     <th scope="col" className="px-5 py-3.5 text-right">
-                      Proef (100 dossiers)
+                      {c.pilot}
                     </th>
                     <th scope="col" className="px-5 py-3.5 text-right">
-                      Na opschalen (300 dossiers)
+                      {c.afterScaling}
                     </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#0b2545]/10">
                   <tr>
                     <th scope="row" className="px-5 py-4 font-semibold text-[#0b2545]">
-                      Kosten per afgewerkt dossier · efficiëntie
+                      {c.costRow}
                     </th>
                     <td className="px-5 py-4 text-right font-mono font-bold text-[#0b2545] tabular-nums">
-                      €40
+                      {c.costPilot}
                     </td>
                     <td className="px-5 py-4 text-right font-mono font-bold text-[#b91c1c] tabular-nums">
-                      €48 (+20%)
+                      {c.costScaled}
                     </td>
                   </tr>
                   <tr>
                     <th scope="row" className="px-5 py-4 font-semibold text-[#0b2545]">
-                      Op tijd én meteen correct · effectiviteit
+                      {c.qualityRow}
                     </th>
                     <td className="px-5 py-4 text-right font-mono font-bold text-[#146848] tabular-nums">
-                      92 van 100 (92%)
+                      {c.pilotQuality}
                     </td>
                     <td className="px-5 py-4 text-right font-mono font-bold text-[#b91c1c] tabular-nums">
-                      234 van 300 (78%)
+                      {c.scaledQuality}
                     </td>
                   </tr>
                 </tbody>
@@ -300,15 +279,10 @@ export function StressTestSection({ activeTab, onTabChange }: StressTestSectionP
 
             <div className="space-y-3 text-sm leading-relaxed text-[#3c5676]">
               <p>
-                Tel voor efficiëntie dezelfde kosten mee in beide metingen, inclusief ondersteuning
-                en herstelwerk. Vergelijk voor effectiviteit het aandeel dossiers dat de
-                klantafspraak haalt.
+                {c.efficiency}
               </p>
               <p>
-                De output verdriedubbelt, maar beide maatstaven verslechteren en de klantafspraak
-                (90%) wordt gemist. Onderzoek vóór een volgende uitrolgolf welke teams of
-                dossiergroepen het verschil verklaren, en leg een besluitmoment vast om door te gaan,
-                bij te sturen of te pauzeren.
+                {c.conclusion}
               </p>
             </div>
           </div>

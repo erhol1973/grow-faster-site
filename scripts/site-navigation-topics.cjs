@@ -99,18 +99,14 @@ const topics = {
     ["#techniques","Diagnose & AI"]
   ],
   "/fr/": [
-    ["#questions","Engagement client"],
-    ["#approach","Prise de décision"],
-    ["#techniques","Techniques"],
-    ["#case","Capacité"],
-    ["#about","Notre démarche"]
+    ["#questions","Repérer le blocage"],
+    ["#case","Capacité limitée"],
+    ["#techniques","Diagnostic & IA"]
   ],
   "/en/": [
-    ["#questions","Customer commitments"],
-    ["#approach","Decision-making"],
-    ["#techniques","Techniques"],
-    ["#case","Capacity"],
-    ["#about","Our approach"]
+    ["#questions","Find the bottleneck"],
+    ["#case","Scarce capacity"],
+    ["#techniques","Diagnosis & AI"]
   ],
   "/framework/": [
     ["#dimensions","Van strategie naar besluit"],

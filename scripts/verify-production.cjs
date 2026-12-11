@@ -115,8 +115,10 @@ async function verifyLocaleJourneys(page, site, {route:home, lang, challenges, s
   const journal = home + 'executive-journal/';
   const deepCase = services + '#erp-praktijkcase';
   const deepDiagnosis = services + '#diagnose-start';
-  const gemini = home === '/' && await page.locator('#questions [data-group]').count() > 0;
-  const hero = page.locator(gemini ? '.gf-primary' : '.hero-journeys');
+  // Every locale homepage uses the Gemini layout; the other Gemini pages are Dutch only.
+  const geminiHome = await page.locator('#questions [data-group]').count() > 0;
+  const gemini = home === '/' && geminiHome;
+  const hero = page.locator(geminiHome ? '.gf-primary' : '.hero-journeys');
   const reading = page.locator('#verder-lezen');
   const approach = home + 'framework/';
 
@@ -130,7 +132,7 @@ async function verifyLocaleJourneys(page, site, {route:home, lang, challenges, s
   destinations.push(await followJourney(page, page.locator(gemini ? '#diagnose-start a[href="/contact/"]' : '#diagnose-start + .route-actions .action'), site, contact, lang));
 
   await page.goto(site + home, {waitUntil:'domcontentloaded'});
-  destinations.push(await followJourney(page, (gemini ? page.locator('#contact') : hero).locator('a[href="' + deepDiagnosis + '"]'), site, deepDiagnosis, lang));
+  destinations.push(await followJourney(page, (geminiHome ? page.locator('#contact') : hero).locator('a[href="' + deepDiagnosis + '"]'), site, deepDiagnosis, lang));
 
   await page.goto(site + home, {waitUntil:'domcontentloaded'});
   destinations.push(await followJourney(page, hero.locator('a[href="' + approach + '"]'), site, approach, lang));
@@ -193,9 +195,11 @@ async function verifySeiHomepage(page, site = productionOrigin) {
         await page.locator('link[rel=canonical]').getAttribute('href') !== productionOrigin + path) {
       throw Error('Unexpected SEI content or language at ' + path);
     }
-    const gemini = locale === 'nl' && await page.locator('#questions .lens[data-group]').count() === 1;
+    // Every locale homepage uses the Gemini layout; the other Gemini pages are Dutch only.
+    const geminiHome = await page.locator('#questions .lens[data-group]').count() === 1;
+    const gemini = locale === 'nl' && geminiHome;
     const contact = path + 'contact/';
-    if (gemini) {
+    if (geminiHome) {
       const tabs = page.locator('#questions .lens[data-group] button[aria-controls]');
       const choice = tabs.nth(1);
       const panel = page.locator('#' + await choice.getAttribute('aria-controls'));
@@ -204,7 +208,7 @@ async function verifySeiHomepage(page, site = productionOrigin) {
       await panel.waitFor({state:'visible'});
       await tabs.first().press('Enter');
       await panel.waitFor({state:'hidden'});
-      await page.locator('#contact a[href="/contact/#strategy-request"]').click();
+      await page.locator('#contact a[href="' + contact + '#strategy-request"]').click();
     } else {
       const reveal = page.locator('.scan summary');
       const layer = page.locator('.layers strong').filter({hasText:sources});
@@ -235,7 +239,7 @@ async function verifySeiHomepage(page, site = productionOrigin) {
     const links = await page.locator('.gf-primary a, .gf-cta').evaluateAll(items => items.map(item => [item.getAttribute('href'), item.textContent.trim()]));
     if (JSON.stringify(links) !== JSON.stringify(menu)) throw Error('Unexpected navigation at ' + path);
     if (await page.locator('.gf-brand').getAttribute('href') !== path ||
-        await page.locator((gemini ? 'footer' : '.bottom') + ' a[href="' + challenges + '"]').count() !== 1) {
+        await page.locator((geminiHome ? 'footer' : '.bottom') + ' a[href="' + challenges + '"]').count() !== 1) {
       throw Error('Home logo or Challenges footer link unavailable in ' + lang);
     }
     const hubLinks = [path + 'blog/', path + 'executive-journal/', path === '/' ? '/visie/' : path + 'vision/'];

@@ -110,7 +110,7 @@ async function followJourney(page, link, site, route, language) {
 
 const challengeLabels = {
   nl: {test:'Test ingreep: +16 plaatsen/week', perWeek:'/ week'},
-  fr: {test:'Tester l’action : +16 places/semaine', perWeek:'/ semaine'},
+  fr: {test:'Tester : +16 places/semaine', perWeek:'/ semaine'},
   en: {test:'Test the change: +16 slots/week', perWeek:'/ week'},
 };
 

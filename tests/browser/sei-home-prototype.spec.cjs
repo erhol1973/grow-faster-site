@@ -711,7 +711,7 @@ test('portfolio challenges open from the homepage footer in all three languages'
   await page.setViewportSize({width:320,height:740});
   for (const [home, route, test, perWeek] of [
     ['/', '/uitdagingen/', 'Test ingreep: +16 plaatsen/week', '/ week'],
-    ['/fr/', '/fr/defis/', 'Tester l’action : +16 places/semaine', '/ semaine'],
+    ['/fr/', '/fr/defis/', 'Tester : +16 places/semaine', '/ semaine'],
     ['/en/', '/en/challenges/', 'Test the change: +16 slots/week', '/ week'],
   ]) {
     await page.goto(new URL(home,baseURL).href);

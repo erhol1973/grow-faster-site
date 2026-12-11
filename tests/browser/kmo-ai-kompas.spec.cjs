@@ -21,9 +21,8 @@ test('Tools opens KMO AI-Kompas and keeps the Prioriteitenkompas link', async ({
   await expect(page).toHaveURL(url => url.pathname === route);
   expect(await page.evaluate(() => document.documentElement.scrollWidth))
     .toBeLessThanOrEqual(page.viewportSize().width);
-  await page.getByText('Grow Faster-menu', { exact: true }).press('Enter');
-  await page.getByRole('navigation', { name: 'Hoofdmenu' })
-    .getByRole('link', { name: 'Tools' }).press('Enter');
+  // Tools no longer has a main-menu entry; the cross-tool ribbon is the way back.
+  await page.goBack();
   await expect(page).toHaveURL(/\/tools\/$/);
 });
 

@@ -15,11 +15,13 @@ const origin = 'https://grow-faster.be';
 const cases = [
   ['/uitdagingen/', '/uitdagingen/'], ['/diensten/', '/diensten/'],
   ['/framework/', '/framework/'], ['/uitvoering-resultaat/', '/uitvoering-resultaat/'],
-  ['/inzichten/', '/inzichten/'], ['/tools/', '/tools/'],
-  ['/tools/kmo-ai-kompas/', '/tools/'], ['/tools/orion/', '/tools/'],
-  ['/tools/prioriteitenkompas/', '/tools/'], ['/fr/defis/', '/fr/defis/'],
-  ['/fr/outils/', '/fr/outils/'], ['/en/challenges/', '/en/challenges/'],
-  ['/en/tools/', '/en/tools/'], ['/executive-journal/issue-2026-11.html', '/inzichten/'],
+  ['/inzichten/', '/inzichten/'],
+  // Tools no longer has a main-menu entry, so these routes have no active parent.
+  ['/tools/', undefined],
+  ['/tools/kmo-ai-kompas/', undefined], ['/tools/orion/', undefined],
+  ['/tools/prioriteitenkompas/', undefined], ['/fr/defis/', '/fr/defis/'],
+  ['/fr/outils/', undefined], ['/en/challenges/', '/en/challenges/'],
+  ['/en/tools/', undefined], ['/executive-journal/issue-2026-11.html', '/inzichten/'],
 ];
 
 async function checkPages(readPage) {

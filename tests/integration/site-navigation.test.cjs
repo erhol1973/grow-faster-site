@@ -13,14 +13,14 @@ const { productionPrimary } = require('../navigation-cases.json');
 const root = path.resolve(__dirname, '../..');
 const origin = 'https://grow-faster.be';
 const cases = [
-  ['/uitdagingen/', '/uitdagingen/'], ['/diensten/', '/diensten/'],
+  ['/uitdagingen/', undefined], ['/diensten/', '/diensten/'],
   ['/framework/', '/framework/'], ['/uitvoering-resultaat/', '/uitvoering-resultaat/'],
   ['/inzichten/', '/inzichten/'],
-  // Tools no longer has a main-menu entry, so these routes have no active parent.
+  // Challenges and Tools no longer have a main-menu entry, so these routes have no active parent.
   ['/tools/', undefined],
   ['/tools/kmo-ai-kompas/', undefined], ['/tools/orion/', undefined],
-  ['/tools/prioriteitenkompas/', undefined], ['/fr/defis/', '/fr/defis/'],
-  ['/fr/outils/', undefined], ['/en/challenges/', '/en/challenges/'],
+  ['/tools/prioriteitenkompas/', undefined], ['/fr/defis/', undefined],
+  ['/fr/outils/', undefined], ['/en/challenges/', undefined],
   ['/en/tools/', undefined], ['/executive-journal/issue-2026-11.html', '/inzichten/'],
 ];
 
@@ -42,10 +42,11 @@ async function checkPages(readPage) {
     const nav = header.match(/<nav class="gf-primary"[^>]*>(.*?)<\/nav>/s)?.[1];
     const drawer = header.match(/<nav id="gf-mobile-menu"[^>]*>(.*?)<\/nav>/s)?.[1];
     const home = header.match(/<a class="gf-home"[^>]*>[^<]+<\/a>/)?.[0];
-    const cta = header.match(/(<a class="gf-cta"[^>]*>[^<]+<\/a>)/)?.[0];
+    assert.doesNotMatch(header, /gf-cta/, route + ' heeft geen knop naast de talen');
     assert.ok(home && nav?.startsWith(home), route);
-    assert.equal(nav.slice(home.length), drawer, route);
-    assert.deepEqual([...(nav + cta).matchAll(/<a[^>]*href="([^"]+)"[^>]*>([^<]+)<\/a>/g)]
+    assert.equal(nav.slice(home.length), drawer.slice(drawer.indexOf('</a>') + 4), route);
+    assert.equal(drawer.slice(0, drawer.indexOf('</a>') + 4), home.replace(' class="gf-home"', ''), route + ' heeft Home in het mobiele menu');
+    assert.deepEqual([...nav.matchAll(/<a[^>]*href="([^"]+)"[^>]*>([^<]+)<\/a>/g)]
       .map(([,href,label]) => [href,label]), productionPrimary[locale], route);
     assert.match(header, /<nav class="gf-languages"[^>]*>.*>NL<\/a>.*>FR<\/a>.*>EN<\/a><\/nav>/);
     const uniqueLinks = new Set(Array.from(header.matchAll(/<a[^>]+href="([^"]+)"/g), item => item[1]));
@@ -95,8 +96,8 @@ test('hoofdbalk blijft op één regel, met toetsenbordlade en veegbaar sublint',
       const desktop = width >= 1120;
       const layout = await page.locator('.gf-header').evaluate((header, desktop) => {
         const row = header.querySelector('.gf-bar').getBoundingClientRect();
-        const barItems = [...header.querySelectorAll('.gf-brand, .gf-home, .gf-cta, .gf-languages a, ' +
-          (desktop ? '.gf-primary a' : '.gf-drawer summary'))];
+        const barItems = [...header.querySelectorAll('.gf-brand, .gf-languages a, ' +
+          (desktop ? '.gf-home, .gf-primary a' : '.gf-drawer summary'))];
         const brand = header.querySelector('.gf-brand').getBoundingClientRect();
         const homeLink = header.querySelector('.gf-home');
         const home = homeLink.getBoundingClientRect();
@@ -111,7 +112,8 @@ test('hoofdbalk blijft op één regel, met toetsenbordlade en veegbaar sublint',
               Math.abs((box.bottom + box.top) / 2 - (row.bottom + row.top) / 2) < 1;
           }),
           adjacent:Math.abs(ribbon.top - row.bottom) < 1,
-          homeBesideLogo:home.left - brand.right >= 6 && home.width >= 24,
+          // Desktop: Home beside the logo. Smaller screens: Home lives in the menu behind the hamburger.
+          homeBesideLogo:desktop ? home.left - brand.right >= 6 && home.width >= 24 : home.width === 0,
           homeMatchesMenu:desktop
             ? Math.abs((nextSection.left - home.right) - (followingSection.left - nextSection.right)) < 1 &&
               getComputedStyle(homeLink).fontSize === getComputedStyle(firstSection).fontSize

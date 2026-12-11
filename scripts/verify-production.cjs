@@ -128,7 +128,8 @@ async function verifyLocaleJourneys(page, site, {route:home, lang, challenges, s
   const reading = page.locator('#verder-lezen');
   const approach = home + 'framework/';
 
-  destinations.push(await followJourney(page, hero.locator('a[href="' + challenges + '"]'), site, challenges, lang));
+  // Challenges left the main menu; the journey reaches it through the homepage footer.
+  destinations.push(await followJourney(page, page.locator((geminiHome ? 'footer' : '.hero-journeys') + ' a[href="' + challenges + '"]').first(), site, challenges, lang));
   // The challenge pages use the Gemini layout in every language; the services pages only in Dutch.
   const geminiChallenges = await page.locator('#knelpunten [aria-pressed]').count() > 0;
   destinations.push(await followJourney(page, page.locator(geminiChallenges ? '#diagnose-start a[href="' + deepDiagnosis + '"]' : '#directievraagstukken + .route-actions .action'), site, deepDiagnosis, lang));
@@ -244,7 +245,7 @@ async function verifySeiHomepage(page, site = productionOrigin) {
     const approach = path + 'framework/';
     const mining = path + 'process-mining/';
     const menu = productionPrimary[locale];
-    const links = await page.locator('.gf-primary a, .gf-cta').evaluateAll(items => items.map(item => [item.getAttribute('href'), item.textContent.trim()]));
+    const links = await page.locator('.gf-primary a').evaluateAll(items => items.map(item => [item.getAttribute('href'), item.textContent.trim()]));
     if (JSON.stringify(links) !== JSON.stringify(menu)) throw Error('Unexpected navigation at ' + path);
     if (await page.locator('.gf-brand').getAttribute('href') !== path ||
         await page.locator((geminiHome ? 'footer' : '.bottom') + ' a[href="' + challenges + '"]').count() !== 1) {

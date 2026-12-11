@@ -80,19 +80,6 @@ html:has(.gf-ribbon) { scroll-padding-block-start: calc(var(--gf-row) + 3.375rem
 }
 .gf-primary a:hover, .gf-drawer nav a:hover { color: #afd8ff; }
 .gf-actions { gap: clamp(0.125rem, 0.65vw, 1rem); }
-.gf-header .gf-cta {
-  display: grid;
-  place-items: center;
-  min-height: 2.25rem;
-  padding-inline: clamp(0.125rem, 0.65vw, 1rem);
-  border-radius: 0.625rem;
-  background: #dcefff;
-  color: var(--gf-navy);
-  white-space: nowrap;
-  font-size: clamp(0.7rem, 2.6vw, 0.83rem);
-  font-weight: 700;
-}
-.gf-header .gf-cta:hover { background: #fff; }
 .gf-languages a {
   display: grid;
   place-items: center;
@@ -183,8 +170,7 @@ html:has(.gf-ribbon) { scroll-padding-block-start: calc(var(--gf-row) + 3.375rem
 }
 
 @media (width < 70rem) {
-  .gf-primary a + a { display: none; }
-  .gf-primary .gf-home { padding-inline: 0.125rem; font-size: clamp(0.75rem, 3.35vw, 0.875rem); }
+  .gf-primary { display: none; }
 }
 @media (min-width: 70rem) {
   html:has(.gf-header) { --gf-row: 4.25rem; }

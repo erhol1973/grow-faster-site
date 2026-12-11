@@ -3,10 +3,6 @@
 const menus = {
   "nl": [
     [
-      "/uitdagingen/",
-      "Uitdagingen"
-    ],
-    [
       "/diensten/",
       "Diensten"
     ],
@@ -29,10 +25,6 @@ const menus = {
   ],
   "fr": [
     [
-      "/fr/defis/",
-      "Défis"
-    ],
-    [
       "/fr/services/",
       "Services"
     ],
@@ -54,10 +46,6 @@ const menus = {
     ]
   ],
   "en": [
-    [
-      "/en/challenges/",
-      "Challenges"
-    ],
     [
       "/en/services/",
       "Services"
@@ -90,9 +78,9 @@ function renderSiteMenu(html, file) {
   const links = menus[locale];
   // Section landing pages own their existing deeper destinations.
   const parents = [
-    [links[1][0], ['/diagnose/', '/expertise/', '/process-mining/']],
-    [links[2][0], ['/framework/']],
-    [links[4][0], ['/blog/', '/executive-journal/', '/visie/', '/vision/']],
+    [links[0][0], ['/diagnose/', '/expertise/', '/process-mining/']],
+    [links[1][0], ['/framework/']],
+    [links[3][0], ['/blog/', '/executive-journal/', '/visie/', '/vision/']],
   ];
   const parent = parents.find(([, paths]) => paths.some(path => localRoute.startsWith(path)))?.[0];
   const items = [homeLink, ...links].map(([href, label]) => {

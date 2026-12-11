@@ -5,12 +5,13 @@ const {menus} = require('./sei-menu.cjs');
 const {topics, staticTopics} = require('./site-navigation-topics.cjs');
 
 const languages = {
-  nl: {tag:'nl-BE', name:'Nederlands', home:'/', homeText:'Home', homeLabel:'Grow Faster startpagina', main:'Hoofdmenu', sections:'Rubrieken', sub:'Subnavigatie', switcher:'Talen', cta:'Plan gesprek'},
-  fr: {tag:'fr-BE', name:'Français', home:'/fr/', homeText:'Accueil', homeLabel:'Accueil de Grow Faster', main:'Navigation principale', sections:'Rubriques', sub:'Navigation de rubrique', switcher:'Langues', cta:'Prendre RDV'},
-  en: {tag:'en-GB', name:'English', home:'/en/', homeText:'Home', homeLabel:'Grow Faster home', main:'Main navigation', sections:'Sections', sub:'Section navigation', switcher:'Languages', cta:'Book a call'},
+  nl: {tag:'nl-BE', name:'Nederlands', home:'/', homeText:'Home', homeLabel:'Grow Faster startpagina', main:'Hoofdmenu', sections:'Rubrieken', sub:'Subnavigatie', switcher:'Talen'},
+  fr: {tag:'fr-BE', name:'Français', home:'/fr/', homeText:'Accueil', homeLabel:'Accueil de Grow Faster', main:'Navigation principale', sections:'Rubriques', sub:'Navigation de rubrique', switcher:'Langues'},
+  en: {tag:'en-GB', name:'English', home:'/en/', homeText:'Home', homeLabel:'Grow Faster home', main:'Main navigation', sections:'Sections', sub:'Section navigation', switcher:'Languages'},
 };
 
-const sections = ['challenges', 'services', 'approach', 'results', 'insights'];
+// Challenges and the header call-to-action left the bar; contact stays reachable from page content.
+const sections = ['services', 'approach', 'results', 'insights'];
 const relatedRoutes = {
   services: ['/diagnose/', '/expertise/', '/process-mining/'],
   insights: ['/blog/', '/executive-journal/', '/vision/', '/visie/'],
@@ -70,7 +71,6 @@ function renderHeader(file, html, renderedContent) {
   const inTools = route.startsWith(toolsRoot);
   const parent = items[index]?.[0] ?? (inTools ? toolsRoot : undefined);
   const section = index === -1 && inTools ? 'tools' : sections[index];
-  const contact = menus[language].at(-1)[0];
   const translations = routeTranslations(html);
   if (route === '/tools/kmo-ai-kompas/') Object.assign(translations, {fr:'/fr/outils/', en:'/en/tools/'});
   const current = (value) => value ? ' aria-current="' + value + '"' : '';
@@ -78,6 +78,7 @@ function renderHeader(file, html, renderedContent) {
     '<a href="' + escape(href) + '"' + current(value) + '>' + escape(label) + '</a>';
   const primary = items.map(([href, label]) =>
     link(href, label, href === route ? 'page' : href === parent ? 'true' : '')).join('');
+  const homeCurrent = current(route === locale.home ? 'page' : '');
   const targets = new Set(Array.from((renderedContent ?? html).matchAll(/\bid="([^"]+)"/g), match => '#' + match[1]));
   const sublinks = sectionLinks(route, parent, section, renderedContent === undefined)
     .filter(([href]) => !href.startsWith('#') || targets.has(href));
@@ -104,15 +105,16 @@ function renderHeader(file, html, renderedContent) {
     '<a class="gf-brand" href="' + locale.home + '" aria-label="' + locale.homeLabel + '">' +
     '<img src="/img/grow-faster-officieel.webp" alt="Grow Faster" width="216" height="43"></a>' +
     '<nav class="gf-primary" aria-label="' + locale.main + '">' +
-    '<a class="gf-home" href="' + locale.home + '"' + current(route === locale.home ? 'page' : '') +
-    '>' + locale.homeText + '</a>' + primary + '</nav></div>' +
-    '<div class="gf-actions"><a class="gf-cta" href="' + contact + '"' +
-    current(route === contact ? 'page' : '') + '>' + locale.cta + '</a>' +
+    '<a class="gf-home" href="' + locale.home + '"' + homeCurrent + '>' + locale.homeText + '</a>' +
+    primary + '</nav></div>' +
+    '<div class="gf-actions">' +
     '<nav class="gf-languages" aria-label="' + locale.switcher + '">' + switcher + '</nav>' +
     '<details class="gf-drawer"><summary aria-label="Menu" aria-controls="gf-mobile-menu">' +
     '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">' +
     '<path d="M4 8h16m-16 8h16"/></svg></summary>' +
-    '<nav id="gf-mobile-menu" aria-label="' + locale.sections + '">' + primary + '</nav></details>' +
+    '<nav id="gf-mobile-menu" aria-label="' + locale.sections + '">' +
+    // On small screens Home sits in the menu with the sections instead of beside the logo.
+    '<a href="' + locale.home + '"' + homeCurrent + '>' + locale.homeText + '</a>' + primary + '</nav></details>' +
     '</div></div></div>\n' + ribbon + '\n</header>';
 }
 

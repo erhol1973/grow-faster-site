@@ -19,7 +19,8 @@ const relatedRoutes = {
 const toolsRoots = {nl: '/tools/', fr: '/fr/outils/', en: '/en/tools/'};
 const toolsLabel = {nl: 'Tools', fr: 'Outils', en: 'Tools'};
 
-const skip = (target = 'top') => '<a class="gf-skip" href="#' + target + '">Naar de inhoud</a>';
+const skipLabels = {nl:'Naar de inhoud', fr:'Aller au contenu', en:'Skip to content'};
+const skip = (target = 'top', language = 'nl') => '<a class="gf-skip" href="#' + target + '">' + skipLabels[language] + '</a>';
 const marker = '<!-- Shared site navigation -->';
 const assets = ['assets/gf-navigation.css', 'assets/gf-navigation.js'];
 
@@ -136,7 +137,8 @@ function replaceNavigation(html, file, tags) {
 function integratedHeader(file, html, content) {
   const tags = html.split(marker + '\n')[1]?.split('\n</head>')[0];
   if (!tags) throw Error('Shared navigation assets missing: ' + file);
-  return {tags, header: skip() + '\n' + renderHeader(file, html, content)};
+  const language = /^(fr|en)\//.exec(file)?.[1] ?? 'nl';
+  return {tags, header: skip('top', language) + '\n' + renderHeader(file, html, content)};
 }
 
 module.exports = {assetTags, integratedHeader, replaceNavigation};

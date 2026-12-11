@@ -91,7 +91,8 @@ test('published navigation styles use a cache key for their shipped bytes', () =
       seen.add(asset);
     }
   }
-  assert.deepEqual([...seen].sort(), ['assets/sei-homepage.css', 'assets/sei-route-actions.css', 'assets/sei-shell.css', 'assets/sei-structure.css']);
+  // Since 11 Dec 2026 the FR and EN homepages use the Gemini homepage bundle, so no published page links sei-homepage.css any more.
+  assert.deepEqual([...seen].sort(), ['assets/sei-route-actions.css', 'assets/sei-shell.css', 'assets/sei-structure.css']);
 });
 
 test('the public server returns a neutral 404 for old addresses', async () => {

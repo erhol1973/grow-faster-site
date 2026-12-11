@@ -23,6 +23,8 @@ if ([base, baseline, candidate].some(directory => path.dirname(directory) !== ro
 }
 const routes = new Map([
   ['index.html', 'home'],
+  ['fr/index.html', 'home-fr'],
+  ['en/index.html', 'home-en'],
   ['uitdagingen/index.html', 'uitdagingen'],
   ['diensten/index.html', 'diensten'],
   ['framework/index.html', 'framework'],
@@ -110,9 +112,11 @@ try {
         return '<img '+attrs.trim()+' src="/img/gemini/'+imageFile+'" width="'+width+'" height="'+height+'"/>';
       });
     }
-    const resources = route === 'home' ? homepageAssets : assetTags;
-    await fs.writeFile(target, '<!doctype html>\n<html lang="nl-BE"><head>\n'+metadata+'\n'+resources.join('\n')+'\n'+evidenceCss+
-      '\n'+(route === 'home' ? '' : navigation.tags)+'\n</head><body>'+navigation.header+'\n<div id="root">'+markup+'</div></body></html>\n');
+    const isHome = route.startsWith('home');
+    const lang = file.startsWith('fr/') ? 'fr-BE' : file.startsWith('en/') ? 'en-GB' : 'nl-BE';
+    const resources = isHome ? homepageAssets : assetTags;
+    await fs.writeFile(target, '<!doctype html>\n<html lang="'+lang+'"><head>\n'+metadata+'\n'+resources.join('\n')+'\n'+evidenceCss+
+      '\n'+(isHome ? '' : navigation.tags)+'\n</head><body>'+navigation.header+'\n<div id="root">'+markup+'</div></body></html>\n');
   }
   // Keep the existing endpoint and fallback. Explain the two fields alongside the existing contact route.
   const contactFile = fileAt(candidate,'contact/index.html');

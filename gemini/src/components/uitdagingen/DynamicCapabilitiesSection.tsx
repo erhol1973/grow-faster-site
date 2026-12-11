@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { ExternalLink } from 'lucide-react';
-import { BOARD_QUESTIONS, CAPABILITY_PILLARS } from '../../data/uitdagingenContent';
+import type { ChallengesCopy } from '../../data/uitdagingenLocales';
 
-export function DynamicCapabilitiesSection() {
+export function DynamicCapabilitiesSection({ t }: { t: ChallengesCopy }) {
+  const c = t.capabilities;
   const [activeId, setActiveId] = useState<'sensing' | 'seizing' | 'transforming'>('sensing');
 
   const activePillar =
-    CAPABILITY_PILLARS.find((p) => p.id === activeId) ?? CAPABILITY_PILLARS[0];
+    t.pillars.find((p) => p.id === activeId) ?? t.pillars[0];
 
   return (
     <section
@@ -20,24 +21,22 @@ export function DynamicCapabilitiesSection() {
         <div className="mb-10 flex flex-col justify-between gap-6 border-b border-white/12 pb-8 lg:flex-row lg:items-end">
           <div>
             <p className="mb-2 text-xs font-medium tracking-[0.06em] text-[#8bc5ff]">
-              <time dateTime="2026-11-30">30 november 2026</time> · Erlend Hollebosch
+              <time dateTime="2026-11-30">{c.date}</time> · Erlend Hollebosch
             </p>
             <h2
               id="dynamic-capabilities-title"
               className="mb-3 max-w-[22ch] text-[clamp(1.75rem,3vw,2.75rem)] leading-[1.1] font-bold tracking-[-0.035em] text-white [text-wrap:balance]"
             >
-              Dynamic capabilities van de Belgische C-suite
+              {c.title}
             </h2>
             <p className="max-w-[66ch] text-[15px] leading-[1.65] text-[#c8daee]">
-              Belgische directies investeren in AI en digitale transformatie. De moeilijkste stap
-              begint zodra een besluit nieuw gedrag vereist op de werkvloer. Dan bepalen gedeelde
-              data, processen en beslisrechten of een investering waarde oplevert.
+              {c.intro}
             </p>
           </div>
 
           {/* 3-Stage Segmented Control */}
           <div className="flex w-fit flex-wrap items-center gap-1 rounded-xl border border-white/12 bg-[#0a1e34] p-1">
-            {CAPABILITY_PILLARS.map((pillar) => (
+            {t.pillars.map((pillar) => (
               <button
                 key={pillar.id}
                 type="button"
@@ -86,7 +85,7 @@ export function DynamicCapabilitiesSection() {
             </ul>
 
             <div className="mt-7 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-white/12 pt-5 text-xs text-[#b9cfe6]">
-              <span className="font-semibold text-white">Bronnen:</span>
+              <span className="font-semibold text-white">{c.sources}</span>
               {activePillar.sources.map((src) => (
                 <a
                   key={src.label}
@@ -105,22 +104,16 @@ export function DynamicCapabilitiesSection() {
           {/* Right: Teece Backbone & 3 Executive Boardroom Questions */}
           <div className="flex flex-col justify-between gap-6 lg:col-span-5">
             <div className="rounded-2xl border border-white/12 bg-[#0a1e34] p-7">
-              <h3 className="mb-2 text-lg font-bold text-white">De signalen naast elkaar</h3>
+              <h3 className="mb-2 text-lg font-bold text-white">{c.signalsTitle}</h3>
               <p className="mb-5 text-sm leading-relaxed text-[#c8daee]">
-                De cijfers komen uit verschillende jaren, vragen en respondentengroepen. Ze geven
-                richting aan het gesprek over strategische wendbaarheid; een samengestelde score
-                vraagt vergelijkbare indicatoren en een reproduceerbare weging.
+                {c.signalsText}
               </p>
 
               <h3 className="mb-2 text-lg font-bold text-white">
-                De operationele ruggengraat maakt verandering uitvoerbaar
+                {c.backboneTitle}
               </h3>
               <p className="mb-3 text-sm leading-relaxed text-[#c8daee]">
-                Een directieteam kan een kans zien en budget vrijmaken terwijl vestigingen
-                verschillende klantdefinities gebruiken en niemand uitzonderingen mag goedkeuren.
-                Een gedeelde operationele basis maakt sensing, seizing en transforming uitvoerbaar:
-                gestandaardiseerde kernprocessen, betrouwbare data, geïntegreerde systemen en
-                duidelijke beslisrechten.
+                {c.backboneText}
               </p>
               <a
                 href="https://sms.onlinelibrary.wiley.com/doi/10.1002/smj.640"
@@ -135,10 +128,10 @@ export function DynamicCapabilitiesSection() {
 
             <div className="rounded-2xl border border-white/12 bg-[#102e52] p-7">
               <h3 className="mb-4 text-base font-bold text-white">
-                Drie vragen voor de volgende directievergadering
+                {c.questionsTitle}
               </h3>
               <ol className="space-y-3.5 text-sm leading-relaxed text-[#dcefff]">
-                {BOARD_QUESTIONS.map((q, idx) => (
+                {t.boardQuestions.map((q, idx) => (
                   <li key={q} className="flex items-start gap-3">
                     <span className="mt-0.5 font-mono text-xs font-bold text-[#8bc5ff] tabular-nums">
                       0{idx + 1}

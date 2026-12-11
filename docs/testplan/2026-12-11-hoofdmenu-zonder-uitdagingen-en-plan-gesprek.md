@@ -10,3 +10,4 @@ Sponsorvraag: verwijder in de drie talen "Uitdagingen" (Défis, Challenges) uit 
 - Testen aangepast: browsertest telt nu 9 items in de balk (logo, Home, 4 rubrieken, 3 talen) en controleert dat er geen headerknop meer is; integratietest controleert hetzelfde in de HTML.
 - Mobiel en tablet (smaller dan 70rem / 1120 px): "Home" staat niet meer naast het logo maar als eerste item in het hamburgermenu, samen met de vier rubrieken. De balk toont daar alleen logo, NL · FR · EN en het hamburgericoon. Desktop is ongewijzigd (Home naast het logo).
 - Testen: Home-test opent op 320 px het hamburgermenu en volgt daar de Home-link; integratietest controleert dat het mobiele menu met Home begint.
+- Productieverificatie: de Uitdagingen-route wordt nu via de footerlink van de homepage gevolgd (niet meer via het hoofdmenu). In de navigatietest hebben /uitdagingen/, /fr/defis/ en /en/challenges/ geen actief hoofdmenu-item meer.

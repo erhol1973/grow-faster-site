@@ -13,14 +13,14 @@ const { productionPrimary } = require('../navigation-cases.json');
 const root = path.resolve(__dirname, '../..');
 const origin = 'https://grow-faster.be';
 const cases = [
-  ['/uitdagingen/', '/uitdagingen/'], ['/diensten/', '/diensten/'],
+  ['/uitdagingen/', undefined], ['/diensten/', '/diensten/'],
   ['/framework/', '/framework/'], ['/uitvoering-resultaat/', '/uitvoering-resultaat/'],
   ['/inzichten/', '/inzichten/'],
-  // Tools no longer has a main-menu entry, so these routes have no active parent.
+  // Challenges and Tools no longer have a main-menu entry, so these routes have no active parent.
   ['/tools/', undefined],
   ['/tools/kmo-ai-kompas/', undefined], ['/tools/orion/', undefined],
-  ['/tools/prioriteitenkompas/', undefined], ['/fr/defis/', '/fr/defis/'],
-  ['/fr/outils/', undefined], ['/en/challenges/', '/en/challenges/'],
+  ['/tools/prioriteitenkompas/', undefined], ['/fr/defis/', undefined],
+  ['/fr/outils/', undefined], ['/en/challenges/', undefined],
   ['/en/tools/', undefined], ['/executive-journal/issue-2026-11.html', '/inzichten/'],
 ];
 

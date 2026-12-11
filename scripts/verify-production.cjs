@@ -122,7 +122,8 @@ async function verifyLocaleJourneys(page, site, {route:home, lang, challenges, s
   const reading = page.locator('#verder-lezen');
   const approach = home + 'framework/';
 
-  destinations.push(await followJourney(page, hero.locator('a[href="' + challenges + '"]'), site, challenges, lang));
+  // Challenges left the main menu; the journey reaches it through the homepage footer.
+  destinations.push(await followJourney(page, page.locator((geminiHome ? 'footer' : '.hero-journeys') + ' a[href="' + challenges + '"]').first(), site, challenges, lang));
   destinations.push(await followJourney(page, page.locator(gemini ? '#diagnose-start a[href="/diensten/#diagnose-start"]' : '#directievraagstukken + .route-actions .action'), site, deepDiagnosis, lang));
   const preparation = gemini ? '#diagnose-start ol > li' : '#diagnose-start p';
   if (await page.locator(preparation).count() !== (gemini ? 3 : 2) ||

@@ -13,7 +13,6 @@
       ["/framework/", "Werkwijze"],
       ["/uitvoering-resultaat/", "Resultaten"],
       ["/inzichten/", "Inzichten"],
-      ["/tools/", "Tools"],
       ["/contact/", "Bespreek uw strategisch doel"]
     ],
     "fr": [
@@ -23,7 +22,6 @@
       ["/fr/framework/", "Démarche"],
       ["/fr/uitvoering-resultaat/", "Résultats"],
       ["/fr/perspectives/", "Perspectives"],
-      ["/fr/outils/", "Outils"],
       ["/fr/contact/", "Parlons de votre objectif"]
     ],
     "en": [
@@ -33,7 +31,6 @@
       ["/en/framework/", "How we work"],
       ["/en/uitvoering-resultaat/", "Results"],
       ["/en/perspectives/", "Perspectives"],
-      ["/en/tools/", "Tools"],
       ["/en/contact/", "Discuss your strategic goal"]
     ]
   },
@@ -45,7 +42,6 @@
       ["/framework/", "Werkwijze"],
       ["/uitvoering-resultaat/", "Resultaten"],
       ["/inzichten/", "Inzichten"],
-      ["/tools/", "Tools"],
       ["/contact/", "Plan gesprek"]
     ],
     "fr": [
@@ -55,7 +51,6 @@
       ["/fr/framework/", "Démarche"],
       ["/fr/uitvoering-resultaat/", "Résultats"],
       ["/fr/perspectives/", "Perspectives"],
-      ["/fr/outils/", "Outils"],
       ["/fr/contact/", "Prendre RDV"]
     ],
     "en": [
@@ -65,7 +60,6 @@
       ["/en/framework/", "How we work"],
       ["/en/uitvoering-resultaat/", "Results"],
       ["/en/perspectives/", "Perspectives"],
-      ["/en/tools/", "Tools"],
       ["/en/contact/", "Book a call"]
     ]
   },

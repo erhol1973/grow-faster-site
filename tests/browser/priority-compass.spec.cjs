@@ -9,14 +9,15 @@ const cases = [
 
 for (const {home, hub, page: route, label} of cases) {
   test('Tools navigation and goal comparison via ' + home, async ({page}) => {
+    // Tools is no longer a main-menu item: the homepage menu must not link the hub,
+    // and the hub page itself still leads to the compass.
     await page.goto(home);
-    const toggle = page.locator('.menu-toggle');
-    if (await toggle.isVisible()) await toggle.click();
-    await page.locator('.sections a[href="' + hub + '"]').press('Enter');
+    await expect(page.locator('.sections a[href="' + hub + '"]')).toHaveCount(0);
+    await page.goto(hub);
     await page.locator('.sei-topics').getByRole('link', {name:label}).press('Enter');
     await expect(page).toHaveURL(new RegExp(route + '$'));
     await expect(page.getByRole('heading', {name:label, exact:true})).toBeVisible();
-    await expect(page.locator('.sections [aria-current="true"]')).toHaveAttribute('href', hub);
+    await expect(page.locator('.sections [aria-current]')).toHaveCount(0);
     await expect(page.locator('.brand img')).toHaveAttribute('src', '/img/grow-faster-officieel.webp');
     await page.locator('#goals input').fill('Goal A');
     await page.locator('#add-goal').click();

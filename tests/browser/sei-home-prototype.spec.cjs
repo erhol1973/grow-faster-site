@@ -844,7 +844,8 @@ test('portfolio challenges open from the homepage footer in all three languages'
       await page.goto(new URL(route,baseURL).href);
       await page.evaluate(() => document.fonts.ready);
       const items = page.locator('.gf-brand, .gf-primary a, .gf-cta, .gf-languages a');
-      await expect(items).toHaveCount(12);
+      // Brand, Home + five sections (Tools left the main menu), CTA and three languages.
+      await expect(items).toHaveCount(11);
       const centers = await items.evaluateAll(nodes => nodes.map(node => {
         const box = node.getBoundingClientRect();
         return box.top + box.height / 2;

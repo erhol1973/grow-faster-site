@@ -10,11 +10,14 @@ const languages = {
   en: {tag:'en-GB', name:'English', home:'/en/', homeText:'Home', homeLabel:'Grow Faster home', main:'Main navigation', sections:'Sections', sub:'Section navigation', switcher:'Languages', cta:'Book a call'},
 };
 
-const sections = ['challenges', 'services', 'approach', 'results', 'insights', 'tools'];
+const sections = ['challenges', 'services', 'approach', 'results', 'insights'];
 const relatedRoutes = {
   services: ['/diagnose/', '/expertise/', '/process-mining/'],
   insights: ['/blog/', '/executive-journal/', '/vision/', '/visie/'],
 };
+// Tools no longer has a main-menu entry, but its own pages still cross-link to one another.
+const toolsRoots = {nl: '/tools/', fr: '/fr/outils/', en: '/en/tools/'};
+const toolsLabel = {nl: 'Tools', fr: 'Outils', en: 'Tools'};
 
 const skip = (target = 'top') => '<a class="gf-skip" href="#' + target + '">Naar de inhoud</a>';
 const marker = '<!-- Shared site navigation -->';
@@ -39,7 +42,7 @@ function sectionIndex(items, route, language) {
 function sectionLinks(route, parent, section, isStatic) {
   const linksFor = (path) => (isStatic ? staticTopics[path] : undefined) ?? topics[path] ?? [];
   const own = linksFor(route);
-  // Tools and Insights keep sibling destinations visible on their child pages.
+  // Insights and Tools keep sibling destinations visible on their child pages.
   const keepSiblings = (section === 'insights' || section === 'tools') && route !== '/tools/orion/';
   const inherited = parent && parent !== route && (keepSiblings || !own.length)
     ? linksFor(parent).map(([href, label]) => [href.startsWith('#') ? parent + href : href, label])
@@ -60,9 +63,12 @@ function renderHeader(file, html, renderedContent) {
   const language = /^(fr|en)\//.exec(file)?.[1] ?? 'nl';
   const route = '/' + file.replace(/index\.html$/, '');
   const locale = languages[language];
-  const items = menus[language].slice(0, 6);
+  const items = menus[language].slice(0, -1);
   const index = sectionIndex(items, route, language);
-  const parent = items[index]?.[0];
+  const toolsRoot = toolsRoots[language];
+  const inTools = route.startsWith(toolsRoot);
+  const parent = items[index]?.[0] ?? (inTools ? toolsRoot : undefined);
+  const section = index === -1 && inTools ? 'tools' : sections[index];
   const contact = menus[language].at(-1)[0];
   const translations = routeTranslations(html);
   if (route === '/tools/kmo-ai-kompas/') Object.assign(translations, {fr:'/fr/outils/', en:'/en/tools/'});
@@ -72,12 +78,13 @@ function renderHeader(file, html, renderedContent) {
   const primary = items.map(([href, label]) =>
     link(href, label, href === route ? 'page' : href === parent ? 'true' : '')).join('');
   const targets = new Set(Array.from((renderedContent ?? html).matchAll(/\bid="([^"]+)"/g), match => '#' + match[1]));
-  const sublinks = sectionLinks(route, parent, sections[index], renderedContent === undefined)
+  const sublinks = sectionLinks(route, parent, section, renderedContent === undefined)
     .filter(([href]) => !href.startsWith('#') || targets.has(href));
   const pageLink = sublinks.find(([href]) => href === route)?.[0] ??
     sublinks.filter(([href]) => href.startsWith('/') && href.endsWith('/') && route.startsWith(href))
       .sort(([left], [right]) => right.length - left.length)[0]?.[0];
-  const subtitle = index === -1 ? locale.sub : locale.sub + ' · ' + items[index][1];
+  const subtitle = index !== -1 ? locale.sub + ' · ' + items[index][1]
+    : inTools ? locale.sub + ' · ' + toolsLabel[language] : locale.sub;
   const ribbon = sublinks.length
     ? '<div class="gf-ribbon"><nav class="gf-secondary" aria-label="' + escape(subtitle) + '">' +
       '<div class="gf-secondary-links">' + sublinks.map(([href, label]) =>

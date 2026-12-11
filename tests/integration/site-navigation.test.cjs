@@ -42,10 +42,10 @@ async function checkPages(readPage) {
     const nav = header.match(/<nav class="gf-primary"[^>]*>(.*?)<\/nav>/s)?.[1];
     const drawer = header.match(/<nav id="gf-mobile-menu"[^>]*>(.*?)<\/nav>/s)?.[1];
     const home = header.match(/<a class="gf-home"[^>]*>[^<]+<\/a>/)?.[0];
-    const cta = header.match(/(<a class="gf-cta"[^>]*>[^<]+<\/a>)/)?.[0];
+    assert.doesNotMatch(header, /gf-cta/, route + ' heeft geen knop naast de talen');
     assert.ok(home && nav?.startsWith(home), route);
     assert.equal(nav.slice(home.length), drawer, route);
-    assert.deepEqual([...(nav + cta).matchAll(/<a[^>]*href="([^"]+)"[^>]*>([^<]+)<\/a>/g)]
+    assert.deepEqual([...nav.matchAll(/<a[^>]*href="([^"]+)"[^>]*>([^<]+)<\/a>/g)]
       .map(([,href,label]) => [href,label]), productionPrimary[locale], route);
     assert.match(header, /<nav class="gf-languages"[^>]*>.*>NL<\/a>.*>FR<\/a>.*>EN<\/a><\/nav>/);
     const uniqueLinks = new Set(Array.from(header.matchAll(/<a[^>]+href="([^"]+)"/g), item => item[1]));
@@ -95,7 +95,7 @@ test('hoofdbalk blijft op één regel, met toetsenbordlade en veegbaar sublint',
       const desktop = width >= 1120;
       const layout = await page.locator('.gf-header').evaluate((header, desktop) => {
         const row = header.querySelector('.gf-bar').getBoundingClientRect();
-        const barItems = [...header.querySelectorAll('.gf-brand, .gf-home, .gf-cta, .gf-languages a, ' +
+        const barItems = [...header.querySelectorAll('.gf-brand, .gf-home, .gf-languages a, ' +
           (desktop ? '.gf-primary a' : '.gf-drawer summary'))];
         const brand = header.querySelector('.gf-brand').getBoundingClientRect();
         const homeLink = header.querySelector('.gf-home');

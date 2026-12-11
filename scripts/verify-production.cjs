@@ -236,7 +236,7 @@ async function verifySeiHomepage(page, site = productionOrigin) {
     const approach = path + 'framework/';
     const mining = path + 'process-mining/';
     const menu = productionPrimary[locale];
-    const links = await page.locator('.gf-primary a, .gf-cta').evaluateAll(items => items.map(item => [item.getAttribute('href'), item.textContent.trim()]));
+    const links = await page.locator('.gf-primary a').evaluateAll(items => items.map(item => [item.getAttribute('href'), item.textContent.trim()]));
     if (JSON.stringify(links) !== JSON.stringify(menu)) throw Error('Unexpected navigation at ' + path);
     if (await page.locator('.gf-brand').getAttribute('href') !== path ||
         await page.locator((geminiHome ? 'footer' : '.bottom') + ' a[href="' + challenges + '"]').count() !== 1) {

@@ -33,10 +33,14 @@ export default function HomePage() {
             <p className="kicker">Strategy Execution Intelligence · België</p>
             <h1 id="hero-title">Waarom blijft uw strategisch doel buiten bereik?</h1>
             <p className="lead">Met uw directieteam volgen we één strategisch doel tot op de werkvloer. Ontdek waar afdelingsprioriteiten botsen, toets één gerichte ingreep en maak het effect meetbaar voor klant én resultaat.</p>
-            <div className="actions"><a className="pill" href="#contact">Bespreek uw doelstelling&nbsp; →</a><a href="#approach">Bekijk ons beslismodel</a></div>
+            <div className="actions"><a className="pill" href="#contact">Bespreek uw doelstelling&nbsp; →</a></div>
           </div>
           <div className="hero-media">
-            <Image hero file="grow-faster-hero.webp" alt="Een strategisch adviseur overlegt met een directieteam naast een scherm met de voortgang van strategische doelstellingen." />
+            <Image hero file="grow-faster-hero.webp" alt="Directieleden overleggen aan een vergadertafel: ze leggen met hun handen uit, luisteren en maken notities." />
+            <video className="hero-video" muted loop playsInline preload="none" poster="/img/gemini/grow-faster-hero.webp" aria-hidden="true">
+              <source src="/media/hero-home-1920.mp4" media="(min-width:62rem)" type="video/mp4" />
+              <source src="/media/hero-home-1280.mp4" type="video/mp4" />
+            </video>
             <button type="button" className="hero-motion" aria-label="Beweging pauzeren" aria-pressed="false" />
           </div>
         </div>

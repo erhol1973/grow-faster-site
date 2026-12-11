@@ -715,81 +715,48 @@ test('Home sits beside the logo on desktop, in the hamburger menu on mobile, and
 
 test('portfolio challenges open from the homepage footer in all three languages', async ({page}) => {
   await page.setViewportSize({width:320,height:740});
-  for (const [home, route] of [['/', '/uitdagingen/'], ['/fr/', '/fr/defis/'], ['/en/', '/en/challenges/']]) {
+  for (const [home, route, test, perWeek] of [
+    ['/', '/uitdagingen/', 'Test ingreep: +16 plaatsen/week', '/ week'],
+    ['/fr/', '/fr/defis/', 'Tester : +16 places/semaine', '/ semaine'],
+    ['/en/', '/en/challenges/', 'Test the change: +16 slots/week', '/ week'],
+  ]) {
     await page.goto(new URL(home,baseURL).href);
     await page.locator('footer a[href="' + route + '"]').click();
     await expect(page).toHaveURL(new URL(route,baseURL).href);
-    if (home === '/') {
-      const topics = page.locator('.gf-secondary');
-      const bottlenecks = page.locator('#knelpunten');
-      const choices = bottlenecks.getByRole('button');
-      await expect(choices).toHaveCount(5);
-      for (const choice of await choices.all()) {
-        await choice.press('Enter');
-        await expect(choice).toHaveAttribute('aria-pressed','true');
-        await expect(bottlenecks.locator('dl dt')).toHaveCount(3);
-      }
-      await topics.locator('a[href="#haalbaarheid"]').press('Enter');
-      await expect(page.locator('#haalbaarheid')).toBeFocused();
-      await expect(page.getByText('168 / week',{exact:true})).toBeVisible();
-      await page.getByRole('button',{name:'Test ingreep: +16 plaatsen/week'}).press('Enter');
-      await expect(page.getByText('184 / week',{exact:true})).toBeVisible();
-      await topics.locator('a[href="#silent-killers"]').press('Enter');
-      const killers = page.locator('#silent-killers');
-      await expect(killers).toBeFocused();
-      const barriers = killers.locator('details');
-      await expect(barriers).toHaveCount(6);
-      for (const barrier of await barriers.all()) await expect(barrier.locator('dt')).toHaveCount(3);
-      await barriers.first().locator('summary').press('Enter');
-      await expect(barriers.first().locator('dd').first()).toBeVisible();
-      await topics.locator('a[href="#dynamic-capabilities"]').press('Enter');
-      const capabilities = page.locator('#dynamic-capabilities');
-      await expect(capabilities).toBeFocused();
-      const views = capabilities.getByRole('button');
-      await expect(views).toHaveCount(3);
-      for (const view of await views.all()) {
-        await view.press('Enter');
-        await expect(view).toHaveAttribute('aria-pressed','true');
-      }
-      await topics.locator('a[href="#opschalen"]').press('Enter');
-      await expect(page.locator('#stress-test table')).toContainText(/92\s*%.*78\s*%/s);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
-      continue;
+    // All three challenge pages share the Gemini layout.
+    const topics = page.locator('.gf-secondary');
+    const bottlenecks = page.locator('#knelpunten');
+    const choices = bottlenecks.getByRole('button');
+    await expect(choices).toHaveCount(5);
+    for (const choice of await choices.all()) {
+      await choice.press('Enter');
+      await expect(choice).toHaveAttribute('aria-pressed','true');
+      await expect(bottlenecks.locator('dl dt')).toHaveCount(3);
     }
-    await expect(page.locator('main > .challenge')).toHaveCount(9);
-    const sections = page.locator('main > .challenge:not(#silent-killers, #dynamic-capabilities)');
-    for (const section of await sections.all()) await expect(section.locator('dl dt')).toHaveCount(3);
-    await page.locator('details.challenge-more > summary').click();
-    await page.locator('.gf-secondary a[href="#haalbaarheid"]').click();
-    await expect(page).toHaveURL(new URL(route+'#haalbaarheid',baseURL).href);
-    await expect(page.locator('#haalbaarheid .challenge-example')).toContainText(/180[\s\S]*168[\s\S]*184/);
-    const killersLink = page.locator('.gf-secondary a[href="#silent-killers"]');
-    await killersLink.focus();
-    await page.keyboard.press('Enter');
-    await expect(page).toHaveURL(new URL(route+'#silent-killers',baseURL).href);
+    await topics.locator('a[href="#haalbaarheid"]').press('Enter');
+    await expect(page.locator('#haalbaarheid')).toBeFocused();
+    await expect(page.getByText('168 ' + perWeek,{exact:true})).toBeVisible();
+    await page.getByRole('button',{name:test}).press('Enter');
+    await expect(page.getByText('184 ' + perWeek,{exact:true})).toBeVisible();
+    await topics.locator('a[href="#silent-killers"]').press('Enter');
     const killers = page.locator('#silent-killers');
     await expect(killers).toBeFocused();
-    const barriers = killers.locator('.killer-group details');
+    const barriers = killers.locator('details');
     await expect(barriers).toHaveCount(6);
     for (const barrier of await barriers.all()) await expect(barrier.locator('dt')).toHaveCount(3);
-    await barriers.first().locator('summary').focus();
-    await page.keyboard.press('Enter');
-    await expect(barriers.first()).toHaveAttribute('open','');
-    await expect(barriers.first().getByRole('definition').first()).toBeVisible();
-    await expect(killers.locator('.killer-figures a')).toHaveCount(4);
-    const dynamicLink = page.locator('.gf-secondary a[href="#silent-killers"] + a[href="#dynamic-capabilities"]');
-    await expect(dynamicLink).toHaveText('Dynamic capabilities');
-    await dynamicLink.focus();
-    await page.keyboard.press('Enter');
-    await expect(page).toHaveURL(new URL(route+'#dynamic-capabilities',baseURL).href);
-    const dynamic = page.locator('#dynamic-capabilities');
-    await expect(dynamic).toBeFocused();
-    await expect(dynamic.locator('.capability-figure')).toHaveCount(3);
-    await expect(dynamic.locator('meter[value="34.5"]')).toHaveCount(1);
-    await expect(dynamic.locator('meter[value="65"]')).toHaveCount(1);
-    await page.locator('.gf-secondary a[href="#opschalen"]').click();
-    await expect(page).toHaveURL(new URL(route+'#opschalen',baseURL).href);
-    await expect(page.locator('#opschalen table')).toContainText(/92\s*%.*78\s*%/s);
+    await barriers.first().locator('summary').press('Enter');
+    await expect(barriers.first().locator('dd').first()).toBeVisible();
+    await topics.locator('a[href="#dynamic-capabilities"]').press('Enter');
+    const capabilities = page.locator('#dynamic-capabilities');
+    await expect(capabilities).toBeFocused();
+    const views = capabilities.getByRole('button');
+    await expect(views).toHaveCount(3);
+    for (const view of await views.all()) {
+      await view.press('Enter');
+      await expect(view).toHaveAttribute('aria-pressed','true');
+    }
+    await topics.locator('a[href="#opschalen"]').press('Enter');
+    await expect(page.locator('#stress-test table')).toContainText(/92\s*%.*78\s*%/s);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   }
   await chooseLanguage(page, '/fr/defis/');

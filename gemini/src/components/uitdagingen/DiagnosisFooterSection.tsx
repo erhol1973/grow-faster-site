@@ -1,7 +1,9 @@
 import { IntakeLink } from "../IntakeLink";
+import type { ChallengesCopy } from '../../data/uitdagingenLocales';
 import { ExternalLink } from 'lucide-react';
 
-export function DiagnosisFooterSection() {
+export function DiagnosisFooterSection({ t }: { t: ChallengesCopy }) {
+  const c = t.diagnosis;
   return (
     <>
       {/* Greiner Context + Start Diagnosis */}
@@ -13,23 +15,20 @@ export function DiagnosisFooterSection() {
           <div className="flex flex-col justify-between lg:col-span-6">
             <div>
               <p className="mb-2 text-xs font-semibold tracking-[0.08em] text-[#174b90] uppercase">
-                Volgende stap voor uw directieteam
+                {c.kicker}
               </p>
               <h2 className="mb-4 max-w-[20ch] text-[clamp(1.75rem,3vw,2.75rem)] leading-[1.1] font-bold tracking-[-0.035em] text-[#0b2545] [text-wrap:balance]">
-                Zo start u een diagnose op één bedreigd doel
+                {c.title}
               </h2>
               <p className="mb-8 max-w-[54ch] text-[16px] leading-[1.65] text-[#3c5676]">
-                Kies één doelstelling uit deze pagina die vandaag schuift. In een verkennend
-                directiegesprek bepalen we samen wat het procesbewijs al toont en welke gerichte
-                ingreep u als proef kunt testen.
+                {c.text}
               </p>
             </div>
 
             <aside className="rounded-2xl border border-[#0b2545]/10 bg-white/80 p-6">
-              <h3 className="mb-1.5 text-sm font-bold text-[#0b2545]">Bron en achtergrond</h3>
+              <h3 className="mb-1.5 text-sm font-bold text-[#0b2545]">{c.sourceTitle}</h3>
               <p className="mb-3 text-sm leading-relaxed text-[#3c5676]">
-                Organisatiegroei kan telkens nieuwe coördinatieproblemen zichtbaar maken. Deze
-                pagina gebruikt dat als onderzoeksvraag voor uw eigen portefeuille.
+                {c.sourceText}
               </p>
               <a
                 href="https://naturalsciences.ucmerced.edu/sites/g/files/ufvvjh1296/f/page/documents/evolution_and_revolution_as_organizations_grow.pdf"
@@ -45,8 +44,8 @@ export function DiagnosisFooterSection() {
 
           <div className="lg:col-span-6">
             <div className="rounded-2xl border border-[#0b2545]/12 bg-white p-6 shadow-xs lg:p-8">
-              <IntakeLink />
-              <a className="mt-4 inline-flex min-h-11 items-center font-semibold text-[#174b90] underline" href="/diensten/#diagnose-start">Lees hoe u een diagnose start</a>
+              <IntakeLink copy={t.intake} />
+              <a className="mt-4 inline-flex min-h-11 items-center font-semibold text-[#174b90] underline" href={c.readHref}>{c.readLabel}</a>
             </div>
           </div>
         </div>
@@ -63,29 +62,19 @@ export function DiagnosisFooterSection() {
               ·
             </span>
             <span className="text-xs text-[#3c5676]">
-              Strategy Execution Intelligence · Uitdagingen
+              {c.footerTagline}
             </span>
           </div>
 
           <nav
-            aria-label="Voetnavigatie"
+            aria-label={c.footerLabel}
             className="flex flex-wrap items-center gap-6 font-semibold text-[#174b90]"
           >
-            <a href="#stress-test" className="hover:text-[#0b2545] hover:underline">
-              Haalbaarheid
-            </a>
-            <a href="#silent-killers" className="hover:text-[#0b2545] hover:underline">
-              Silent killers
-            </a>
-            <a href="#dynamic-capabilities" className="hover:text-[#0b2545] hover:underline">
-              Belgische C-suite
-            </a>
-            <a href="#knelpunten" className="hover:text-[#0b2545] hover:underline">
-              Knelpunten
-            </a>
-            <a href="#diagnose-start" className="hover:text-[#0b2545] hover:underline">
-              Diagnose
-            </a>
+            {c.footerLinks.map(([href, label]) => (
+              <a key={href} href={href} className="hover:text-[#0b2545] hover:underline">
+                {label}
+              </a>
+            ))}
           </nav>
         </div>
       </footer>

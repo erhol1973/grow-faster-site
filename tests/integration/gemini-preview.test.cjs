@@ -34,13 +34,15 @@ test('geïntegreerd Gemini-publicatiepakket', async t => {
     const page = await context.newPage();
     const runtimeErrors = [];
     page.on('pageerror', e => runtimeErrors.push(e.message));
-    if (width === 1440) page.on('request', request => {
-      if (new URL(page.url()).pathname === '/' && ['script','stylesheet'].includes(request.resourceType())) homepageAssets.add(request.url());
-    });
     await page.route('**/*', req => new URL(req.request().url()).origin === origin ? req.continue() : req.abort());
     for (const route of routes) {
       const response = await page.goto(origin+route);
       assert.equal(response.status(), 200, route);
+      // Read the homepage's scripts and stylesheets from the Resource Timing list of that document,
+      // rather than racing request events against page.url() during navigation.
+      if (width === 1440 && route === '/') for (const name of await page.evaluate(() => performance.getEntriesByType('resource')
+        .filter(entry => ['script','link'].includes(entry.initiatorType) && /\.(?:css|js)$/.test(new URL(entry.name).pathname))
+        .map(entry => entry.name))) homepageAssets.add(name);
       const data = await page.evaluate(async () => ({
         heading: document.querySelectorAll('h1').length,
         width: document.documentElement.scrollWidth,

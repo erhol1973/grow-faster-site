@@ -966,10 +966,27 @@ test('the brand opens the locale homepage with an untinted hero photo', async ({
         await expect.poll(() => image.evaluate(node => node.naturalWidth)).toBeGreaterThan(0);
         const paint = await image.evaluate(node => [getComputedStyle(node).filter,getComputedStyle(node).mixBlendMode]);
         expect(paint).toEqual(['none','normal']);
-        const photo = await image.boundingBox();
+        // The photo drifts slowly inside a clipping frame, so the visible frame is what must not overlap the copy.
+        const frame = page.locator('.hero .hero-media');
+        const photo = await frame.boundingBox();
         const copy = await page.locator('.hero .hero-grid > div').first().boundingBox();
-        if (width === 1440) expect(photo.x).toBeGreaterThanOrEqual(copy.x + copy.width - 1);
-        else expect(photo.y).toBeGreaterThanOrEqual(copy.y + copy.height - 1);
+        if (width === 1440) {
+          expect(photo.x).toBeGreaterThanOrEqual(copy.x + copy.width - 1);
+          expect(photo.width).toBeGreaterThanOrEqual(width * 2 / 3 - 1);
+          expect(photo.x + photo.width).toBeGreaterThanOrEqual(width - 1);
+        } else expect(photo.y).toBeGreaterThanOrEqual(copy.y + copy.height - 1);
+        const motion = frame.getByRole('button', {name:'Beweging pauzeren'});
+        await expect(motion).toHaveAttribute('aria-pressed', 'false');
+        expect(await image.evaluate(node => getComputedStyle(node).animationPlayState)).toBe('running');
+        await motion.press('Enter');
+        await expect(motion).toHaveAttribute('aria-pressed', 'true');
+        expect(await image.evaluate(node => getComputedStyle(node).animationPlayState)).toBe('paused');
+        await motion.press('Enter');
+        await expect(motion).toHaveAttribute('aria-pressed', 'false');
+        await page.emulateMedia({reducedMotion:'reduce'});
+        expect(await image.evaluate(node => getComputedStyle(node).animationName)).toBe('none');
+        await expect(motion).toBeHidden();
+        await page.emulateMedia({reducedMotion:'no-preference'});
         continue;
       }
       const home = page.locator('.gf-brand');

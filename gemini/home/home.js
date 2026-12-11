@@ -17,6 +17,8 @@ function select(choice) {
 document.addEventListener('click', event => {
   const choice = event.target.closest('[data-choice]');
   if (choice) select(choice);
+  const motion = event.target.closest('.hero-motion');
+  if (motion) motion.parentNode.classList.toggle('paused', motion.ariaPressed = motion.ariaPressed !== 'true');
   if (event.target.closest('.model-loop')) {
     const step = document.getElementById('model-verify');
     select(step);

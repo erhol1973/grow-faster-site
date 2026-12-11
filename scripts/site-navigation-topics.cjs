@@ -210,6 +210,27 @@ const topics = {
     ["#diagnose-start","Diagnose starten"]
   ],
   "/fr/defis/": [
+    ["#haalbaarheid","Faisabilité"],
+    ["#silent-killers","Six freins silencieux"],
+    ["#dynamic-capabilities","Dynamic capabilities"],
+    ["#opschalen","Passage à l’échelle"],
+    ["#knelpunten","Cinq goulots du portefeuille"],
+    ["#diagnose-start","Lancer un diagnostic"]
+  ],
+  "/en/challenges/": [
+    ["#haalbaarheid","Feasibility"],
+    ["#silent-killers","Six silent killers"],
+    ["#dynamic-capabilities","Dynamic capabilities"],
+    ["#opschalen","Scaling"],
+    ["#knelpunten","Five portfolio bottlenecks"],
+    ["#diagnose-start","Start a diagnosis"]
+  ],
+};
+
+// Keep destinations from the static fallback where the React page has different sections.
+const staticTopics = {
+  // The static reference build keeps the older FR/EN challenge pages and their shortcuts.
+  '/fr/defis/': [
     ["/fr/blog/retablir-la-marge/","Marge sous pression"],
     ["/fr/blog/ce-que-votre-procedure-ne-montre-pas/","Les clients attendent trop"],
     ["/fr/blog/quel-projet-mettre-en-pause/","La capacité est saturée"],
@@ -223,7 +244,7 @@ const topics = {
     ["#informatie","Information et processus"],
     ["#middelen","Moyens et incitants"]
   ],
-  "/en/challenges/": [
+  '/en/challenges/': [
     ["/en/blog/recover-operating-margin/","Margins under pressure"],
     ["/en/blog/what-your-procedure-leaves-out/","Customers wait too long"],
     ["/en/blog/which-project-should-you-pause/","Capacity is stretched"],
@@ -237,10 +258,6 @@ const topics = {
     ["#informatie","Information and workflow"],
     ["#middelen","Resources and incentives"]
   ],
-};
-
-// Keep destinations from the static fallback where the React page has different sections.
-const staticTopics = {
   '/': [
     ['#questions', 'Klantbelofte'], ['#approach', 'Besluitvorming'], ['#techniques', 'Technieken'],
     ['#case', 'Capaciteit'], ['#about', 'Werkwijze'],

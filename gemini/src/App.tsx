@@ -16,6 +16,7 @@ import { DynamicCapabilitiesSection } from './components/uitdagingen/DynamicCapa
 import { PortfolioBottlenecksSection } from './components/uitdagingen/PortfolioBottlenecksSection';
 import { DiagnosisFooterSection } from './components/uitdagingen/DiagnosisFooterSection';
 import type { ExecutiveRoute } from './data/uitdagingenContent';
+import { CHALLENGES_COPY, type Locale } from './data/uitdagingenLocales';
 
 // 03. Diensten
 import { ServicesHero } from './components/diensten/ServicesHero';
@@ -122,7 +123,7 @@ export const ROUTES: RouteMeta[] = [
 export function resolveRouteFromLocation(): PageRoute {
   if (typeof window === 'undefined') return 'home';
   const pathname = window.location.pathname.toLowerCase();
-  if (pathname.includes('uitdagingen')) return 'uitdagingen';
+  if (pathname.includes('uitdagingen') || pathname.startsWith('/fr/defis/') || pathname.startsWith('/en/challenges/')) return 'uitdagingen';
   if (pathname.includes('diensten')) return 'diensten';
   if (pathname.includes('framework')) return 'framework';
   if (pathname.includes('uitvoering-resultaat') || pathname.includes('resultaten')) {
@@ -134,7 +135,14 @@ export function resolveRouteFromLocation(): PageRoute {
   return 'home';
 }
 
-export default function App({ activeRoute = resolveRouteFromLocation() }: { activeRoute?: PageRoute }) {
+export function resolveLocaleFromLocation(): Locale {
+  if (typeof window === 'undefined') return 'nl';
+  const match = /^\/(fr|en)\//.exec(window.location.pathname.toLowerCase());
+  return (match?.[1] as Locale | undefined) ?? 'nl';
+}
+
+export default function App({ activeRoute = resolveRouteFromLocation(), locale = 'nl' }: { activeRoute?: PageRoute; locale?: Locale }) {
+  const challenges = CHALLENGES_COPY[locale];
   const [journalPage, setJournalPage] = useState<number>(4);
   const [stressTestTab, setStressTestTab] = useState<'haalbaarheid' | 'opschalen'>('haalbaarheid');
   const [bottleneckId, setBottleneckId] = useState<string>('prioriteiten');
@@ -210,15 +218,16 @@ export default function App({ activeRoute = resolveRouteFromLocation() }: { acti
 
         {activeRoute === 'uitdagingen' && (
           <>
-            <ChallengesHero onSelectRoute={handleSelectChallengeRoute} />
-            <StressTestSection activeTab={stressTestTab} onTabChange={setStressTestTab} />
-            <SilentKillersSection />
-            <DynamicCapabilitiesSection />
+            <ChallengesHero onSelectRoute={handleSelectChallengeRoute} t={challenges} />
+            <StressTestSection activeTab={stressTestTab} onTabChange={setStressTestTab} t={challenges} />
+            <SilentKillersSection t={challenges} />
+            <DynamicCapabilitiesSection t={challenges} />
             <PortfolioBottlenecksSection
               selectedId={bottleneckId}
               onSelectId={setBottleneckId}
+              t={challenges}
             />
-            <DiagnosisFooterSection />
+            <DiagnosisFooterSection t={challenges} />
           </>
         )}
 

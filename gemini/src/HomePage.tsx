@@ -35,7 +35,10 @@ export default function HomePage() {
             <p className="lead">Met uw directieteam volgen we één strategisch doel tot op de werkvloer. Ontdek waar afdelingsprioriteiten botsen, toets één gerichte ingreep en maak het effect meetbaar voor klant én resultaat.</p>
             <div className="actions"><a className="pill" href="#contact">Bespreek uw doelstelling&nbsp; →</a><a href="#approach">Bekijk ons beslismodel</a></div>
           </div>
-          <Image hero file="grow-faster-hero.webp" alt="Een strategisch adviseur overlegt met een directieteam naast een scherm met de voortgang van strategische doelstellingen." />
+          <div className="hero-media">
+            <Image hero file="grow-faster-hero.webp" alt="Een strategisch adviseur overlegt met een directieteam naast een scherm met de voortgang van strategische doelstellingen." />
+            <button type="button" className="hero-motion" aria-label="Beweging pauzeren" aria-pressed="false" />
+          </div>
         </div>
         <div className="orientation"><div className="shell">
           <div><strong>Enterprise Coherentie</strong><p>Breng afdelingsdoelen op één lijn zodat teams elkaar versterken in plaats van afremmen.</p></div>

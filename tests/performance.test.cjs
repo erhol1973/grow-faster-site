@@ -25,7 +25,8 @@ test('translation payload stays within its gzip transfer budget',()=>{const size
 test('each SEI homepage stays below its combined CSS and JS gzip budget', () => {
   const {gzipSync} = require('node:zlib');
   // Pre-split transfer: 3,783 bytes of CSS and 677 bytes of JS, compressed separately.
-  const budget = 4400;
+  // Raised from 4,400 to 4,850 by sponsor decision (11 Dec 2026) for the moving homepage hero.
+  const budget = 4850;
   const published = path.resolve(__dirname, '..', 'dist');
   for (const file of ['index.html', 'fr/index.html', 'en/index.html']) {
     const artifact = path.join(published, file);

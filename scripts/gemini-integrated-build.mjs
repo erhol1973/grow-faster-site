@@ -85,7 +85,8 @@ try {
     homepageGzip += gzipSync(bytes).length;
     homepageAssets.push(extension === 'css' ? '<link rel="stylesheet" href="/'+file+'">' : '<script defer src="/'+file+'"></script>');
   }
-  if (homepageGzip > 4400) throw Error('Homepage CSS en JS: '+homepageGzip+' gzip-bytes overschrijden het budget van 4400');
+  // Budget 4.850 (was 4.400): sponsorbesluit 11-12-2026 voor de bewegende hero; zie docs/testplan/2026-12-11-homepage-hero-beweging.md.
+  if (homepageGzip > 4850) throw Error('Homepage CSS en JS: '+homepageGzip+' gzip-bytes overschrijden het budget van 4850');
   for (const [file, route] of routes) {
     const target = fileAt(candidate, file);
     const original = await read(target);
@@ -134,7 +135,7 @@ try {
     }
   }
   console.log(`Gemini-kandidaat: ${routes.size} pagina's, ${publicFiles.length + extra.length} bestanden, publicatie- en veiligheidscontrole geslaagd`);
-  console.log(`Homepage: ${homepageGzip}/4400 gzip-bytes voor CSS en JavaScript`);
+  console.log(`Homepage: ${homepageGzip}/4850 gzip-bytes voor CSS en JavaScript`);
 } catch (error) {
   await fs.rm(candidate, { recursive:true, force:true });
   throw error;

@@ -110,7 +110,7 @@ test('geïntegreerd Gemini-publicatiepakket', async t => {
   assert.ok(loadedAssets.every(file => /^\/assets\/gemini\/home-[a-f0-9]+\.(?:css|js)$/.test(file)));
   const gzipBytes = (await Promise.all(loadedAssets.map(async asset => gzipSync(
     await fs.readFile(path.join(__dirname,'..','..','dist',asset))).length))).reduce((sum, bytes) => sum + bytes, 0);
-  assert.ok(gzipBytes <= 4400, gzipBytes+' gzip-bytes');
+  assert.ok(gzipBytes <= 4850, gzipBytes+' gzip-bytes'); // sponsor decision 11 Dec 2026 (was 4400)
   assert.equal(photos.size,26);
   assert.ok([...photos.values()].every(count=>count===1));
   const fingerprints=await Promise.all([...photos.keys()].map(async file=>createHash('sha256')
@@ -195,5 +195,5 @@ test('geïntegreerd Gemini-publicatiepakket', async t => {
   assert.equal(submissions[0].reply_email,'qa@example.com');
   assert.equal(submissions[0].language,'nl');
   await page.close();
-  console.log(`24 routeprofielen, ${targetLinks.size} interne links, 26 unieke foto's, 33 Journal-pagina's, vier interactieve groepen, ${gzipBytes}/4400 gzip-bytes en de bestaande intake met lokaal gesimuleerd fout en herstel`);
+  console.log(`24 routeprofielen, ${targetLinks.size} interne links, 26 unieke foto's, 33 Journal-pagina's, vier interactieve groepen, ${gzipBytes}/4850 gzip-bytes en de bestaande intake met lokaal gesimuleerd fout en herstel`);
 });

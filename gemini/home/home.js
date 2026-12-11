@@ -14,11 +14,14 @@ function select(choice) {
   }
 }
 
+const video = document.querySelector('.hero-video');
+if (video && !matchMedia('(prefers-reduced-motion: reduce)').matches) { video.muted = true; video.play().catch(() => {}); }
+
 document.addEventListener('click', event => {
   const choice = event.target.closest('[data-choice]');
   if (choice) select(choice);
   const motion = event.target.closest('.hero-motion');
-  if (motion) motion.parentNode.classList.toggle('paused', motion.ariaPressed = motion.ariaPressed !== 'true');
+  if (motion) (motion.ariaPressed = motion.ariaPressed !== 'true') ? video.pause() : video.play().catch(() => {});
   if (event.target.closest('.model-loop')) {
     const step = document.getElementById('model-verify');
     select(step);

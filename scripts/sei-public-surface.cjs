@@ -75,6 +75,8 @@ const orionToolAssets = [
   'img/orion-demo-bronnen-verlopen-detail.webp',
   'img/orion-demo-logboek-detail.webp',
   'img/orion-werking-nl.webp',
+  'media/hero-home-1280.mp4',
+  'media/hero-home-1920.mp4',
   'media/orion-werking-nl.mp4',
   'media/orion-werking-nl-stil.mp4',
   'media/orion-voiceover-nl.mp4',

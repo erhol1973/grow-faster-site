@@ -637,7 +637,7 @@ test('the language selector and logo stay alongside the mobile menu', async ({pa
     await expect(links).toHaveText(['NL','FR','EN']);
     for (const link of await links.all()) expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
     const row = await page.locator('.gf-top').boundingBox();
-    for (const control of [page.locator('.gf-brand'), page.locator('.gf-home'), toggle, ...await links.all()]) {
+    for (const control of [page.locator('.gf-brand'), toggle, ...await links.all()]) {
       const box = await control.boundingBox();
       expect(Math.abs(box.y + box.height / 2 - row.y - row.height / 2)).toBeLessThan(2);
     }
@@ -673,7 +673,7 @@ test('mobile menu shows the localized navigation and active section', async ({pa
       await expect(panel.locator('[aria-current]')).toHaveCSS('box-shadow', /inset/);
       const locale = (await page.locator('html').getAttribute('lang')).split('-')[0];
       const links = panel.locator('a');
-      await expect(links).toHaveText(productionPrimary[locale].slice(1).map(([,label]) => label));
+      await expect(links).toHaveText(productionPrimary[locale].map(([,label]) => label));
       const bounds = await panel.boundingBox();
       const rows = await links.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().toJSON()));
       rows.forEach((row,i) => {
@@ -690,20 +690,25 @@ test('mobile menu shows the localized navigation and active section', async ({pa
   }
 });
 
-test('Home stays visible beside the logo and opens the localized homepage', async ({page}) => {
+test('Home sits beside the logo on desktop, in the hamburger menu on mobile, and opens the localized homepage', async ({page}) => {
   for (const [home, label] of [['/','Home'], ['/fr/','Accueil'], ['/en/','Home']]) {
     for (const width of [320,1440]) {
       await page.setViewportSize({width,height:844});
       await page.goto(new URL(home + 'framework/', baseURL).href);
       const logo = page.locator('.gf-brand');
       await expect(logo).toHaveAttribute('href', home);
-      const link = page.locator('.gf-home');
+      let link = page.locator('.gf-home');
+      if (width < 1120) {
+        await expect(link).toBeHidden();
+        await page.locator('.gf-drawer summary').click();
+        link = page.locator('#gf-mobile-menu a').first();
+      }
       await expect(link).toBeVisible();
       await expect(link).toHaveText(label);
       await expect(link).toHaveAttribute('href', home);
       await link.press('Enter');
       await expect(page).toHaveURL(new URL(home, baseURL).href);
-      await expect(link).toHaveAttribute('aria-current','page');
+      await expect(page.locator(width < 1120 ? '#gf-mobile-menu a >> nth=0' : '.gf-home')).toHaveAttribute('aria-current','page');
     }
   }
 });

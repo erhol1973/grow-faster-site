@@ -8,3 +8,5 @@ Sponsorvraag: verwijder in de drie talen "Uitdagingen" (Défis, Challenges) uit 
 - Contact blijft bereikbaar via de knoppen in de pagina-inhoud (o.a. "Bespreek uw doelstelling" in de hero).
 - `tests/navigation-cases.json` `productionPrimary` volgt het nieuwe menu; `publicPrimary` blijft de lijst van pagina's voor de prestatie- en laadtesten, zodat die dekking niet daalt.
 - Testen aangepast: browsertest telt nu 9 items in de balk (logo, Home, 4 rubrieken, 3 talen) en controleert dat er geen headerknop meer is; integratietest controleert hetzelfde in de HTML.
+- Mobiel en tablet (smaller dan 70rem / 1120 px): "Home" staat niet meer naast het logo maar als eerste item in het hamburgermenu, samen met de vier rubrieken. De balk toont daar alleen logo, NL · FR · EN en het hamburgericoon. Desktop is ongewijzigd (Home naast het logo).
+- Testen: Home-test opent op 320 px het hamburgermenu en volgt daar de Home-link; integratietest controleert dat het mobiele menu met Home begint.

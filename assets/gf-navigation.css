@@ -170,8 +170,7 @@ html:has(.gf-ribbon) { scroll-padding-block-start: calc(var(--gf-row) + 3.375rem
 }
 
 @media (width < 70rem) {
-  .gf-primary a + a { display: none; }
-  .gf-primary .gf-home { padding-inline: 0.125rem; font-size: clamp(0.75rem, 3.35vw, 0.875rem); }
+  .gf-primary { display: none; }
 }
 @media (min-width: 70rem) {
   html:has(.gf-header) { --gf-row: 4.25rem; }

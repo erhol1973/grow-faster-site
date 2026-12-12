@@ -117,7 +117,7 @@ test('geïntegreerd Gemini-publicatiepakket', async t => {
   assert.ok([...photos.values()].every(count=>count===1));
   const fingerprints=await Promise.all([...photos.keys()].map(async file=>createHash('sha256')
     .update(await fs.readFile(path.join(__dirname,'..','..','dist',file))).digest('hex')));
-  assert.equal(new Set(fingerprints).size,26);
+  assert.equal(new Set(fingerprints).size,27);
 
   const page=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'reduce'});
   const originRequest=async req=>new URL(req.request().url()).origin===origin?req.continue():req.abort();

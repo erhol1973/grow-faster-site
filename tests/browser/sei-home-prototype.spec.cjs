@@ -60,15 +60,15 @@ test('SEI homepage reveals evidence by keyboard in all three languages', async (
     if (docLang === 'nl-BE') await expect(page.locator('#hero-title')).toHaveText('Waarom blijft uw strategisch doel buiten bereik?');
     const disclosure = page.locator('summary').filter({hasText: label});
     const sources = page.locator('.layers strong').filter({hasText: evidence});
-    // All three homepages use the Gemini layout with department tabs instead of a disclosure.
+    // All three homepages use the Gemini layout with technique tabs instead of a disclosure.
     if (!await disclosure.count()) {
-      const choice = page.locator('#questions [aria-controls]').nth(1);
+      const choice = page.locator('#techniques [aria-controls]').nth(1);
       const panel = page.locator('#' + await choice.getAttribute('aria-controls'));
       await expect(panel).toBeHidden();
       await choice.focus();
       await page.keyboard.press('Enter');
       await expect(panel).toBeVisible();
-      await page.locator('#questions [aria-controls]').first().press('Enter');
+      await page.locator('#techniques [aria-controls]').first().press('Enter');
       await expect(panel).toBeHidden();
       await expect(page.locator('#contact a[href="' + url + 'contact/#strategy-request"]')).toBeVisible();
     } else {
@@ -316,43 +316,30 @@ for (const [service, contact, ...labels] of serviceSubmenuLocales) {
   }
 }
 
-test('the homepage decision diagram follows four steps and loops back to the explanation', async ({page}) => {
-  await page.emulateMedia({reducedMotion:'reduce'});
+test('the homepage example is five sentences and the approach three sentences beside a photo of two people', async ({page}) => {
+  // Sponsor decision 12 Dec 2026: no department tabs, no diagnosis frame and no decision model on the homepage.
+  const sentences = text => text.trim().split(/(?<=[.?!])\s+/).filter(Boolean).length;
   for (const route of ['/', '/fr/', '/en/']) {
-    const home = new URL(route, baseURL).href;
-    await page.setViewportSize({width:1440,height:900});
-    await page.goto(home + '#approach');
-    const model = page.locator('#approach figure');
-    const stages = model.locator('.model-flow > li');
-    await expect(stages).toHaveCount(4);
-    // All three homepages share the Gemini decision model with selectable steps.
-    await expect(stages.getByRole('button')).toHaveCount(4);
-    for (const stage of await stages.getByRole('button').all()) {
-      await stage.press('Enter');
-      await expect(stage).toHaveAttribute('aria-pressed','true');
-      await expect(page.locator('#' + await stage.getAttribute('aria-controls'))).toBeVisible();
+    for (const width of [1440, 320]) {
+      await page.setViewportSize({width, height:900});
+      await page.goto(new URL(route, baseURL).href);
+      const example = page.locator('#questions');
+      await expect(example.locator('h2')).toHaveCount(1);
+      await expect(example.locator('p:not(.kicker)')).toHaveCount(1);
+      expect(sentences(await example.locator('p:not(.kicker)').innerText())).toBe(5);
+      await expect(example.locator('a, button, .card')).toHaveCount(0);
+      const approach = page.locator('#approach');
+      await expect(approach.locator('p:not(.kicker)')).toHaveCount(1);
+      expect(sentences(await approach.locator('p:not(.kicker)').innerText())).toBe(3);
+      await expect(approach.locator('figure, button, ol, dl')).toHaveCount(0);
+      const photo = approach.locator('img');
+      await expect(photo).toHaveCount(1);
+      await photo.scrollIntoViewIfNeeded();
+      await expect(photo).toBeVisible();
+      expect(await photo.evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
+      expect((await photo.getAttribute('alt')).length).toBeGreaterThan(20);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     }
-    await expect(model.locator('.outcomes dt')).toHaveCount(3);
-    const desktop = await stages.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().top));
-    expect(new Set(desktop).size).toBe(1);
-    await page.setViewportSize({width:320,height:568});
-    const mobile = await stages.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().top));
-    expect(new Set(mobile).size).toBe(4);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
-    const loop = model.locator('.model-loop');
-    await expect(loop).toHaveAttribute('href', '#model-verify');
-    expect((await loop.boundingBox()).height).toBeGreaterThanOrEqual(44);
-    await loop.press('Enter');
-    const destination = stages.nth(1).getByRole('button');
-    await expect(destination).toBeFocused();
-    await expect(page).toHaveURL(home + '#model-verify');
-    await expect(destination).toBeInViewport();
-    await page.locator('#approach a[href="#case"]').press('Enter');
-    await expect(page).toHaveURL(home + '#case');
-    const method = route + 'framework/#twee-sporen';
-    await page.locator('#approach a[href="' + method + '"]').press('Enter');
-    await expect(page).toHaveURL(new URL(method, baseURL).href);
-    await expect(page.locator('#twee-sporen')).toBeVisible();
   }
 });
 
@@ -389,14 +376,6 @@ test('homepage entry points fit on the first mobile screen and precede the custo
       await expect(page).toHaveURL(new URL(route + anchor,baseURL).href);
       await expect(page.locator(anchor)).toBeInViewport();
     }
-    const services = route === '/' ? '/diensten/' : route + 'services/';
-    const caseLink = page.locator('#questions a[href="' + services + '#erp-praktijkcase"]');
-    await caseLink.press('Enter');
-    await expect(page).toHaveURL(new URL(services + '#erp-praktijkcase', baseURL).href);
-    await page.goto(new URL(route, baseURL).href);
-    const vision = route === '/' ? '/visie/' : route + 'vision/';
-    await page.locator('#questions a[href="' + vision + '"]').press('Enter');
-    await expect(page).toHaveURL(new URL(vision, baseURL).href);
   }
 });
 

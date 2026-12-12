@@ -156,9 +156,6 @@ test('geïntegreerd Gemini-publicatiepakket', async t => {
   }
   await page.goto(origin+'/');
   for (const [section,names] of [
-    ['#questions',['Verkoop','Finance','Operations']],
-    ['#questions',['Doel','Signalen','Bronnen']],
-    ['#approach',['Doel bepalen','Verklaring toetsen','Ingreep testen','Effect beoordelen']],
     ['#techniques',['Process mining','Systeemdenken en beslismodellen','Simulatie en effectmeting','AI en machine learning']],
   ]) {
     for (const name of names) {
@@ -169,9 +166,8 @@ test('geïntegreerd Gemini-publicatiepakket', async t => {
       if (panel) assert.ok(await page.locator('#'+panel).isVisible(),name);
     }
   }
-  await page.getByRole('link',{name:'Terug naar stap 02'}).press('Enter');
-  await page.waitForFunction(()=>document.activeElement?.id==='model-verify');
-  assert.equal(new URL(page.url()).hash,'#model-verify');
+  // Sponsor decision 12 Dec 2026: the example and the approach are plain text, without tabs or a decision model.
+  assert.equal(await page.locator('#questions button, #questions a, #questions .card, #approach figure, #approach button').count(),0);
 
   await page.goto(origin+'/');
   await page.getByRole('link',{name:'Open het contactformulier'}).click();

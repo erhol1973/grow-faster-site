@@ -42,59 +42,16 @@ export default function HomePage({ locale = 'nl' }: { locale?: HomeLocale }) {
           {t.pillars.map(([title, text]) => <div key={title}><strong>{title}</strong><p>{text}</p></div>)}
         </div></div>
       </section>
-      <section id="questions" className="shell split section">
-        <div>
-          <p className="kicker">{t.questions.kicker}</p>
-          <h2>{t.questions.title}</h2>
-          <p>{t.questions.text}</p>
-          <div className="card lens" data-group="">
-            <div className="row"><strong className="kicker">{t.questions.lensKicker}</strong>
-              <div className="segments">{t.lenses.map((item, index) => <Choice key={item.id} index={index} target={'lens-' + item.id}>{item.label}</Choice>)}</div>
-            </div>
-            {t.lenses.map((item, index) => <Panel key={item.id} index={index} id={'lens-' + item.id}>
-              <p className="row"><strong>{t.questions.kpi}</strong><span className="number">{item.kpi}</span></p>
-              <p><strong>{t.questions.does}</strong>{item.reality}</p><p><strong>{t.questions.clashes}</strong>{item.friction}</p>
-            </Panel>)}
-          </div>
-          <div className="actions"><Links items={t.questions.links} /></div>
-        </div>
-        <div className="card tinted">
-          <p className="kicker">{t.questions.frameKicker}</p>
-          <h3>{t.questions.frameTitle}</h3>
-          <p><strong>{t.questions.frameStrong}</strong></p>
-          <p>{t.questions.frameText}</p>
-          <div className="layers" data-group="">
-            <p className="kicker">{t.questions.layersKicker}</p>
-            {t.layers.map((item, index) => <Choice key={item.label} index={index}>
-              <span className="row"><strong>{item.label}</strong><span className="number">0{index + 1}</span></span><span>{item.detail}</span>
-            </Choice>)}
-          </div>
-        </div>
+      <section id="questions" className="shell section friction" aria-labelledby="friction-title">
+        <p className="kicker">{t.questions.kicker}</p>
+        <h2 id="friction-title">{t.questions.title}</h2>
+        <p>{t.questions.text}</p>
       </section>
       <section id="approach" className="model section" aria-labelledby="method-title">
-        <div className="shell">
-          <div className="split approach-intro"><div>
-            <p className="kicker">{t.approach.kicker}</p><h2 id="method-title">{t.approach.title}</h2>
-          </div><p>{t.approach.text}</p></div>
-          <figure className="card" data-group="">
-            <figcaption className="kicker">{t.approach.caption}</figcaption>
-            <ol className="steps model-flow">
-              {t.steps.map((item, index) => <li key={item.step}><Choice index={index} id={index === 1 ? 'model-verify' : undefined} target={'step-' + item.step}>
-                <span className="row"><span className="badge">{item.step}</span><span className="number">{item.owner}</span></span>
-                <span className="step-title">{item.title}</span><span>{item.summary}</span>
-              </Choice></li>)}
-            </ol>
-            {t.steps.map((item, index) => <Panel key={item.step} index={index} id={'step-' + item.step}>
-              <div className="pair"><div><p className="kicker">{t.approach.questionIn} {item.step} · {item.title}</p><p><strong>“{item.boardQuestion}”</strong></p></div>
-                <div><p className="kicker">{t.approach.deliverable}</p><p>{item.deliverable}</p></div></div>
-            </Panel>)}
-            <div className="outcome-block"><h3>{t.approach.outcomeTitle}</h3>
-              <dl className="outcomes">
-                {t.approach.outcomes.map(([term, text], index) => <div key={term}><dt>{term}</dt><dd>{text}{index === 1 && <><br /><a className="model-loop" href="#model-verify"><span aria-hidden="true">↶&nbsp;</span>{t.approach.back}</a></>}</dd></div>)}
-              </dl>
-            </div>
-          </figure>
-          <nav className="actions" aria-label={t.approach.navLabel}><Links items={t.approach.links} /></nav>
+        <div className="shell split approach-photo">
+          <div><p className="kicker">{t.approach.kicker}</p><h2 id="method-title">{t.approach.title}</h2>
+            <p>{t.approach.text}</p></div>
+          <Image file="resultaten_mandate_governance_1796385301284.webp" alt={t.approach.photoAlt} />
         </div>
       </section>
       <section className="shell section stories">

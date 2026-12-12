@@ -12,6 +12,7 @@ const { assertSeiPublicSurface, publicFiles } = require('./sei-public-surface.cj
 const { assertPublicArtifact } = require('./baies-dev-public-policy.cjs');
 const { scan } = require('./security.cjs');
 const { integratedHeader } = require('./site-navigation.cjs');
+import { prepareContentMedia } from './content-media.mjs';
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const design = path.join(root, 'gemini');
 const { transformSync } = createRequire(path.join(design, 'package.json'))('esbuild');
@@ -62,6 +63,9 @@ try {
     evidence[id] = section[1];
   }
   await fs.writeFile(fileAt(design,'src/data/verified-evidence.generated.json'),JSON.stringify(evidence));
+  // Photos uploaded in the content editor (content/media) become web-sized WebP files.
+  const contentImages = fileAt(root, '.content-images');
+  const contentPhotos = await prepareContentMedia(root, contentImages);
   execFileSync(process.execPath, [vite, 'build'], { cwd: design, stdio: 'inherit' });
   execFileSync(process.execPath, [vite, 'build', '--ssr', 'src/entry-server.tsx'], { cwd: design, stdio: 'inherit' });
   await fs.cp(baseline, candidate, { recursive: true, errorOnExist: true, force: false });
@@ -71,11 +75,15 @@ try {
   if (!assetTags?.some(tag => tag.startsWith('<script')) || !assetTags.some(tag => tag.startsWith('<link'))) {
     throw new Error('Gemini heeft geen complete clientbundel');
   }
-  const photos = JSON.parse(await read(fileAt(design,'image-manifest.json')));
+  const sitePhotos = JSON.parse(await read(fileAt(design,'image-manifest.json')));
+  if (sitePhotos.some(photo => photo.file.startsWith('content-'))) throw Error('Naam content-… is voorbehouden aan geüploade foto’s');
+  const photos = [...sitePhotos, ...contentPhotos];
   const extra = [
     ...await addFiles(fileAt(design,'dist/assets/gemini'), 'assets/gemini', /^[\w.-]+\.(?:css|js)$/),
-    ...await addFiles(fileAt(design,'web-images'), 'img/gemini', /^[\w.-]+\.webp$/, photos.map(photo => photo.file)),
+    ...await addFiles(fileAt(design,'web-images'), 'img/gemini', /^[\w.-]+\.webp$/, sitePhotos.map(photo => photo.file)),
+    ...(contentPhotos.length ? await addFiles(contentImages, 'img/gemini', /^content-[a-z0-9-]+\.webp$/, contentPhotos.map(photo => photo.file)) : []),
   ];
+  const knownPhotos = new Set(photos.map(photo => photo.file));
   const homepageAssets = [];
   let homepageGzip = 0;
   for (const extension of ['css','js']) {
@@ -108,6 +116,9 @@ try {
     }).join('\n');
     const [page, locale = 'nl'] = route.split('@');
     let markup = render(page, locale);
+    for (const [, used] of markup.matchAll(/<img\b[^>]*\bsrc="\/img\/gemini\/([^"]+)"/g)) {
+      if (!knownPhotos.has(used)) throw Error('Foto bestaat niet op de website: /img/gemini/' + used + ' (' + file + ')');
+    }
     const navigation = integratedHeader(file, original, markup);
     for (const {file: imageFile,width,height} of photos) {
       markup = markup.replace(new RegExp('<img\\b([^>]*?)\\bsrc="/img/gemini/'+imageFile.replaceAll('.','\\.')+'"([^>]*?)\\/>','g'), (tag, before, after) => {

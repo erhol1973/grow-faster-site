@@ -1,0 +1,103 @@
+{
+  "hero": {
+    "kicker": "Strategy Execution Intelligence · België",
+    "title": "Waarom blijft uw strategisch doel buiten bereik?",
+    "lead": "Met uw directieteam volgen we één strategisch doel tot op de werkvloer. Ontdek waar afdelingsprioriteiten botsen, toets één gerichte ingreep en maak het effect meetbaar voor klant én resultaat.",
+    "action": "Bespreek uw doelstelling",
+    "photoAlt": "Directieleden overleggen aan een vergadertafel: ze leggen met hun handen uit, luisteren en maken notities."
+  },
+  "pillars": [
+    {
+      "title": "Enterprise Coherentie",
+      "text": "Breng afdelingsdoelen op één lijn zodat teams elkaar versterken in plaats van afremmen."
+    },
+    {
+      "title": "Procesanalyse & Process Mining",
+      "text": "Maak wachttijden, herwerk en overdracht tussen systemen feitelijk zichtbaar."
+    },
+    {
+      "title": "Beslismodellen & Gerichte AI",
+      "text": "Leg uitzonderingsmandaten vast en schakel AI-ondersteuning in binnen duidelijke grenzen."
+    }
+  ],
+  "questions": {
+    "kicker": "De verborgen frictie",
+    "title": "Elke afdeling haalt haar doel. Waarom wacht uw klant dan langer?",
+    "text": "Een klant vraagt een offerte met een afwijkende levertermijn. Verkoop antwoordt snel, Finance bewaakt de marge en Operations bevestigt de planning. Elke afdeling haalt haar doel, en toch wacht de klant dagen op een toezegging. Vaak mag niemand tegelijk over prijs en levertermijn beslissen. Wij maken zichtbaar waar die wachttijd ontstaat en wie de klant sneller uitsluitsel kan geven."
+  },
+  "approach": {
+    "kicker": "Onze aanpak",
+    "title": "Van strategisch doel naar onderbouwd besluit",
+    "text": "We vertrekken van één strategisch doel, bijvoorbeeld een offerte voor elke klant binnen twee dagen. Samen spreken we af hoe u het effect meet en wie uitzonderingen mag goedkeuren. Na een korte proef beslist de directie op basis van feiten: opschalen, bijsturen of stoppen.",
+    "photo": "/img/gemini/home_approach_leadership_review.webp",
+    "photoAlt": "Een man en een vrouw van het directieteam bespreken aan de vergadertafel een overzicht met cijfers; zij wijst een resultaat aan, hij maakt notities."
+  },
+  "case": {
+    "kicker": "Praktijkvoorbeeld",
+    "title": "Welk initiatief krijgt de schaarse capaciteit?",
+    "text": "Fictief voorbeeld. Drie programma’s rekenen op dezelfde specialisten. Elk programma ligt volgens de eigen planning op koers, maar de gezamenlijke mijlpaal schuift op. De directie test wat er verandert als één initiatief voorrang krijgt en meet vooraf de impact op de overige lopende projecten.",
+    "photo": "/img/gemini/case_capacity_allocation_1796372960861.webp",
+    "photoAlt": "Twee directieleden bekijken op een laptop de toewijzing van schaarse specialistencapaciteit."
+  },
+  "about": {
+    "kicker": "Over Grow Faster",
+    "title": "Hoe wij met directieteams werken",
+    "text": "Grow Faster brengt directie en betrokken teams samen rond één strategisch doel. Zonder dikke rapporten of vrijblijvende workshops onderzoeken we feitelijk welke keuzes de uitvoering bepalen en volgen we samen het effect van elke ingreep.",
+    "points": [
+      {
+        "title": "Geen theoretische blauwdrukken",
+        "text": "We starten vanuit uw eigen dossiers, tijdstippen en concrete directiebesluiten."
+      },
+      {
+        "title": "Meetbare doorwerking",
+        "text": "Elke proef heeft vooraf een nulmeting, eigenaar en helder evaluatiemoment."
+      }
+    ],
+    "photo": "/img/gemini/about_executive_alignment_1796372961177.webp",
+    "photoAlt": "Een strategisch adviseur en operationeel directeur overleggen in een Brusselse kantoorruimte."
+  },
+  "techniques": {
+    "kicker": "Instrumentarium",
+    "title": "Welke techniek beantwoordt uw vraag?",
+    "methods": [
+      {
+        "title": "Process mining",
+        "lead": "Objectief zicht op hoe werk werkelijk door teams en systemen loopt.",
+        "description": "Objectgerichte process mining verbindt dossiers, activiteiten en besluiten. Zo ziet de directie op basis van feitelijke tijdstippen waar wachttijd en herwerk ontstaan.",
+        "question": "Waar blijft een dossier liggen tussen verkoop, finance en operatie?",
+        "outcome": "Feitelijke reconstructie van doorlooptijden en overdrachtsmomenten.",
+        "linkLabel": "Bekijk hoe process mining wachttijden zichtbaar maakt"
+      },
+      {
+        "title": "Systeemdenken en beslismodellen",
+        "lead": "Breng botsende KPI’s samen in heldere beslisbevoegdheid.",
+        "description": "Onderzoek welke afdelingsdoelen elkaar tegenwerken. Leg met DMN (Decision Model and Notation) transparant vast wie bij een uitzondering beslist en binnen welke grenzen.",
+        "question": "Welke lokale doelstelling ondermijnt onbedoeld het strategische resultaat?",
+        "outcome": "Expliciete beslisregels met helder mandaat voor teams."
+      },
+      {
+        "title": "Simulatie en effectmeting",
+        "lead": "Toets het effect van een prioriteitskeuze vóór u breed uitrolt.",
+        "description": "Vergelijk ingrepen vooraf in een simulatie. Toets daarna de gekozen ingreep in een gecontroleerde proef en volg ook de neveneffecten voor andere klanten of afdelingen.",
+        "question": "Wat gebeurt er met onze schaarse capaciteit als één initiatief voorrang krijgt?",
+        "outcome": "Beheerst veranderingsrisico met meetbare voor- en nameting."
+      },
+      {
+        "title": "AI en machine learning",
+        "lead": "Gerichte automatisering pas nadat het beslismodel klopt.",
+        "description": "Een assistent ordent dossierbewijs. Machine learning signaleert tijdig risico’s op vertraging. Een AI-agent kan ontbrekende informatie ophalen binnen een vooraf bepaald mandaat.",
+        "question": "Waar versterkt AI onze uitvoering zonder de controle te verliezen?",
+        "outcome": "Betrouwbare ondersteuning rond gevalideerde beslisregels."
+      }
+    ]
+  },
+  "contact": {
+    "kicker": "Eerste directiegesprek",
+    "title": "Welk doel schuift op, ondanks alle inspanningen?",
+    "text": "Breng één doelstelling mee die achterblijft en één beslissing waarover uw directieteam twijfelt. In een vertrouwelijk gesprek bekijken we wat u al weet, welke verklaring nog onzeker is en of een SEI-diagnose u helpt om te kiezen.",
+    "mailPrompt": "Liever rechtstreeks mailen?",
+    "audience": "Discreet kennismakingsgesprek voor CEO, COO, CFO en directieteams · België",
+    "card": "Vermeld het resultaat dat achterblijft en de beslissing die voorligt.",
+    "form": "Open het contactformulier"
+  }
+}

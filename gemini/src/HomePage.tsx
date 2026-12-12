@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
-import { HOME_COPY, type HomeLocale } from './data/homepageLocales';
+import { HOME_COPY, photoFile, type HomeLocale } from './data/homepageLocales';
 
 function Image({ file, alt, hero = false }: { file: string; alt: string; hero?: boolean }) {
+  if (!file) return null;
   return <img src={'/img/gemini/' + file} alt={alt} loading={hero ? 'eager' : 'lazy'} fetchPriority={hero ? 'high' : undefined} />;
 }
 
@@ -35,11 +36,11 @@ export default function HomePage({ locale = 'nl' }: { locale?: HomeLocale }) {
               <source src="/media/hero-home-1920.mp4" media="(min-width:62rem)" type="video/mp4" />
               <source src="/media/hero-home-1280.mp4" type="video/mp4" />
             </video>
-            <button type="button" className="hero-motion" aria-label={t.hero.pause} aria-pressed="false" />
+            <button type="button" className="hero-motion" aria-label={t.pause} aria-pressed="false" />
           </div>
         </div>
         <div className="orientation"><div className="shell">
-          {t.pillars.map(([title, text]) => <div key={title}><strong>{title}</strong><p>{text}</p></div>)}
+          {t.pillars.map(({ title, text }) => <div key={title}><strong>{title}</strong><p>{text}</p></div>)}
         </div></div>
       </section>
       <section id="questions" className="shell section friction" aria-labelledby="friction-title">
@@ -48,27 +49,27 @@ export default function HomePage({ locale = 'nl' }: { locale?: HomeLocale }) {
         <p>{t.questions.text}</p>
       </section>
       <section id="approach" className="model section" aria-labelledby="method-title">
-        <div className="shell split approach-photo">
+        <div className={'shell ' + (photoFile(t.approach.photo) ? 'split ' : '') + 'approach-photo'}>
           <div><p className="kicker">{t.approach.kicker}</p><h2 id="method-title">{t.approach.title}</h2>
             <p>{t.approach.text}</p></div>
-          <Image file="home_approach_leadership_review.webp" alt={t.approach.photoAlt} />
+          <Image file={photoFile(t.approach.photo)} alt={t.approach.photoAlt ?? ''} />
         </div>
       </section>
       <section className="shell section stories">
-        <div id="case" className="split">
-          <Image file="case_capacity_allocation_1796372960861.webp" alt={t.stories.caseAlt} />
-          <div><p className="kicker">{t.stories.caseKicker}</p><h2>{t.stories.caseTitle}</h2>
-            <p>{t.stories.caseText}</p>
-            <div className="actions"><Links items={t.stories.caseLinks} /></div>
-            <nav id="verder-lezen" className="actions" aria-label={t.stories.readLabel}><Links items={t.stories.readLinks} /></nav>
+        <div id="case" className={photoFile(t.case.photo) ? 'split' : ''}>
+          <Image file={photoFile(t.case.photo)} alt={t.case.photoAlt ?? ''} />
+          <div><p className="kicker">{t.case.kicker}</p><h2>{t.case.title}</h2>
+            <p>{t.case.text}</p>
+            <div className="actions"><Links items={t.caseLinks} /></div>
+            <nav id="verder-lezen" className="actions" aria-label={t.readLabel}><Links items={t.readLinks} /></nav>
           </div>
         </div>
-        <div id="about" className="split">
-          <div><p className="kicker">{t.stories.aboutKicker}</p><h2>{t.stories.aboutTitle}</h2>
-            <p>{t.stories.aboutText}</p>
-            <div className="pair">{t.stories.aboutPairs.map(([title, text]) => <div key={title}><strong>{title}</strong><p>{text}</p></div>)}</div>
+        <div id="about" className={photoFile(t.about.photo) ? 'split' : ''}>
+          <div><p className="kicker">{t.about.kicker}</p><h2>{t.about.title}</h2>
+            <p>{t.about.text}</p>
+            {t.about.points.length > 0 && <div className="pair">{t.about.points.map(({ title, text }) => <div key={title}><strong>{title}</strong><p>{text}</p></div>)}</div>}
           </div>
-          <Image file="about_executive_alignment_1796372961177.webp" alt={t.stories.aboutAlt} />
+          <Image file={photoFile(t.about.photo)} alt={t.about.photoAlt ?? ''} />
         </div>
       </section>
       <section id="techniques" className="dark section">
@@ -79,10 +80,10 @@ export default function HomePage({ locale = 'nl' }: { locale?: HomeLocale }) {
               <span className="number">{item.index}</span><strong>{item.title}</strong><span aria-hidden="true">→</span>
             </Choice>)}</div>
             {t.methods.map((item, index) => <Panel key={item.id} index={index} id={'tech-' + item.id}>
-              <div className="card"><p className="number">{t.techniques.technique} {item.index}</p><h3>{item.title}</h3>
+              <div className="card"><p className="number">{t.labels.technique} {item.index}</p><h3>{item.title}</h3>
                 <p><strong>{item.lead}</strong></p><p>{item.description}</p>
-                <div className="pair"><div><p className="kicker">{t.techniques.question}</p><p>{item.executiveQuestion}</p></div>
-                  <div><p className="kicker">{t.techniques.result}</p><p>{item.outcome}</p></div></div>
+                <div className="pair"><div><p className="kicker">{t.labels.question}</p><p>{item.question}</p></div>
+                  <div><p className="kicker">{t.labels.result}</p><p>{item.outcome}</p></div></div>
                 {item.href && <a href={item.href}>{item.linkLabel} →</a>}
               </div>
             </Panel>)}
@@ -98,7 +99,7 @@ export default function HomePage({ locale = 'nl' }: { locale?: HomeLocale }) {
           </div>
           <div className="card"><p>{t.contact.card}</p>
             <a className="pill" href={t.intake}>{t.contact.form}</a>
-            {t.contact.links.map(([href, label]) => <p key={href}><a href={href}>{label}</a></p>)}
+            {t.contactLinks.map(([href, label]) => <p key={href}><a href={href}>{label}</a></p>)}
           </div>
         </div>
       </section>

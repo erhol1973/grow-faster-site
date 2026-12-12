@@ -11,6 +11,7 @@ const { createServer } = require('../../scripts/server.cjs');
 const routes = ['/', '/uitdagingen/', '/diensten/', '/framework/', '/uitvoering-resultaat/', '/inzichten/', '/executive-journal/', '/tools/prioriteitenkompas/'];
 const preserved = ['/tools/', '/fr/', '/en/', '/fr/contact/', '/en/contact/', '/blog/welk-project-zet-u-stil/', '/executive-journal/issue-2026-11.html', '/sitemap.xml', '/robots.txt'];
 const destination = '/contact/#strategy-request';
+const homeContent = require('../../content/home/nl.json');
 
 test('geïntegreerd Gemini-publicatiepakket', async t => {
   const server = createServer({ compress: true });
@@ -113,11 +114,12 @@ test('geïntegreerd Gemini-publicatiepakket', async t => {
   const gzipBytes = (await Promise.all(loadedAssets.map(async asset => gzipSync(
     await fs.readFile(path.join(__dirname,'..','..','dist',asset))).length))).reduce((sum, bytes) => sum + bytes, 0);
   assert.ok(gzipBytes <= 4850, gzipBytes+' gzip-bytes'); // sponsor decision 11 Dec 2026 (was 4400)
-  assert.equal(photos.size,27); // 12 Dec 2026: own photo for the homepage approach
+  // 24 photos on the other Gemini pages are fixed; the three homepage photos are edited (or removed) in the content editor.
+  assert.ok(photos.size >= 24 && photos.size <= 27, photos.size + ' photos');
   assert.ok([...photos.values()].every(count=>count===1));
   const fingerprints=await Promise.all([...photos.keys()].map(async file=>createHash('sha256')
     .update(await fs.readFile(path.join(__dirname,'..','..','dist',file))).digest('hex')));
-  assert.equal(new Set(fingerprints).size,27);
+  assert.equal(new Set(fingerprints).size,photos.size);
 
   const page=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'reduce'});
   const originRequest=async req=>new URL(req.request().url()).origin===origin?req.continue():req.abort();
@@ -156,10 +158,10 @@ test('geïntegreerd Gemini-publicatiepakket', async t => {
   }
   await page.goto(origin+'/');
   for (const [section,names] of [
-    ['#techniques',['Process mining','Systeemdenken en beslismodellen','Simulatie en effectmeting','AI en machine learning']],
+    ['#techniques',homeContent.techniques.methods.map(method => method.title)],
   ]) {
     for (const name of names) {
-      const option = page.locator(section).getByRole('button',{name:new RegExp(name,'i')});
+      const option = page.locator(section).getByRole('button',{name:new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i')});
       await option.press('Enter');
       assert.equal(await option.getAttribute('aria-pressed'),'true',name);
       const panel = await option.getAttribute('aria-controls');
@@ -170,7 +172,7 @@ test('geïntegreerd Gemini-publicatiepakket', async t => {
   assert.equal(await page.locator('#questions button, #questions a, #questions .card, #approach figure, #approach button').count(),0);
 
   await page.goto(origin+'/');
-  await page.getByRole('link',{name:'Open het contactformulier'}).click();
+  await page.getByRole('link',{name:homeContent.contact.form}).click();
   assert.equal(new URL(page.url()).pathname+new URL(page.url()).hash,destination);
   await page.locator('#strategy-request').waitFor();
   assert.ok(await page.locator('a[href^="mailto:info@grow-faster.be"]').count());
@@ -193,5 +195,5 @@ test('geïntegreerd Gemini-publicatiepakket', async t => {
   assert.equal(submissions[0].reply_email,'qa@example.com');
   assert.equal(submissions[0].language,'nl');
   await page.close();
-  console.log(`24 routeprofielen, ${targetLinks.size} interne links, 27 unieke foto's, 33 Journal-pagina's, één interactieve groep, ${gzipBytes}/4850 gzip-bytes en de bestaande intake met lokaal gesimuleerd fout en herstel`);
+  console.log(`24 routeprofielen, ${targetLinks.size} interne links, ${photos.size} unieke foto's, 33 Journal-pagina's, één interactieve groep, ${gzipBytes}/4850 gzip-bytes en de bestaande intake met lokaal gesimuleerd fout en herstel`);
 });

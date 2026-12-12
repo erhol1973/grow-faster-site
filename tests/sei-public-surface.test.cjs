@@ -21,7 +21,9 @@ test('the publication artifact only carries SEI routes and assets', () => {
     assert.equal(new Set([...geminiEntries,...shared]).size, 4);
     const images = require('../gemini/image-manifest.json').map(photo => 'img/gemini/' + photo.file);
     assert.equal(new Set(images).size, 27); // 12 Dec 2026: own photo for the homepage approach
-    extras.push(...geminiEntries, ...shared, ...images);
+    // Photos uploaded in the content editor are published as img/gemini/content-<name>.webp.
+    const uploads = fs.readdirSync(path.join(artifact, 'img/gemini')).filter(file => /^content-[a-z0-9-]+\.webp$/.test(file)).map(file => 'img/gemini/' + file);
+    extras.push(...geminiEntries, ...shared, ...images, ...uploads);
   }
   assertSeiPublicSurface(artifact, extras);
   const sitemap = fs.readFileSync(path.join(artifact, 'sitemap.xml'), 'utf8');

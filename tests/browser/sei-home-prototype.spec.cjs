@@ -4,6 +4,8 @@ const { createServer } = require('../../scripts/server.cjs');
 const { verifySeiHomepage, verifyPublicJourneys } = require('../../scripts/verify-production.cjs');
 const { publicFiles } = require('../../scripts/sei-public-surface.cjs');
 const { productionPrimary } = require('../navigation-cases.json');
+// Homepage copy comes from the content editor files (content/home/*.json); tests read it instead of repeating it.
+const homeContent = {nl: require('../../content/home/nl.json'), fr: require('../../content/home/fr.json'), en: require('../../content/home/en.json')};
 
 let server;
 let baseURL;
@@ -57,7 +59,7 @@ test('SEI homepage reveals evidence by keyboard in all three languages', async (
     await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://grow-faster.be' + url);
     await expect(page.locator('meta[name=robots]')).toHaveCount(0);
     await expect(page.getByRole('heading', {level: 1})).toHaveCount(1);
-    if (docLang === 'nl-BE') await expect(page.locator('#hero-title')).toHaveText('Waarom blijft uw strategisch doel buiten bereik?');
+    if (docLang === 'nl-BE') await expect(page.locator('#hero-title')).toHaveText(homeContent.nl.hero.title);
     const disclosure = page.locator('summary').filter({hasText: label});
     const sources = page.locator('.layers strong').filter({hasText: evidence});
     // All three homepages use the Gemini layout with technique tabs instead of a disclosure.
@@ -316,28 +318,28 @@ for (const [service, contact, ...labels] of serviceSubmenuLocales) {
   }
 }
 
-test('the homepage example is five sentences and the approach three sentences beside a photo of two people', async ({page}) => {
+test('the homepage example and approach show the editor texts, without tabs, frame or decision model', async ({page}) => {
   // Sponsor decision 12 Dec 2026: no department tabs, no diagnosis frame and no decision model on the homepage.
-  const sentences = text => text.trim().split(/(?<=[.?!])\s+/).filter(Boolean).length;
-  for (const route of ['/', '/fr/', '/en/']) {
+  // The sponsor now edits these texts and photos himself, so the test checks structure and the editor content, not a sentence count.
+  for (const [locale, route] of [['nl','/'], ['fr','/fr/'], ['en','/en/']]) {
+    const content = homeContent[locale];
     for (const width of [1440, 320]) {
       await page.setViewportSize({width, height:900});
       await page.goto(new URL(route, baseURL).href);
       const example = page.locator('#questions');
-      await expect(example.locator('h2')).toHaveCount(1);
-      await expect(example.locator('p:not(.kicker)')).toHaveCount(1);
-      expect(sentences(await example.locator('p:not(.kicker)').innerText())).toBe(5);
+      await expect(example.locator('h2')).toHaveText(content.questions.title);
+      await expect(example.locator('p:not(.kicker)')).toHaveText([content.questions.text]);
       await expect(example.locator('a, button, .card')).toHaveCount(0);
       const approach = page.locator('#approach');
-      await expect(approach.locator('p:not(.kicker)')).toHaveCount(1);
-      expect(sentences(await approach.locator('p:not(.kicker)').innerText())).toBe(3);
+      await expect(approach.locator('p:not(.kicker)')).toHaveText([content.approach.text]);
       await expect(approach.locator('figure, button, ol, dl')).toHaveCount(0);
-      const photo = approach.locator('img');
-      await expect(photo).toHaveCount(1);
-      await photo.scrollIntoViewIfNeeded();
-      await expect(photo).toBeVisible();
-      expect(await photo.evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
-      expect((await photo.getAttribute('alt')).length).toBeGreaterThan(20);
+      const photos = page.locator('main img:not(.hero-media img)');
+      for (const photo of await photos.all()) {
+        await photo.scrollIntoViewIfNeeded();
+        expect(await photo.evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
+        expect((await photo.getAttribute('alt')).length).toBeGreaterThan(10);
+      }
+      await expect(approach.locator('img')).toHaveCount(content.approach.photo ? 1 : 0);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     }
   }

@@ -1,0 +1,635 @@
+# Content-editor (Pages CMS, https://app.pagescms.org) voor grow-faster.be.
+# Sponsorbesluit 12-12-2026: de sponsor past teksten en foto's van de homepage zelf aan.
+# Werk altijd op de branch 'inhoud'; een wijziging gaat via een pull request, de tests en de sponsor-GO naar productie.
+media:
+  input: content/media
+  output: /content/media
+  extensions: [jpg, jpeg, png, webp]
+content:
+  - name: home-nl
+    label: 'Homepage (Nederlands)'
+    type: file
+    path: content/home/nl.json
+    fields:
+      - name: hero
+        label: 'Bovenaan (hero)'
+        type: object
+        fields:
+        - name: kicker
+          label: 'Kleine titel boven'
+          type: string
+          required: true
+        - name: title
+          label: 'Titel'
+          type: string
+          required: true
+        - name: lead
+          label: 'Inleiding'
+          type: text
+          required: true
+        - name: action
+          label: 'Tekst op de knop'
+          type: string
+          required: true
+        - name: photoAlt
+          label: 'Beschrijving van de foto (voor blinden en Google)'
+          type: text
+          required: true
+      - name: pillars
+        label: 'Drie blauwe blokken onder de hero'
+        type: object
+        list: { min: 3, max: 3 }
+        fields:
+        - name: title
+          label: 'Titel'
+          type: string
+          required: true
+        - name: text
+          label: 'Tekst'
+          type: text
+          required: true
+      - name: questions
+        label: 'Blok: Elke afdeling haalt haar doel'
+        type: object
+        fields:
+        - name: kicker
+          label: 'Kleine titel boven'
+          type: string
+          required: true
+        - name: title
+          label: 'Titel'
+          type: string
+          required: true
+        - name: text
+          label: 'Tekst'
+          type: text
+          required: true
+      - name: approach
+        label: 'Blok: Onze aanpak'
+        type: object
+        fields:
+        - name: kicker
+          label: 'Kleine titel boven'
+          type: string
+          required: true
+        - name: title
+          label: 'Titel'
+          type: string
+          required: true
+        - name: text
+          label: 'Tekst'
+          type: text
+          required: true
+        - name: photo
+          label: 'Foto (leeg laten = geen foto)'
+          type: image
+        - name: photoAlt
+          label: 'Beschrijving van de foto (voor blinden en Google)'
+          type: text
+      - name: case
+        label: 'Blok: Praktijkvoorbeeld'
+        type: object
+        fields:
+        - name: kicker
+          label: 'Kleine titel boven'
+          type: string
+          required: true
+        - name: title
+          label: 'Titel'
+          type: string
+          required: true
+        - name: text
+          label: 'Tekst'
+          type: text
+          required: true
+        - name: photo
+          label: 'Foto (leeg laten = geen foto)'
+          type: image
+        - name: photoAlt
+          label: 'Beschrijving van de foto (voor blinden en Google)'
+          type: text
+      - name: about
+        label: 'Blok: Over Grow Faster'
+        type: object
+        fields:
+        - name: kicker
+          label: 'Kleine titel boven'
+          type: string
+          required: true
+        - name: title
+          label: 'Titel'
+          type: string
+          required: true
+        - name: text
+          label: 'Tekst'
+          type: text
+          required: true
+        - name: points
+          label: 'Twee punten onder de tekst'
+          type: object
+          list: { min: 0, max: 2 }
+          fields:
+          - name: title
+            label: 'Titel'
+            type: string
+            required: true
+          - name: text
+            label: 'Tekst'
+            type: text
+            required: true
+        - name: photo
+          label: 'Foto (leeg laten = geen foto)'
+          type: image
+        - name: photoAlt
+          label: 'Beschrijving van de foto (voor blinden en Google)'
+          type: text
+      - name: techniques
+        label: 'Blok: Technieken (donker)'
+        type: object
+        fields:
+        - name: kicker
+          label: 'Kleine titel boven'
+          type: string
+          required: true
+        - name: title
+          label: 'Titel'
+          type: string
+          required: true
+        - name: methods
+          label: 'De vier technieken'
+          type: object
+          list: { min: 4, max: 4 }
+          fields:
+          - name: title
+            label: 'Titel'
+            type: string
+            required: true
+          - name: lead
+            label: 'Korte inleiding'
+            type: text
+            required: true
+          - name: description
+            label: 'Uitleg'
+            type: text
+            required: true
+          - name: question
+            label: 'Directievraag'
+            type: text
+            required: true
+          - name: outcome
+            label: 'Concreet resultaat'
+            type: text
+            required: true
+          - name: linkLabel
+            label: 'Linktekst naar process mining (alleen bij de eerste)'
+            type: string
+      - name: contact
+        label: 'Blok: Contact (onderaan)'
+        type: object
+        fields:
+        - name: kicker
+          label: 'Kleine titel boven'
+          type: string
+          required: true
+        - name: title
+          label: 'Titel'
+          type: string
+          required: true
+        - name: text
+          label: 'Tekst'
+          type: text
+          required: true
+        - name: mailPrompt
+          label: 'Zin voor het e-mailadres'
+          type: string
+          required: true
+        - name: audience
+          label: 'Doelgroepzin'
+          type: string
+          required: true
+        - name: card
+          label: 'Tekst in het witte kader'
+          type: text
+          required: true
+        - name: form
+          label: 'Tekst op de knop naar het formulier'
+          type: string
+          required: true
+  - name: home-fr
+    label: 'Homepage (Français)'
+    type: file
+    path: content/home/fr.json
+    fields:
+      - name: hero
+        label: 'Bovenaan (hero)'
+        type: object
+        fields:
+        - name: kicker
+          label: 'Kleine titel boven'
+          type: string
+          required: true
+        - name: title
+          label: 'Titel'
+          type: string
+          required: true
+        - name: lead
+          label: 'Inleiding'
+          type: text
+          required: true
+        - name: action
+          label: 'Tekst op de knop'
+          type: string
+          required: true
+        - name: photoAlt
+          label: 'Beschrijving van de foto (voor blinden en Google)'
+          type: text
+          required: true
+      - name: pillars
+        label: 'Drie blauwe blokken onder de hero'
+        type: object
+        list: { min: 3, max: 3 }
+        fields:
+        - name: title
+          label: 'Titel'
+          type: string
+          required: true
+        - name: text
+          label: 'Tekst'
+          type: text
+          required: true
+      - name: questions
+        label: 'Blok: Elke afdeling haalt haar doel'
+        type: object
+        fields:
+        - name: kicker
+          label: 'Kleine titel boven'
+          type: string
+          required: true
+        - name: title
+          label: 'Titel'
+          type: string
+          required: true
+        - name: text
+          label: 'Tekst'
+          type: text
+          required: true
+      - name: approach
+        label: 'Blok: Onze aanpak'
+        type: object
+        fields:
+        - name: kicker
+          label: 'Kleine titel boven'
+          type: string
+          required: true
+        - name: title
+          label: 'Titel'
+          type: string
+          required: true
+        - name: text
+          label: 'Tekst'
+          type: text
+          required: true
+        - name: photo
+          label: 'Foto (leeg laten = geen foto)'
+          type: image
+        - name: photoAlt
+          label: 'Beschrijving van de foto (voor blinden en Google)'
+          type: text
+      - name: case
+        label: 'Blok: Praktijkvoorbeeld'
+        type: object
+        fields:
+        - name: kicker
+          label: 'Kleine titel boven'
+          type: string
+          required: true
+        - name: title
+          label: 'Titel'
+          type: string
+          required: true
+        - name: text
+          label: 'Tekst'
+          type: text
+          required: true
+        - name: photo
+          label: 'Foto (leeg laten = geen foto)'
+          type: image
+        - name: photoAlt
+          label: 'Beschrijving van de foto (voor blinden en Google)'
+          type: text
+      - name: about
+        label: 'Blok: Over Grow Faster'
+        type: object
+        fields:
+        - name: kicker
+          label: 'Kleine titel boven'
+          type: string
+          required: true
+        - name: title
+          label: 'Titel'
+          type: string
+          required: true
+        - name: text
+          label: 'Tekst'
+          type: text
+          required: true
+        - name: points
+          label: 'Twee punten onder de tekst'
+          type: object
+          list: { min: 0, max: 2 }
+          fields:
+          - name: title
+            label: 'Titel'
+            type: string
+            required: true
+          - name: text
+            label: 'Tekst'
+            type: text
+            required: true
+        - name: photo
+          label: 'Foto (leeg laten = geen foto)'
+          type: image
+        - name: photoAlt
+          label: 'Beschrijving van de foto (voor blinden en Google)'
+          type: text
+      - name: techniques
+        label: 'Blok: Technieken (donker)'
+        type: object
+        fields:
+        - name: kicker
+          label: 'Kleine titel boven'
+          type: string
+          required: true
+        - name: title
+          label: 'Titel'
+          type: string
+          required: true
+        - name: methods
+          label: 'De vier technieken'
+          type: object
+          list: { min: 4, max: 4 }
+          fields:
+          - name: title
+            label: 'Titel'
+            type: string
+            required: true
+          - name: lead
+            label: 'Korte inleiding'
+            type: text
+            required: true
+          - name: description
+            label: 'Uitleg'
+            type: text
+            required: true
+          - name: question
+            label: 'Directievraag'
+            type: text
+            required: true
+          - name: outcome
+            label: 'Concreet resultaat'
+            type: text
+            required: true
+          - name: linkLabel
+            label: 'Linktekst naar process mining (alleen bij de eerste)'
+            type: string
+      - name: contact
+        label: 'Blok: Contact (onderaan)'
+        type: object
+        fields:
+        - name: kicker
+          label: 'Kleine titel boven'
+          type: string
+          required: true
+        - name: title
+          label: 'Titel'
+          type: string
+          required: true
+        - name: text
+          label: 'Tekst'
+          type: text
+          required: true
+        - name: mailPrompt
+          label: 'Zin voor het e-mailadres'
+          type: string
+          required: true
+        - name: audience
+          label: 'Doelgroepzin'
+          type: string
+          required: true
+        - name: card
+          label: 'Tekst in het witte kader'
+          type: text
+          required: true
+        - name: form
+          label: 'Tekst op de knop naar het formulier'
+          type: string
+          required: true
+  - name: home-en
+    label: 'Homepage (English)'
+    type: file
+    path: content/home/en.json
+    fields:
+      - name: hero
+        label: 'Bovenaan (hero)'
+        type: object
+        fields:
+        - name: kicker
+          label: 'Kleine titel boven'
+          type: string
+          required: true
+        - name: title
+          label: 'Titel'
+          type: string
+          required: true
+        - name: lead
+          label: 'Inleiding'
+          type: text
+          required: true
+        - name: action
+          label: 'Tekst op de knop'
+          type: string
+          required: true
+        - name: photoAlt
+          label: 'Beschrijving van de foto (voor blinden en Google)'
+          type: text
+          required: true
+      - name: pillars
+        label: 'Drie blauwe blokken onder de hero'
+        type: object
+        list: { min: 3, max: 3 }
+        fields:
+        - name: title
+          label: 'Titel'
+          type: string
+          required: true
+        - name: text
+          label: 'Tekst'
+          type: text
+          required: true
+      - name: questions
+        label: 'Blok: Elke afdeling haalt haar doel'
+        type: object
+        fields:
+        - name: kicker
+          label: 'Kleine titel boven'
+          type: string
+          required: true
+        - name: title
+          label: 'Titel'
+          type: string
+          required: true
+        - name: text
+          label: 'Tekst'
+          type: text
+          required: true
+      - name: approach
+        label: 'Blok: Onze aanpak'
+        type: object
+        fields:
+        - name: kicker
+          label: 'Kleine titel boven'
+          type: string
+          required: true
+        - name: title
+          label: 'Titel'
+          type: string
+          required: true
+        - name: text
+          label: 'Tekst'
+          type: text
+          required: true
+        - name: photo
+          label: 'Foto (leeg laten = geen foto)'
+          type: image
+        - name: photoAlt
+          label: 'Beschrijving van de foto (voor blinden en Google)'
+          type: text
+      - name: case
+        label: 'Blok: Praktijkvoorbeeld'
+        type: object
+        fields:
+        - name: kicker
+          label: 'Kleine titel boven'
+          type: string
+          required: true
+        - name: title
+          label: 'Titel'
+          type: string
+          required: true
+        - name: text
+          label: 'Tekst'
+          type: text
+          required: true
+        - name: photo
+          label: 'Foto (leeg laten = geen foto)'
+          type: image
+        - name: photoAlt
+          label: 'Beschrijving van de foto (voor blinden en Google)'
+          type: text
+      - name: about
+        label: 'Blok: Over Grow Faster'
+        type: object
+        fields:
+        - name: kicker
+          label: 'Kleine titel boven'
+          type: string
+          required: true
+        - name: title
+          label: 'Titel'
+          type: string
+          required: true
+        - name: text
+          label: 'Tekst'
+          type: text
+          required: true
+        - name: points
+          label: 'Twee punten onder de tekst'
+          type: object
+          list: { min: 0, max: 2 }
+          fields:
+          - name: title
+            label: 'Titel'
+            type: string
+            required: true
+          - name: text
+            label: 'Tekst'
+            type: text
+            required: true
+        - name: photo
+          label: 'Foto (leeg laten = geen foto)'
+          type: image
+        - name: photoAlt
+          label: 'Beschrijving van de foto (voor blinden en Google)'
+          type: text
+      - name: techniques
+        label: 'Blok: Technieken (donker)'
+        type: object
+        fields:
+        - name: kicker
+          label: 'Kleine titel boven'
+          type: string
+          required: true
+        - name: title
+          label: 'Titel'
+          type: string
+          required: true
+        - name: methods
+          label: 'De vier technieken'
+          type: object
+          list: { min: 4, max: 4 }
+          fields:
+          - name: title
+            label: 'Titel'
+            type: string
+            required: true
+          - name: lead
+            label: 'Korte inleiding'
+            type: text
+            required: true
+          - name: description
+            label: 'Uitleg'
+            type: text
+            required: true
+          - name: question
+            label: 'Directievraag'
+            type: text
+            required: true
+          - name: outcome
+            label: 'Concreet resultaat'
+            type: text
+            required: true
+          - name: linkLabel
+            label: 'Linktekst naar process mining (alleen bij de eerste)'
+            type: string
+      - name: contact
+        label: 'Blok: Contact (onderaan)'
+        type: object
+        fields:
+        - name: kicker
+          label: 'Kleine titel boven'
+          type: string
+          required: true
+        - name: title
+          label: 'Titel'
+          type: string
+          required: true
+        - name: text
+          label: 'Tekst'
+          type: text
+          required: true
+        - name: mailPrompt
+          label: 'Zin voor het e-mailadres'
+          type: string
+          required: true
+        - name: audience
+          label: 'Doelgroepzin'
+          type: string
+          required: true
+        - name: card
+          label: 'Tekst in het witte kader'
+          type: text
+          required: true
+        - name: form
+          label: 'Tekst op de knop naar het formulier'
+          type: string
+          required: true

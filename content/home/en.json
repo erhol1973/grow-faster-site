@@ -1,0 +1,103 @@
+{
+  "hero": {
+    "kicker": "Strategy Execution Intelligence · Belgium",
+    "title": "Why does your strategic goal remain out of reach?",
+    "lead": "With your leadership team, we follow one strategic goal all the way to the front line. See where departmental priorities clash, test one targeted change and make its effect measurable for both the customer and the bottom line.",
+    "action": "Discuss your objective",
+    "photoAlt": "Senior leaders confer at a meeting table: they explain with their hands, listen and take notes."
+  },
+  "pillars": [
+    {
+      "title": "Enterprise coherence",
+      "text": "Align departmental goals so that teams reinforce rather than hold back one another."
+    },
+    {
+      "title": "Process analysis & process mining",
+      "text": "Make waiting times, rework and hand-offs between systems visible from the facts."
+    },
+    {
+      "title": "Decision models & targeted AI",
+      "text": "Set out who may decide on exceptions and bring in AI support within clear limits."
+    }
+  ],
+  "questions": {
+    "kicker": "The hidden friction",
+    "title": "Every department meets its target. Why does the customer wait longer?",
+    "text": "A customer asks for a quote with a non-standard delivery date. Sales responds promptly, Finance checks the margin and Operations confirms the schedule. Every department meets its target, yet the customer waits days for a firm answer. Often nobody has the authority to agree both the price and the delivery date. We show where the wait builds up and who can give the customer an answer sooner."
+  },
+  "approach": {
+    "kicker": "Our approach",
+    "title": "From strategic goal to a well-founded decision",
+    "text": "We start from one strategic goal, for example a quote for every customer within two days. Together we agree how you measure the effect and who may approve exceptions. After a short pilot, leadership decides on the facts: scale, adjust or stop.",
+    "photo": "/img/gemini/home_approach_leadership_review.webp",
+    "photoAlt": "A man and a woman from the leadership team review a chart of figures at the meeting table; she points to a result while he takes notes."
+  },
+  "case": {
+    "kicker": "Worked example",
+    "title": "Which initiative should get your scarce capacity?",
+    "text": "Illustrative example. Three programmes rely on the same specialists. Each programme is on track against its own plan, yet the shared milestone slips. The leadership team tests what changes when one initiative takes priority and measures the impact on the other running projects in advance.",
+    "photo": "/img/gemini/case_capacity_allocation_1796372960861.webp",
+    "photoAlt": "Two senior leaders review on a laptop how scarce specialist capacity is allocated."
+  },
+  "about": {
+    "kicker": "About Grow Faster",
+    "title": "How we work with leadership teams",
+    "text": "Grow Faster brings leaders and the teams involved together around one strategic goal. Without thick reports or open-ended workshops, we examine from the facts which choices shape execution and track the effect of every intervention together.",
+    "points": [
+      {
+        "title": "No theoretical blueprints",
+        "text": "We start from your own case records, timestamps and real leadership decisions."
+      },
+      {
+        "title": "Measurable impact",
+        "text": "Every pilot has a baseline, an owner and a clear review point agreed in advance."
+      }
+    ],
+    "photo": "/img/gemini/about_executive_alignment_1796372961177.webp",
+    "photoAlt": "A strategy adviser and an operations director confer in a Brussels office."
+  },
+  "techniques": {
+    "kicker": "Toolkit",
+    "title": "Which method answers your question?",
+    "methods": [
+      {
+        "title": "Process mining",
+        "lead": "An objective view of how work really flows across teams and systems.",
+        "description": "Object-centric process mining connects cases, activities and decisions. Leadership can then see from actual timestamps where waiting and rework arise.",
+        "question": "Where does a case stall between Sales, Finance and Operations?",
+        "outcome": "A factual reconstruction of lead times and hand-offs.",
+        "linkLabel": "See how process mining reveals where customers wait"
+      },
+      {
+        "title": "Systems thinking and decision models",
+        "lead": "Turn conflicting KPIs into clear decision rights.",
+        "description": "Identify which departmental goals work against each other. Use DMN (Decision Model and Notation) to set out transparently who decides on an exception, and within which limits.",
+        "question": "Which local target unintentionally undermines the strategic outcome?",
+        "outcome": "Explicit decision rules with a clear mandate for teams."
+      },
+      {
+        "title": "Simulation and impact evaluation",
+        "lead": "Test the effect of a priority choice before rolling it out widely.",
+        "description": "Compare interventions in a simulation first. Then test the chosen change in a controlled pilot and track its effects on other customers or departments too.",
+        "question": "What happens to our scarce capacity if one initiative takes priority?",
+        "outcome": "Controlled change risk with measurable before-and-after results."
+      },
+      {
+        "title": "AI and machine learning",
+        "lead": "Targeted automation, once the decision model is right.",
+        "description": "An assistant organises case evidence. Machine learning flags delay risks in good time. An AI agent can retrieve missing information within an agreed mandate.",
+        "question": "Where does AI strengthen our execution without losing control?",
+        "outcome": "Reliable support built on validated decision rules."
+      }
+    ]
+  },
+  "contact": {
+    "kicker": "First leadership conversation",
+    "title": "Which objective keeps slipping despite your team’s efforts?",
+    "text": "Bring one objective that is falling behind and one decision your leadership team is weighing up. In a confidential conversation, we look at what you already know, which explanations still need testing and whether an SEI diagnosis would help you decide.",
+    "mailPrompt": "Prefer to email directly?",
+    "audience": "Discreet introductory conversation for CEOs, COOs, CFOs and leadership teams · Belgium",
+    "card": "Mention the result that is falling behind and the decision you face.",
+    "form": "Open the contact form"
+  }
+}

@@ -51,7 +51,7 @@ export default function HomePage({ locale = 'nl' }: { locale?: HomeLocale }) {
         <div className="shell split approach-photo">
           <div><p className="kicker">{t.approach.kicker}</p><h2 id="method-title">{t.approach.title}</h2>
             <p>{t.approach.text}</p></div>
-          <Image file="resultaten_mandate_governance_1796385301284.webp" alt={t.approach.photoAlt} />
+          <Image file="home_approach_leadership_review.webp" alt={t.approach.photoAlt} />
         </div>
       </section>
       <section className="shell section stories">

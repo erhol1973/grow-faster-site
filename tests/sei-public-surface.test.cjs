@@ -20,7 +20,7 @@ test('the publication artifact only carries SEI routes and assets', () => {
     assert.equal(shared.filter(file => file.endsWith('.js')).length, 1);
     assert.equal(new Set([...geminiEntries,...shared]).size, 4);
     const images = require('../gemini/image-manifest.json').map(photo => 'img/gemini/' + photo.file);
-    assert.equal(new Set(images).size, 26);
+    assert.equal(new Set(images).size, 27); // 12 Dec 2026: own photo for the homepage approach
     extras.push(...geminiEntries, ...shared, ...images);
   }
   assertSeiPublicSurface(artifact, extras);

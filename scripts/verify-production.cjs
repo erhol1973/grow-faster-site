@@ -122,7 +122,7 @@ async function verifyLocaleJourneys(page, site, {route:home, lang, challenges, s
   const deepCase = services + '#erp-praktijkcase';
   const deepDiagnosis = services + '#diagnose-start';
   // Every locale homepage uses the Gemini layout; the other Gemini pages are Dutch only.
-  const geminiHome = await page.locator('#questions [data-group]').count() > 0;
+  const geminiHome = await page.locator('#techniques [data-group]').count() > 0;
   const gemini = home === '/' && geminiHome;
   const hero = page.locator(geminiHome ? '.gf-primary' : '.hero-journeys');
   const reading = page.locator('#verder-lezen');
@@ -159,7 +159,8 @@ async function verifyLocaleJourneys(page, site, {route:home, lang, challenges, s
   }
 
   await page.goto(site + home, {waitUntil:'domcontentloaded'});
-  destinations.push(await followJourney(page, page.locator('#questions a[href="' + deepCase + '"]'), site, deepCase, lang));
+  // The homepage example no longer links to the case (sponsor decision 12 Dec 2026); open it directly.
+  destinations.push(await verifyDestination(page, await page.goto(site + deepCase).catch(() => null), site, deepCase, lang));
   if (await page.locator('#erp-praktijkcase .service-case-metrics > li').count() !== 4) {
     throw Error('ERP measurements missing ' + JSON.stringify(destinations.at(-1)));
   }
@@ -205,11 +206,11 @@ async function verifySeiHomepage(page, site = productionOrigin) {
       throw Error('Unexpected SEI content or language at ' + path);
     }
     // Every locale homepage uses the Gemini layout; the other Gemini pages are Dutch only.
-    const geminiHome = await page.locator('#questions .lens[data-group]').count() === 1;
+    const geminiHome = await page.locator('#techniques [data-group]').count() === 1;
     const gemini = locale === 'nl' && geminiHome;
     const contact = path + 'contact/';
     if (geminiHome) {
-      const tabs = page.locator('#questions .lens[data-group] button[aria-controls]');
+      const tabs = page.locator('#techniques [data-group] button[aria-controls]');
       const choice = tabs.nth(1);
       const panel = page.locator('#' + await choice.getAttribute('aria-controls'));
       if (await panel.isVisible()) throw Error('Gemini diagnosis panel visible before activation');

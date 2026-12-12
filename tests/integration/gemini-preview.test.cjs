@@ -113,11 +113,11 @@ test('geïntegreerd Gemini-publicatiepakket', async t => {
   const gzipBytes = (await Promise.all(loadedAssets.map(async asset => gzipSync(
     await fs.readFile(path.join(__dirname,'..','..','dist',asset))).length))).reduce((sum, bytes) => sum + bytes, 0);
   assert.ok(gzipBytes <= 4850, gzipBytes+' gzip-bytes'); // sponsor decision 11 Dec 2026 (was 4400)
-  assert.equal(photos.size,26);
+  assert.equal(photos.size,27); // 12 Dec 2026: own photo for the homepage approach
   assert.ok([...photos.values()].every(count=>count===1));
   const fingerprints=await Promise.all([...photos.keys()].map(async file=>createHash('sha256')
     .update(await fs.readFile(path.join(__dirname,'..','..','dist',file))).digest('hex')));
-  assert.equal(new Set(fingerprints).size,26);
+  assert.equal(new Set(fingerprints).size,27);
 
   const page=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'reduce'});
   const originRequest=async req=>new URL(req.request().url()).origin===origin?req.continue():req.abort();
@@ -156,9 +156,6 @@ test('geïntegreerd Gemini-publicatiepakket', async t => {
   }
   await page.goto(origin+'/');
   for (const [section,names] of [
-    ['#questions',['Verkoop','Finance','Operations']],
-    ['#questions',['Doel','Signalen','Bronnen']],
-    ['#approach',['Doel bepalen','Verklaring toetsen','Ingreep testen','Effect beoordelen']],
     ['#techniques',['Process mining','Systeemdenken en beslismodellen','Simulatie en effectmeting','AI en machine learning']],
   ]) {
     for (const name of names) {
@@ -169,9 +166,8 @@ test('geïntegreerd Gemini-publicatiepakket', async t => {
       if (panel) assert.ok(await page.locator('#'+panel).isVisible(),name);
     }
   }
-  await page.getByRole('link',{name:'Terug naar stap 02'}).press('Enter');
-  await page.waitForFunction(()=>document.activeElement?.id==='model-verify');
-  assert.equal(new URL(page.url()).hash,'#model-verify');
+  // Sponsor decision 12 Dec 2026: the example and the approach are plain text, without tabs or a decision model.
+  assert.equal(await page.locator('#questions button, #questions a, #questions .card, #approach figure, #approach button').count(),0);
 
   await page.goto(origin+'/');
   await page.getByRole('link',{name:'Open het contactformulier'}).click();
@@ -197,5 +193,5 @@ test('geïntegreerd Gemini-publicatiepakket', async t => {
   assert.equal(submissions[0].reply_email,'qa@example.com');
   assert.equal(submissions[0].language,'nl');
   await page.close();
-  console.log(`24 routeprofielen, ${targetLinks.size} interne links, 26 unieke foto's, 33 Journal-pagina's, vier interactieve groepen, ${gzipBytes}/4850 gzip-bytes en de bestaande intake met lokaal gesimuleerd fout en herstel`);
+  console.log(`24 routeprofielen, ${targetLinks.size} interne links, 27 unieke foto's, 33 Journal-pagina's, één interactieve groep, ${gzipBytes}/4850 gzip-bytes en de bestaande intake met lokaal gesimuleerd fout en herstel`);
 });

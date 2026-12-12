@@ -5,9 +5,9 @@ const { test } = require('node:test');
 
 const read = route => fs.readFileSync(path.join('dist', route, 'index.html'), 'utf8');
 const variants = [
-  { home: '', vision: 'visie/', services: 'diensten/' },
-  { home: 'fr/', vision: 'fr/vision/', services: 'fr/services/' },
-  { home: 'en/', vision: 'en/vision/', services: 'en/services/' }
+  { home: '', vision: 'visie/', services: 'diensten/', hub: 'inzichten/' },
+  { home: 'fr/', vision: 'fr/vision/', services: 'fr/services/', hub: 'fr/perspectives/' },
+  { home: 'en/', vision: 'en/vision/', services: 'en/services/', hub: 'en/perspectives/' }
 ];
 
 const evidence = [
@@ -36,12 +36,11 @@ function checkEvidence(html, anchor, expected) {
   }
 }
 
-for (const { home, vision, services } of variants) {
+for (const { home, vision, services, hub } of variants) {
   test('the execution evidence is linked and sourced in ' + (home || 'nl/'), () => {
     const overview = read(vision);
-    const homepage = read(home);
-    const example = homepage.slice(homepage.indexOf('id="questions"'), homepage.indexOf('id="approach"'));
-    assert.ok(example.includes('href="/' + vision + '"'));
+    // Sponsor decision 12 Dec 2026: the homepage example is five sentences without links; the insights hub links the evidence.
+    assert.ok(read(hub).includes('href="/' + vision + '"'));
     assert.ok(overview.includes('href="/' + services + '#erp-praktijkcase"'));
     assert.ok(fs.existsSync(path.join('dist', 'assets', 'sei-evidence.css')));
     checkEvidence(overview, 'strategie-in-cijfers', [[5, 2.3, 3.1, 2.5, 2.6]]);

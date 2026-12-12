@@ -22,15 +22,4 @@ document.addEventListener('click', event => {
   if (choice) select(choice);
   const motion = event.target.closest('.hero-motion');
   if (motion) (motion.ariaPressed = motion.ariaPressed !== 'true') ? video.pause() : video.play().catch(() => {});
-  if (event.target.closest('.model-loop')) {
-    const step = document.getElementById('model-verify');
-    select(step);
-    step.focus({ preventScroll: true });
-  }
 });
-
-function openVerification() {
-  if (location.hash === '#model-verify') select(document.getElementById('model-verify'));
-}
-addEventListener('hashchange', openVerification);
-openVerification();

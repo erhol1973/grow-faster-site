@@ -32,7 +32,7 @@
     let act=-1;secs.forEach((s,i)=>{if(s&&s.getBoundingClientRect().top<innerHeight*.35)act=i});
     links.forEach((a,i)=>a.classList.toggle("on",i===act||a.classList.contains("cur")));
     const step=reduce?6:Math.min(6,1+Math.floor(y/Math.max(60,hero.offsetHeight*.09)));
-    nodes.forEach((n,i)=>n.classList.toggle("on",i<step));
+    nodes.forEach((n,i)=>{n.classList.toggle("on",i<step);n.style.setProperty("--ft",n.clientWidth)});
     stepsProgress();
   }
 

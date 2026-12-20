@@ -415,9 +415,9 @@ footer a{color:#9ADCF8}
   .hero-top .sub{animation-delay:.12s}.hero-top .support{animation-delay:.2s}.hero-top .ctas{animation-delay:.28s}
 }
 @keyframes rise{from{transform:translateY(18px)}to{transform:none}}
-.fnode.on:not(:last-child)::after{content:"";position:absolute;top:-2px;left:0;width:36px;height:7px;border-radius:4px;background:var(--ai);filter:blur(3px);opacity:.8}
+.fnode.on:not(:last-child)::after{content:"";position:absolute;top:-2px;left:0;width:36px;height:7px;border-radius:4px;background:var(--ai);filter:blur(3px);opacity:.8;transform:translateX(0)}
 @media(prefers-reduced-motion:no-preference){.fnode.on:not(:last-child)::after{animation:travel 2.4s linear infinite}}
-@keyframes travel{from{left:0}to{left:calc(100% - 36px)}}
+@keyframes travel{to{transform:translateX(calc((var(--ft,36) - 36) * 1px))}}
 
 .band{position:relative;margin:0;height:clamp(300px,46vw,560px);overflow:hidden;background:#07101E}
 .band img{position:absolute;left:0;top:-14%;width:100%;height:128%;object-fit:cover;will-change:transform}
@@ -474,8 +474,8 @@ footer a{color:#9ADCF8}
 .ctrl{transition:background .25s,transform .25s}
 .ctrl:hover{transform:translateY(-2px)}
 .gl.control{position:relative;overflow:hidden}
-@media(prefers-reduced-motion:no-preference){.gl.control::after{content:"";position:absolute;top:0;bottom:0;width:30%;left:-30%;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--ai) 14%,transparent),transparent);animation:scan 5s ease-in-out infinite;pointer-events:none}}
-@keyframes scan{0%{left:-30%}60%,100%{left:110%}}
+@media(prefers-reduced-motion:no-preference){.gl.control::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 35%,color-mix(in srgb,var(--ai) 14%,transparent) 50%,transparent 65%);transform:translateX(-100%);animation:scan 5s ease-in-out infinite;pointer-events:none}}
+@keyframes scan{60%,100%{transform:translateX(100%)}}
 .ft tbody tr{transition:background .25s}
 .ft tbody tr:hover{background:var(--tint)}
 .ft tbody tr.rv:not(.in){transform:translateX(-16px)}

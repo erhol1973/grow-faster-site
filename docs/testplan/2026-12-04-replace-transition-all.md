@@ -1,0 +1,7 @@
+## transition: all vervangen door expliciete eigenschappen, 4 december 2026
+
+Aanleiding: `improve-animations`-audit (plan 002, `plans/002-replace-transition-all.md`, PR #202) markeerde vijf plekken met `transition: all` — dit animeert elke eigenschap die verandert, ook eigenschappen die nooit bedoeld waren om te animeren. Voor elke plek is nagekeken welke eigenschappen de bijbehorende statusklasse werkelijk wijzigt (`.fnode.on .dot`, `.par.go .p` op twee plaatsen, `.steps>li.done::before` en `.steps>li.lh::before`, `.nav:hover:not(:disabled)` in book-reader.css), en is `all` vervangen door precies die eigenschappen, met behoud van de oorspronkelijke duur. Een dode, overschreven duplicaatregel (`.par .p{transition:all .35s}` op regel 463, die toch door de eerdere regel op regel 170 werd overstemd) is verwijderd. Geen enkele duur, vertraging of easing is gewijzigd — alleen de lijst eigenschappen.
+
+Controle: `npm run build` en `npm test` (281/284, identiek aan de ongewijzigde hoofdbranch; de 3 falingen zijn de al bekende ontbrekende Chromium-binary in deze sandbox, niet veroorzaakt door deze wijziging) en `npm run security` slagen. De visuele controle (hover/klik-overgangen vergelijken met de situatie vóór de wijziging) kon niet in deze omgeving worden uitgevoerd wegens dezelfde ontbrekende browser — blijft open voor menselijke of CI-controle vóór merge.
+
+Bewijs: diff in deze pull request (`assets/site.css`, `assets/book-reader.css`); plan en audit in PR #202.

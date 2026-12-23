@@ -8,6 +8,8 @@ Sinds besluit GF-012 (23 december 2026) is `dist/` de website van Assisto AI: el
 
 **Demoaanvragen:** het formulier gebruikt de bestaande functie `submit_strategy_request` in Supabase. Aanvragen staan in Table Editor, schema `private`, tabel `strategy_requests`, en beginnen met "Demo Assisto AI". Er gaat geen automatische mail uit. Verwijder aanvragen ten laatste 12 maanden na het laatste contact, zoals de privacytekst belooft.
 
+**Map `gemini`:** die is leeg en dient alleen voor de Cloudflare-voorvertoning. Zonder die map mislukte de bouw op 23 december, met die map lukte ze. De bouwopdracht in Cloudflare Pages verwacht ze dus nog. Zet die opdracht op `npm run build` en uitvoermap `dist`; daarna mogen de map en het script `build:gemini` weg.
+
 Oudere secties hieronder over Radar, CMS en previews beschrijven de vroegere site.
 
 ## Rollen

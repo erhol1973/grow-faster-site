@@ -4,6 +4,9 @@ const {paginas,menu}=require('../../site/paginas.cjs');
 const routes=paginas.map(p=>p.pad);
 const isGsm=info=>/mobile/.test(info.project.name);
 
+// Overal rust, zodat metingen niet midden in een beweging vallen. Het gesprek met beweging heeft hieronder eigen tests.
+test.use({reducedMotion:'reduce'});
+
 for(const route of [...routes,'/bestaat-niet/'])test('pagina '+route+' laadt zonder fouten, past op het scherm en is toegankelijk',async({page},info)=>{
   const fouten=[],buiten=[];
   page.on('pageerror',e=>fouten.push(e.message));page.on('request',r=>{if(!r.url().startsWith(info.project.use.baseURL||'http://127.0.0.1'))buiten.push(r.url())});
@@ -43,16 +46,68 @@ test('de drie voorbeeldoproepen wisselen met klik en pijltjes',async({page})=>{
   await expect(page.getByRole('tabpanel')).toContainText('nieuwe badkamer');
 });
 
+test('zonder beweging staat het hele gesprek er meteen, zonder speelknop',async({page})=>{
+  await page.goto('/');await page.locator('.tabs').scrollIntoViewIfNeeded();
+  await expect(page.locator('.speelt')).toHaveCount(0);await expect(page.locator('#speel')).toBeHidden();
+  await page.getByRole('tab',{name:'Offerte'}).click();await expect(page.locator('.speelt')).toHaveCount(0);
+  await expect(page.locator('.oproep:visible .toestel')).toHaveCSS('opacity','1');
+});
+
+test.describe('gesprek met beweging',()=>{
+  test.use({reducedMotion:'no-preference'});
+  const zichtbaar=page=>page.locator('.oproep:not([hidden]) .gesprek li').evaluateAll(l=>l.filter(e=>getComputedStyle(e).opacity==='1').length);
+  test('het gesprek speelt één keer af, zin per zin, en eindigt met de melding',async({page})=>{
+    await page.goto('/');await page.locator('.tabs').evaluate(e=>e.scrollIntoView({block:'start',behavior:'instant'}));
+    await expect(page.locator('.speelt')).toHaveCount(1);expect(await zichtbaar(page)).toBeLessThan(5);
+    await expect(page.locator('#speel')).toHaveText('Toon alles meteen');
+    await expect(page.locator('#speel')).toHaveText('Speel opnieuw',{timeout:15000});
+    await expect.poll(()=>zichtbaar(page)).toBe(5);await expect(page.locator('.oproep:visible .toestel')).toHaveCSS('opacity','1');
+  });
+  test('je kunt het gesprek overslaan, opnieuw spelen en van oproep wisselen',async({page})=>{
+    await page.goto('/');await page.locator('.tabs').evaluate(e=>e.scrollIntoView({block:'start',behavior:'instant'}));
+    const knop=page.locator('#speel');await expect(knop).toHaveText('Toon alles meteen');await knop.click();
+    await expect(page.locator('.speelt')).toHaveCount(0);await expect.poll(()=>zichtbaar(page)).toBe(5);
+    await knop.click();await expect(page.locator('.speelt')).toHaveCount(1);
+    await page.getByRole('tab',{name:'Gevaar'}).click();await expect(page.locator('#oproep-gevaar.speelt')).toHaveCount(1);await expect(page.locator('.speelt')).toHaveCount(1);
+    // De veiligheidszin staat altijd in de pagina, ook voor een schermlezer die niet wacht op de beweging.
+    await expect(page.getByRole('tabpanel')).toContainText('Verlaat meteen het huis.');
+  });
+});
+
+test('op de gsm loopt de demoknop mee, behalve waar al een demoknop staat',async({page})=>{
+  await page.setViewportSize({width:390,height:844});await page.goto('/');
+  const balk=page.locator('#balk'),naar=s=>page.locator(s).evaluate(e=>e.scrollIntoView({block:'start',behavior:'instant'}));
+  await expect(balk).toBeHidden();await naar('#vakken');await expect(balk).toBeVisible();
+  await naar('.slot');await expect(balk).toBeHidden();
+  await naar('#vakken');await balk.getByRole('link',{name:'Vraag een demo'}).click();await expect(page).toHaveURL(/\/demo\/$/);await expect(page.locator('#balk')).toHaveCount(0);
+  await page.setViewportSize({width:1280,height:800});await page.goto('/');await naar('#vakken');await expect(balk).toBeHidden();
+});
+
+for(const [breedte,schaal] of [[3840,1],[1920,2]])test('elk beeld is scherp op 4K ('+breedte+' px, schaal '+schaal+')',async({browser},info)=>{
+  test.skip(info.project.name!=='chromium','Eén browser volstaat om de beeldkeuze te meten');
+  const context=await browser.newContext({viewport:{width:breedte,height:2160/schaal},deviceScaleFactor:schaal,reducedMotion:'reduce'}),page=await context.newPage();
+  for(const route of ['/','/zo-werkt-het/',...routes.filter(r=>/^\/(loodgieter|elektricien|verwarming|dakwerker|schrijnwerker|schilder|tuinier)\/$/.test(r))]){
+    await page.goto(info.project.use.baseURL+route);
+    const zacht=await page.evaluate(async schaal=>{const uit=[];for(const i of document.images){const b=i.getBoundingClientRect();if(!b.width)continue;i.loading='eager';await i.decode();
+      const t=new Image();t.src=i.currentSrc;await t.decode();const nodig=(getComputedStyle(i).objectFit==='cover'?Math.max(b.width,b.height*t.naturalWidth/t.naturalHeight):b.width)*schaal;
+      if(t.naturalWidth<nodig*.95)uit.push(i.currentSrc.split('/').pop()+' heeft '+t.naturalWidth+', nodig '+Math.round(nodig))}return uit},schaal);
+    expect(zacht,route).toEqual([]);
+  }
+  await context.close();
+});
+
 test('elke vaktegel opent de pagina van dat vak',async({page})=>{
   await page.goto('/');
   const tegels=page.locator('.vakken a');await expect(tegels).toHaveCount(7);
   for(let i=0;i<7;i++){const adres=await tegels.nth(i).getAttribute('href');await tegels.nth(i).click();await expect(page).toHaveURL(new RegExp(adres+'$'));await expect(page.locator('h1')).toContainText('Assisto AI voor');await page.goBack()}
 });
 
-for(const breedte of [320,1024,1100,3840])test('geen horizontale balk op '+breedte+' px',async({page},info)=>{
+for(const breedte of [320,390,1024,1100,3840])test('geen horizontale balk en geen afgekapte titel op '+breedte+' px',async({page},info)=>{
   test.skip(isGsm(info),'Vaste breedtes worden in de desktopbrowsers gemeten');
   await page.setViewportSize({width:breedte,height:breedte>2000?2160:800});
-  for(const route of routes){await page.goto(route);expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth),route).toBeLessThanOrEqual(0)}
+  for(const route of routes){await page.goto(route);expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth),route).toBeLessThanOrEqual(0);
+    // Een te lang woord valt weg achter overflow:hidden zonder horizontale balk, daarom meten we de letters zelf.
+    expect(await page.evaluate(()=>{const h=document.querySelector('h1'),r=document.createRange();r.selectNodeContents(h);return r.getBoundingClientRect().right-Math.min(innerWidth,h.parentElement.getBoundingClientRect().right)}),route+' titel').toBeLessThanOrEqual(0)}
 });
 
 test.describe('demoformulier',()=>{

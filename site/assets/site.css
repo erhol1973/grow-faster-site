@@ -50,7 +50,7 @@ h2.licht-kop{font-weight:300;font-size:3.5rem;line-height:1.1;letter-spacing:-.0
 .hero-tekst p{font-size:1.3125rem;line-height:1.5;color:#dbe7f0;max-width:29rem}
 .hero-vak{position:relative;overflow:hidden;min-height:max(43rem,40vw);background:var(--nacht);color:#fff;display:flex;flex-direction:column;justify-content:flex-end}
 .hero-vak picture img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.hero-vak>div{position:relative;background:var(--nacht);padding:3.5rem 4.5rem 4rem var(--rand);width:fit-content;max-width:calc(var(--rand) + 48rem);display:flex;flex-direction:column;gap:1.5rem}
+.hero-vak>div{position:relative;background:var(--nacht);padding:3.5rem 4.5rem 4rem var(--rand);width:fit-content;min-width:min-content;max-width:calc(var(--rand) + 48rem);display:flex;flex-direction:column;gap:1.5rem}
 .hero-vak p{font-size:1.3125rem;color:#dbe7f0;max-width:36rem}
 
 .tabs{display:flex;border-bottom:1px solid var(--lijn)}
@@ -60,10 +60,21 @@ h2.licht-kop{font-weight:300;font-size:3.5rem;line-height:1.1;letter-spacing:-.0
 .t-gevaar{--kleur:var(--gevaar)}.t-dringend{--kleur:var(--dringend)}.t-offerte{--kleur:var(--offerte)}
 .oproep{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(26rem,100%),1fr));gap:3rem 5rem;align-items:start}
 .gesprek li{display:flex;flex-wrap:wrap;gap:.25rem 1.5rem;padding:1.375rem 0;border-bottom:1px solid var(--lijn-licht);font-size:1.1875rem;line-height:1.5}
-.gesprek b{flex:0 0 6.5rem;font-size:1rem;line-height:1.75;font-weight:600}.gesprek span{flex:1 1 16rem}
+.gesprek b{flex:0 0 6.5rem;font-size:1rem;line-height:1.75;font-weight:600}.gesprek li>span{flex:1 1 16rem}
 .gesprek .ai b{color:var(--blauw)}
-.toestel-vlak{background:var(--diep);display:flex;justify-content:center;padding:3.5rem 1.5rem 0;height:36rem;overflow:hidden}
-.toestel{width:20.5rem;flex:none;height:44rem;background:var(--nacht);border-radius:3rem;padding:.6rem}.toestel img{width:100%;border-radius:2.45rem}
+.toestel-vlak{background:var(--diep);display:flex;justify-content:center;align-items:center;padding:3rem 1.5rem;overflow:hidden;position:relative}
+.toestel{width:18.2rem;flex:none;background:var(--nacht);border-radius:2.6rem;padding:.6rem;box-shadow:0 2rem 4rem -1.5rem rgb(4 16 31/.55)}.toestel img{width:100%;border-radius:2.05rem}
+.gesprek li,.oproep .toestel{transition:opacity .5s ease-out,transform .7s cubic-bezier(.2,.8,.2,1)}
+.speelt .gesprek li:not(.nu){opacity:0;transform:translateY(.75rem);transition:none}
+.speelt .toestel:not(.nu){opacity:0;transform:translateY(5rem);transition:none}
+.aan-de-lijn{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5rem;color:#fff;font-size:1.1875rem;opacity:0;transition:opacity .4s}
+.speelt .aan-de-lijn{opacity:1}.speelt .aan-de-lijn:has(+.nu){opacity:0}
+.golf{display:flex;align-items:center;gap:.4rem;height:3rem}.golf i{width:.3rem;height:100%;background:#7cc3dd;transform:scaleY(.2)}
+.speelt .golf i{animation:golf 1.1s ease-in-out infinite alternate}.golf i:nth-child(2){animation-delay:-.7s!important}.golf i:nth-child(3){animation-delay:-.3s!important}.golf i:nth-child(4){animation-delay:-.9s!important}.golf i:nth-child(5){animation-delay:-.5s!important}
+@keyframes golf{to{transform:scaleY(1)}}
+.onder-gesprek{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 2rem}
+.speel{background:none;border:0;padding:0;min-height:2.75rem;font:inherit;font-weight:500;color:var(--blauw);cursor:pointer;text-decoration:underline;text-underline-offset:.3em}.speel:hover{color:var(--diep)}
+.balk{display:none}
 
 .vakken{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:19rem;gap:1.5rem}
 .vakken li{position:relative}.vakken .breed{grid-column:span 2}.vakken .groot{grid-column:span 2;grid-row:span 2}
@@ -94,7 +105,7 @@ h2.licht-kop{font-weight:300;font-size:3.5rem;line-height:1.1;letter-spacing:-.0
 .stap{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--lijn-licht)}
 .stap>div:first-child{padding:4rem 4.5rem 4rem var(--stap-rand,max(4.5rem,calc((100vw - 81rem)/2)));display:flex;flex-direction:column;justify-content:center;gap:1.5rem}
 .stap h2 b,.nummer{font-weight:300;color:var(--blauw)}.nacht .nummer{color:#7cc3dd}
-.stap .toestel-vlak{height:40rem;padding-top:4rem}
+.stap .toestel-vlak{padding:4rem 1.5rem}
 .stap.om>div:first-child{order:2;padding:4rem max(4.5rem,calc((100vw - 81rem)/2)) 4rem 4.5rem}
 .vlak-licht{background:var(--licht)}.vlak-blauw{background:var(--blauw)}
 .groot-citaat{font-family:"Source Serif 4","Serif terugval",Georgia,serif;font-weight:600;font-size:2.375rem;line-height:1.25;letter-spacing:-.015em}
@@ -137,7 +148,7 @@ form .knop{align-self:flex-start}
 @media(max-width:64rem){
 :root{--rand:1.5rem}
 .band{padding-top:3.5rem;padding-bottom:3.5rem}.stapel,.twee{gap:2rem}
-.serif,h1.serif,.hero h1.serif{font-size:clamp(2.25rem,11.4vw,3.5rem)}h2.licht-kop{font-size:clamp(1.9rem,9.6vw,2.75rem)}
+.serif,h1.serif,.hero h1.serif{font-size:clamp(2.25rem,11.4vw,3.5rem)}h1.lang{font-size:clamp(1.5rem,8.2vw,3.5rem)}h2.licht-kop{font-size:clamp(1.9rem,9.6vw,2.75rem)}
 .kop-breed{display:none}.menu{display:block}
 .menu summary{list-style:none;cursor:pointer;width:3rem;height:3rem;display:grid;place-items:center}.menu summary::-webkit-details-marker{display:none}
 .menu ul{position:absolute;left:0;right:0;top:100%;background:#fff;color:var(--inkt);border-bottom:1px solid var(--lijn);padding:1rem 1.5rem 1.75rem;display:flex;flex-direction:column;gap:0!important;align-items:stretch!important;font-size:1.1875rem!important}
@@ -147,13 +158,24 @@ form .knop{align-self:flex-start}
 .hero-tekst{margin:0;padding:7.5rem 1.5rem 2.5rem;max-width:40rem}.hero-tekst p{max-width:33rem}
 .hero-vak{min-height:0}.hero-vak picture img{position:static;height:18rem}.hero-vak>div{padding:2.5rem 1.5rem;max-width:none}
 .hero-vak{flex-direction:column}
-.oproep{gap:2rem}.toestel-vlak{height:27rem;padding-top:2rem}
+.oproep{gap:1.5rem}.toestel-vlak,.stap .toestel-vlak{padding:2rem 1.5rem}.toestel{width:15rem;border-radius:2.2rem}.toestel img{border-radius:1.65rem}
 .vakken{grid-auto-rows:10rem;gap:.75rem}.vakken .groot{grid-row:span 2}.vakken a>span{padding:.7rem 1rem;font-size:1.0625rem}.vakken .groot a>span{padding:1rem 1.25rem;font-size:1.5rem;max-width:none}
 .citaat,.offerte{padding:1.75rem}.citaat blockquote{font-size:1.625rem}.groot-citaat{font-size:1.75rem}
-.stap{grid-template-columns:1fr}.stap>div:first-child,.stap.om>div:first-child{order:0;padding:3.5rem 1.5rem 2.5rem}.stap .toestel-vlak{height:29rem;padding-top:2.5rem}
+.stap{grid-template-columns:1fr}.stap>div:first-child,.stap.om>div:first-child{order:0;padding:3.5rem 1.5rem 2.5rem}
 .sorteer,.sorteer tbody,.sorteer tr,.sorteer td{display:block;width:auto!important}.sorteer thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 .sorteer tr{border-top:1px solid var(--lijn);padding:1.5rem 0 .6rem}.sorteer td{border:0;padding:0 0 .9rem}
 .demo>div,.demo>div:first-child{padding:3.5rem 1.5rem;gap:2rem}
 }
-@media(max-width:24rem){.vakken a>span{font-size:.95rem;padding:.6rem .75rem}.toestel-vlak{padding-left:.75rem;padding-right:.75rem}.toestel{width:min(20.5rem,100%)}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
+@media(max-width:24rem){.vakken a>span{font-size:.95rem;padding:.6rem .75rem}}
+@media(max-width:47.99rem){
+html{scroll-padding-bottom:6rem}
+.gesprek li{display:block;padding:.8rem 0;font-size:1.0625rem;line-height:1.45}.gesprek b{font-size:.9375rem;line-height:1.5}.gesprek li>span{display:block}
+/* De veiligheidszin staat op de gsm al in het gesprek onder Gevaar. */
+#veilig .citaat{display:none}
+.hero picture img{height:72vw}
+.vakken{grid-auto-rows:8.5rem}.vakken .groot{grid-row:span 1}.vakken small{display:none}.vakken .groot a>span{font-size:1.0625rem;padding:.7rem 1rem}
+.lood{font-size:1.125rem;line-height:1.55}.regels>li{padding:1.1rem 0 1.25rem}.regels h3{font-size:1.25rem}.faq summary{font-size:1.1875rem;padding:1.1rem 0}
+.balk:not([hidden]){display:block;position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fff;border-top:1px solid var(--lijn);padding:.75rem 1.5rem calc(.75rem + env(safe-area-inset-bottom));animation:op .3s ease-out}.balk .knop{display:block;text-align:center;padding:1rem}
+@keyframes op{from{transform:translateY(100%)}}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}

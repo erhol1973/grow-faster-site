@@ -6,6 +6,8 @@ Sinds besluit GF-012 (23 december 2026) is `dist/` de website van Assisto AI: el
 
 **Terug naar de vorige site:** draai de merge van deze wijziging terug via een nieuwe pull request. De vorige versie staat ook op `archief/grow-faster-2026-12-23` (commit `9f5d514`).
 
+**Beelden:** `sizes` rekent met een rem van 16 px, terwijl de site meegroeit tot 32 px op 4K. Gebruik daarom `groei()` in `site/paginas.cjs`. De browsertest "elk beeld is scherp op 4K" bewaakt dat.
+
 **Demoaanvragen:** het formulier gebruikt de bestaande functie `submit_strategy_request` in Supabase. Aanvragen staan in Table Editor, schema `private`, tabel `strategy_requests`, en beginnen met "Demo Assisto AI". Er gaat geen automatische mail uit. Verwijder aanvragen ten laatste 12 maanden na het laatste contact, zoals de privacytekst belooft.
 
 **Map `gemini`:** die is leeg en dient alleen voor de Cloudflare-voorvertoning. Zonder die map mislukte de bouw op 23 december, met die map lukte ze. De bouwopdracht in Cloudflare Pages verwacht ze dus nog. Zet die opdracht op `npm run build` en uitvoermap `dist`; daarna mogen de map en het script `build:gemini` weg.

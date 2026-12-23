@@ -81,7 +81,7 @@ test('de build weigert onverwachte bestanden en laat dan geen pakket achter',()=
   }finally{fs.rmSync(tijdelijk,{recursive:true,force:true})}
 });
 test('bestanden blijven klein genoeg voor een gsm op 4G',()=>{
-  const max={'assets/site.css':30,'assets/site.js':8,'img/hero-gsm-800.avif':40,'img/hero-1600.avif':60,'img/hero-3840.avif':160,'fonts/source-serif-4-600.woff2':30,'fonts/hanken-grotesk-latin.woff2':40};
+  const max={'assets/site.css':30,'assets/site.js':8,'img/hero-gsm-800.avif':40,'img/hero-1600.avif':60,'img/hero-3840.avif':160,...Object.fromEntries(vakken.flatMap(v=>[[`img/${v.slug}-breed-1600.avif`,130],[`img/${v.slug}-breed-3840.avif`,450]])),'img/app-dringend-1170.webp':90,'fonts/source-serif-4-600.woff2':30,'fonts/hanken-grotesk-latin.woff2':40};
   for(const [f,kb] of Object.entries(max))assert.ok(fs.statSync(path.join(dist,f)).size<=kb*1024,f);
   for(const p of alle)assert.ok(Buffer.byteLength(p.html)<=40*1024,p.pad);
 });

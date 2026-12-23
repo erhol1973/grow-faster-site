@@ -2,21 +2,11 @@
 // Real scanner regression: public DOM metadata is allowed, credentials in the same file are not.
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
 const {spawnSync}=require('node:child_process');
-const {catalogBlocks}=require('./nl-audit.cjs');
 function verify(binary){
   const root=path.resolve(__dirname,'..'),config=path.join(root,'.gitleaks.toml');
-  const entropy=value=>{const counts={};for(const char of value)counts[char]=(counts[char]||0)+1;return Object.values(counts).reduce((sum,n)=>sum-(n/value.length)*Math.log2(n/value.length),0)};
-  // Choose a real public identifier that the unexcepted generic rule detects.
-  // 25 Nov 2026: retired catalog pages keep their historical identifiers in the language baseline (same allowlist pattern), so both
-  // allowed files are candidate sources; the strongest real identifier is still used and must still be detected elsewhere.
-  const fromCatalog=catalogBlocks(fs.readFileSync(path.join(root,'assets/cms-catalog.js'),'utf8')).map(b=>b.source.key);
-  const fromBaseline=[...fs.readFileSync(path.join(root,'language/nl-baseline.json'),'utf8').matchAll(/^\s*"key": "(f[a-f0-9]{12,14}-[0-9]+)",?\s*$/gm)].map(m=>m[1]);
-  // 25 Nov 2026 (taalscan): a promoted baseline keeps only current blocks, and the reworked catalog has almost no generated
-  // identifiers left (the one remaining is below the generic rule's entropy). The append-only findings ledger keeps the
-  // historical public identifiers in its block IDs for good, so it is the third real source. All scenarios are unchanged.
-  const fromLedger=[...fs.readFileSync(path.join(root,'language/nl-baseline.json'),'utf8').matchAll(/"blockId": "[^"#]+#cms-catalog:[^:"]+:(f[a-f0-9]{12,14}-[0-9]+):(?:text|alt)"/g)].map(m=>m[1]);
-  const identifier=[...new Set([...fromCatalog,...fromBaseline,...fromLedger])].filter(v=>/^f[a-f0-9]{12,14}-[0-9]+$/.test(v)).sort((a,b)=>entropy(b)-entropy(a)||a.localeCompare(b))[0];
-  if(!identifier)throw Error('Missing known public DOM identifier fixture');
+  // The language and catalog files were removed on 23 Dec 2026, but Git history still contains them, so the exceptions stay
+  // and this proof keeps running. Strongest real public DOM identifier from that history (same one the old lookup chose).
+  const identifier='f7a126ce9db75-0';
   const temporary=fs.mkdtempSync(path.join(os.tmpdir(),'grow-faster-nl-secret-'));
   const generated='  "key": "'+identifier+'",';
   // Deterministic balanced fixture material has no account/service; never print the value.

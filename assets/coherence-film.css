@@ -1,5 +1,0 @@
-#ec-film{scroll-margin-top:100px}.film-route{margin:1.5rem 0}.film-route a{font-weight:700}
-#book-thesis>.wrap{max-width:1240px;text-align:left}#book-thesis p{max-width:85ch;margin-left:0;margin-right:0}
-/* Keep implicit focus/route scrolling synchronous; Firefox can otherwise click
-   before the viewport finishes the inherited smooth-scroll transition. */
-html:has(#ec-film){scroll-behavior:auto}

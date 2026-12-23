@@ -1,5 +1,5 @@
 {
-  "name": "grow-faster-site",
+  "name": "assisto-ai-site",
   "version": "1.0.0",
   "private": true,
   "engines": {
@@ -7,16 +7,14 @@
   },
   "scripts": {
     "build": "node scripts/build.cjs",
-    "build:orion-demo": "node scripts/build-orion-demo.cjs",
-    "build:gemini": "node scripts/gemini-integrated-build.mjs",
     "serve": "node scripts/server.cjs",
-    "test": "node scripts/build.cjs --reference && node scripts/test.cjs",
-    "test:e2e": "node scripts/build.cjs --reference && playwright test",
+    "test": "node scripts/build.cjs && node scripts/test.cjs",
+    "test:e2e": "node scripts/build.cjs && playwright test",
     "test:load": "node scripts/load.cjs",
     "test:performance": "node scripts/performance.cjs",
-    "test:gemini": "node --test tests/integration/gemini-preview.test.cjs tests/integration/site-navigation.test.cjs",
     "verify:production": "node scripts/verify-production.cjs",
-    "security": "node scripts/security.cjs"
+    "security": "node scripts/security.cjs",
+    "build:gemini": "npm run build"
   },
   "packageManager": "pnpm@11.25.0",
   "devDependencies": {

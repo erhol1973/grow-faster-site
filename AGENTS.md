@@ -1,4 +1,14 @@
-# Grow Faster project instructions
+# Projectinstructies grow-faster.be
+
+## Wat hier staat (sinds 23 december 2026, besluit GF-012)
+
+Deze repository bevat de marketingwebsite van **Assisto AI** op grow-faster.be. De vroegere Grow Faster-site is vervangen en staat volledig bewaard op de branch `archief/grow-faster-2026-12-23`.
+
+- Inhoud: `site/paginas.cjs` en `site/vakken.cjs`. Stijl en script: `site/assets/`. Beelden en lettertypes: `site/img/`, `site/fonts/`.
+- `npm run build` schrijft gewone HTML naar `dist/`. Er is geen framework en er komt niets van een andere server.
+- De site is alleen Nederlands (nl-BE). Eisen hieronder of in `premiumdesign` over Frans, Engels, het CMS of Orion gelden niet meer voor deze site.
+- Teksten: geen prijs, geen garantie, geen klantcijfers of getuigenissen die niet bestaan. Zeg eerlijk wat nog niet werkt. De veiligheidszinnen komen letterlijk uit het beslissingslog van Assisto AI; `tests/site.test.cjs` bewaakt dat.
+- De app zelf staat in de repository `erhol1973/VakBij`.
 
 ## Premium Design voor websitewijzigingen
 
@@ -24,7 +34,7 @@ Read `docs/TESTPLAN.md` and `docs/RELEASE.md` before changing release or test be
 
 Keep tests in version control. Every bug fix and new user flow must include appropriate lasting regression coverage. Extend the relevant unit, HTTP integration, browser/end-to-end, load or performance layer; do not duplicate a scenario in every layer merely to increase counts. Preserve useful positive and negative cases. Remove obsolete or redundant tests only with an explanation.
 
-The complete main menu must match `tests/navigation-cases.json`. Keep HTTP navigation checks, browser route cases, local load coverage and page-size budgets consistent when changing menu routes. Contact menu links open the top of `about.html`; intentional in-content `#contact` shortcuts remain valid.
+The main menu is defined once in `site/paginas.cjs` (`menu`). Pages, sitemap, load routes, browser routes and the production check all read the same list, so add a page there. Retired addresses are listed in `tests/adressen.json`.
 
 Before release, run the built-artifact checks: `npm run build`, `npm test`, `npm run security`, `npm run test:e2e`, and `npm run test:load`. The GitHub workflow also audits dependencies, scans history for secrets and runs CodeQL. All required gates must pass. Do not disable a check, delete a failing case or weaken a threshold merely to publish. Investigate failures and retain the reports.
 

@@ -5,11 +5,10 @@ async function main(){
   const production=process.argv.includes('--production'),baseline=process.argv.includes('--baseline');
   const {default:lighthouse}=await import('lighthouse'),launcher=await import('chrome-launcher');
   let server,base='https://grow-faster.be';
-  if(!production){server=createServer({compress:true,reference:process.argv.includes("--coherence-only")});await new Promise(r=>server.listen(0,'127.0.0.1',r));base='http://127.0.0.1:'+server.address().port}
-  const routes=production?['/']:['/','/fr/','/en/'];
+  if(!production){server=createServer({compress:true});await new Promise(r=>server.listen(0,'127.0.0.1',r));base='http://127.0.0.1:'+server.address().port}
+  const routes=production?['/']:['/','/zo-werkt-het/','/loodgieter/','/demo/'];
   let modes=production?['mobile']:['mobile','desktop'];if(process.argv.includes('--mobile-only'))modes=['mobile'];if(process.argv.includes('--desktop-only'))modes=['desktop'];
   if(process.argv.includes('--home-only'))routes.splice(1);
-  if(!production&&process.argv.includes('--coherence-only'))routes.splice(0,routes.length,'/coherence.html?lang=nl','/coherence.html?lang=fr');
   const runs=production?1:3,out=path.resolve('reports/lighthouse'+(production?'/production':''));fs.mkdirSync(out,{recursive:true});
   const summaries=[];let failures=[],working=null,finished=false;
   const journal=status=>fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify({status,production,baseline,summaries,working,failures,node:process.version,platform:process.platform},null,2));
@@ -26,12 +25,12 @@ async function main(){
           const lhr=result.lhr,a=lhr.audits,sample={accessibility:lhr.categories.accessibility.score*100,seo:lhr.categories.seo.score*100,score:lhr.categories.performance.score*100,lcp:a['largest-contentful-paint'].numericValue,cls:a['cumulative-layout-shift'].numericValue,tbt:a['total-blocking-time'].numericValue,fcp:a['first-contentful-paint'].numericValue};samples.push(sample);
           if(!Object.values(sample).every(Number.isFinite))throw Error(mode+' '+route+': incomplete Lighthouse metrics');
           journal('running');
-          const measured=new URL(route,base),locale=measured.searchParams.get('lang');
-          const name=mode+'-'+(path.basename(measured.pathname,'.html')||'home')+(locale?'-'+locale:'')+'-'+(i+1);fs.writeFileSync(path.join(out,name+'.json'),JSON.stringify(lhr));fs.writeFileSync(path.join(out,name+'.html'),result.report[1]);console.log(JSON.stringify({mode,route,run:i+1,...sample}));
+          const measured=new URL(route,base);
+          const name=mode+'-'+(path.basename(measured.pathname,'.html')||'home')+'-'+(i+1);fs.writeFileSync(path.join(out,name+'.json'),JSON.stringify(lhr));fs.writeFileSync(path.join(out,name+'.html'),result.report[1]);console.log(JSON.stringify({mode,route,run:i+1,...sample}));
         }finally{await chrome.kill()}
       }
       const summary={mode,route,runs,samples,median:Object.fromEntries(['score','accessibility','seo','lcp','cls','tbt','fcp'].map(k=>[k,median(samples.map(s=>s[k]))]))};summaries.push(summary);
-      const m=summary.median;if(!production&&!baseline){if(m.score<90)failures.push(`${mode} ${route}: performance score ${m.score} < 90`);if(m.lcp>2500)failures.push(`${mode} ${route}: LCP ${m.lcp} > 2500ms`);if(m.cls>.1)failures.push(`${mode} ${route}: CLS ${m.cls} > 0.1`);if(m.tbt>200)failures.push(`${mode} ${route}: TBT ${m.tbt} > 200ms`)}
+      const m=summary.median;if(!production&&!baseline){if(m.score<90)failures.push(`${mode} ${route}: performance score ${m.score} < 90`);if(m.accessibility<95)failures.push(`${mode} ${route}: accessibility ${m.accessibility} < 95`);if(m.seo<95)failures.push(`${mode} ${route}: SEO ${m.seo} < 95`);if(m.lcp>2500)failures.push(`${mode} ${route}: LCP ${m.lcp} > 2500ms`);if(m.cls>.1)failures.push(`${mode} ${route}: CLS ${m.cls} > 0.1`);if(m.tbt>200)failures.push(`${mode} ${route}: TBT ${m.tbt} > 200ms`)}
     }
   }catch(error){failures.push('Measurement failed: '+error.message)}finally{if(server){server.closeAllConnections();await new Promise(r=>server.close(r))}}
   working=null;journal(failures.length?'failed':'passed');finished=true;

@@ -1,0 +1,7 @@
+{
+  "name": "cloudflare-preview-placeholder",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Leeg. De bouwopdracht van Cloudflare Pages installeert deze map nog; zie docs/RELEASE.md.",
+  "packageManager": "pnpm@11.25.0"
+}

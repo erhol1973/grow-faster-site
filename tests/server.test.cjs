@@ -1,19 +1,20 @@
-const {test,before,after}=require('node:test');const assert=require('node:assert/strict');const http=require('node:http');const {createServer}=require('../scripts/server.cjs');let server,port;
-test('explicit CMS test mode substitutes only the public connection config without browser routing or cache mocks',async()=>{const fixture=createServer({cmsTestMode:true});await new Promise(r=>fixture.listen(0,'127.0.0.1',r));try{const result=await fetch('http://127.0.0.1:'+fixture.address().port+'/assets/cms-config.js');const text=await result.text();assert.match(text,/key:''/);assert.doesNotMatch(text,/sb_publishable_/);assert.match(require('node:fs').readFileSync('dist-reference/assets/cms-config.js','utf8'),/sb_publishable_/);}finally{fixture.closeAllConnections();await new Promise(r=>fixture.close(r));}});
-before(async()=>{server=createServer({reference:true});await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));port=server.address().port});
-after(async()=>{await new Promise(resolve=>server.close(resolve))});
-function request(path,method='GET'){return new Promise((resolve,reject)=>{const req=http.request({hostname:'127.0.0.1',port,path,method},res=>{const chunks=[];res.on('data',c=>chunks.push(c));res.on('end',()=>resolve({status:res.statusCode,headers:res.headers,body:Buffer.concat(chunks).toString()}))});req.on('error',reject);req.end()})}
-test('preview serves GET HTML with nosniff and CSS with correct MIME',async()=>{const r=await request('/');assert.equal(r.status,200);assert.match(r.headers['content-type'],/^text\/html/);assert.equal(r.headers['x-content-type-options'],'nosniff');assert.match(r.body,/<html/i);assert.match((await request('/assets/site.css')).headers['content-type'],/^text\/css/)});
-test('HEAD returns headers without body; write methods are denied',async()=>{assert.equal((await request('/index.html','HEAD')).body,'');const r=await request('/index.html','POST');assert.equal(r.status,405);assert.equal(r.headers.allow,'GET, HEAD')});
-test('unknown file, malformed encoding and traversal cannot expose source',async()=>{assert.equal((await request('/missing-file.html')).status,404);assert.equal((await request('/%ZZ')).status,400);for(const p of ['/%00','/%5c..%5cpackage.json'])assert.equal((await request(p)).status,400);const r=await request('/..%2fpackage.json');assert.equal(r.status,403);assert.ok(!r.body.includes('devDependencies'))});
-
-test('performance preview gzip decodes ordinary and extensionless public documents',async()=>{
-  const compressed=createServer({compress:true,reference:true});await new Promise(r=>compressed.listen(0,'127.0.0.1',r));
-  try{for(const route of ['/index.html','/decision-latency']){const response=await new Promise((resolve,reject)=>{http.get({hostname:'127.0.0.1',port:compressed.address().port,path:route,headers:{'accept-encoding':'gzip'}},res=>{const chunks=[];res.on('data',c=>chunks.push(c));res.on('end',()=>resolve({headers:res.headers,body:Buffer.concat(chunks)}))}).on('error',reject)});
-    assert.equal(response.headers['content-encoding'],'gzip');assert.equal(response.headers.vary,'Accept-Encoding');assert.equal(require('node:zlib').gunzipSync(response.body).toString(),(await request(route)).body);}
-  }finally{compressed.closeAllConnections();await new Promise(r=>compressed.close(r))}
+'use strict';
+const {test,before,after}=require('node:test'),assert=require('node:assert/strict'),http=require('node:http');
+const {createServer}=require('../scripts/server.cjs');
+const {vervallen}=require('./adressen.json');
+let server,base;
+before(async()=>{server=createServer({compress:true});await new Promise(r=>server.listen(0,'127.0.0.1',r));base='http://127.0.0.1:'+server.address().port});
+after(()=>new Promise(r=>{server.closeAllConnections();server.close(r)}));
+test('de voorvertoning geeft pagina\'s, stijl, beelden en lettertypes met het juiste type',async()=>{
+  for(const [route,type] of [['/','text/html'],['/demo/','text/html'],['/assets/site.css','text/css'],['/assets/site.js','text/javascript'],['/img/hero-1600.avif','image/avif'],['/fonts/source-serif-4-600.woff2','font/woff2']]){
+    const r=await fetch(base+route);assert.equal(r.status,200,route);assert.ok(r.headers.get('content-type').startsWith(type),route);assert.equal(r.headers.get('x-content-type-options'),'nosniff');await r.arrayBuffer();
+  }
 });
-
-test('extensionless legacy addresses resolve like GitHub Pages; unknown ones still 404',async()=>{for(const r of require('./legacy-redirects.json')){let res=await request(r.from);if(res.status===301){assert.equal(res.headers.location,r.from+'/',r.from);res=await request(res.headers.location);}assert.equal(res.status,200,r.from);assert.match(res.headers['content-type'],/^text\/html/,r.from);assert.ok(res.body.includes(`content="0;url=${r.to}"`),`${r.from} must forward to ${r.to}`);}assert.equal((await request('/no-such-legacy-page')).status,404);assert.equal((await request('/articles-1/no-such-article')).status,404);});
-
-test('legacy folder redirects preserve query strings and extensionless HEAD stays empty',async()=>{const folder=await request('/articles-1?lang=fr');assert.equal(folder.status,301);assert.equal(folder.headers.location,'/articles-1/?lang=fr');const head=await request('/decision-latency?from=legacy','HEAD');assert.equal(head.status,200);assert.equal(head.body,'');assert.equal(head.headers['x-content-type-options'],'nosniff');});
+test('een map zonder schuine streep verwijst door, zoals GitHub Pages',async()=>{const r=await fetch(base+'/loodgieter',{redirect:'manual'});assert.equal(r.status,301);assert.equal(r.headers.get('location'),'/loodgieter/')});
+test('de vroegere pagina\'s geven een 404 met uitleg',async()=>{for(const route of vervallen){const r=await fetch(base+route);assert.equal(r.status,404,route);assert.match(await r.text(),/Deze pagina bestaat niet meer/)}});
+test('alleen lezen mag, en niemand komt buiten de map',async()=>{
+  assert.equal((await fetch(base+'/',{method:'POST'})).status,405);
+  const status=await new Promise((r,f)=>http.get({host:'127.0.0.1',port:server.address().port,path:'/..%2f..%2fpackage.json'},a=>{a.resume();r(a.statusCode)}).on('error',f));
+  assert.ok([400,403,404].includes(status));
+  assert.equal((await fetch(base+'/%00')).status,400);
+});

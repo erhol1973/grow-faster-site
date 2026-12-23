@@ -1,14 +1,16 @@
 # Releaseprocedure en verantwoordelijkheden
 
-## Publieke website na de SEI-omslag
+## Publieke website: Assisto AI
 
-Het enige publicatiepakket is `dist/`, met de drie SEI-taalroutes, een neutrale 404 en een begrensde lijst bestanden. De vorige site wordt uitsluitend voor historische regressietests gebouwd met `node scripts/build.cjs --reference` in `dist-reference/`. Publiceer die map nooit. De huidige publieke nacontrole test taalroutes, uitklapper en 404 op oude bestemmingen. Historische verwijzingen naar eerdere live smokechecks beschrijven eerdere releases.
+Sinds besluit GF-012 (23 december 2026) is `dist/` de website van Assisto AI: elf pagina's, een 404 en twee doorverwijzingen van vroegere adressen. `scripts/build.cjs` weigert elk bestand dat niet bij een vast patroon past. De nacontrole opent alle pagina's, test de voorbeeldoproepen en controleert dat vroegere adressen een 404 geven. Ze verstuurt nooit een demoaanvraag.
 
-## Nederlandse taalscan, 11 november 2026
+**Terug naar de vorige site:** draai de merge van deze wijziging terug via een nieuwe pull request. De vorige versie staat ook op `archief/grow-faster-2026-12-23` (commit `9f5d514`).
 
-`nl-language-audit.yml` staat los van publicatie: uitsluitend `contents: read`, geen Pages- of CMS-toegang en geen automatische registermutaties. Planning 08:07 Europe/Brussels wordt pas actief op de standaardbranch. Baselinepromotie en extractiecontractwijzigingen gaan via een aparte branch/PR; zie `NL-LANGUAGE-AUDIT.md`. De drie beschermde statuscontroles en alle bestaande kwaliteitsvoorwaarden blijven behouden. Deze implementatie autoriseert geen main-merge of deployment.
+**Demoaanvragen:** het formulier gebruikt de bestaande functie `submit_strategy_request` in Supabase. Aanvragen staan in Table Editor, schema `private`, tabel `strategy_requests`, en beginnen met "Demo Assisto AI". Er gaat geen automatische mail uit. Verwijder aanvragen ten laatste 12 maanden na het laatste contact, zoals de privacytekst belooft.
 
-Vervolg op verzoek van de eigenaar, 11 november: activering wordt voorbereid met onafhankelijke agents voor technische audit, taaltriage en dekkingsuitbreiding, onder één orchestrator. De actuele CMS-main moet eerst zonder verlies worden geïntegreerd; eerdere groene checks gelden niet voor de nieuwe revision. Samenvoegen gebeurt uitsluitend via de beschermde PR-route na de actuele gates. Daarna wordt de read-only workflow handmatig op main uitgevoerd en worden release-/smokeresultaten gevolgd. Dit autoriseert geen CMS-login, herstelmail, concept-/publicatiemutatie, migratie of media-acceptatietest op productie. Een nog open CMS-acceptatiepunt wordt niet als geslaagd voorgesteld.
+**Map `gemini`:** die is leeg en dient alleen voor de Cloudflare-voorvertoning. Zonder die map mislukte de bouw op 23 december, met die map lukte ze. De bouwopdracht in Cloudflare Pages verwacht ze dus nog. Zet die opdracht op `npm run build` en uitvoermap `dist`; daarna mogen de map en het script `build:gemini` weg.
+
+Oudere secties hieronder over Radar, CMS en previews beschrijven de vroegere site.
 
 ## Rollen
 - Product owner/orchestrator: scope, acceptatiecriteria, risicoafweging en vrijgave.
@@ -22,7 +24,7 @@ Vervolg op verzoek van de eigenaar, 11 november: activering wordt voorbereid met
 3. Broncontroles, unit/integratietests, browserregressies op vijf profielen, axe, securitycontroles, lokale loadchecks en herhaalde Lighthouse-metingen moeten slagen. Instabiele tests na retry blokkeren.
 4. Bekijk rapporten en beoordeel nieuwe veiligheidsbevindingen. Geen generieke uitzonderingen voor een volledige scanner.
 5. Publiceer alleen hetzelfde geteste pakket vanaf main. De controles lopen parallel over meerdere jobs; een hashcontrole bewijst dat elke job hetzelfde pakket testte.
-6. De publieke smokecheck controleert Home/Enterprise Coherence/Inzichten naar Contact en scriptfouten; bewaar ook de aanvullende publieke snelheidsmeting. Onderzoek mislukte nacontroles en herstel zo nodig de vorige goedgekeurde versie via dezelfde procedure.
+6. De publieke smokecheck controleert alle pagina's, de weg naar het demoformulier en scriptfouten; bewaar ook de aanvullende publieke snelheidsmeting. Onderzoek mislukte nacontroles en herstel zo nodig de vorige goedgekeurde versie via dezelfde procedure.
 7. Bij een defect: herstel de vorige goedgekeurde commit via een nieuwe wijziging en voer dezelfde controles opnieuw uit.
 
 ## Actieve vrijgaveblokkering
@@ -36,7 +38,7 @@ Loadtests blijven lokaal. Ze meten het testpakket en de lokale server; ze voorsp
 ## Onderhoud
 Beoordeel dependency-updates en pas lockfile en browserinstallatie samen aan. Leg prestatiedrempels en uitzonderingen met reden vast. Houd nieuwe pagina’s en gebruikerspaden in de tests bij. Onderzoek mislukte tests eerst; herstarten is geen oplossing voor instabiele tests.
 
-Elke foutoplossing of nieuwe functionaliteit bevat passende blijvende regressietests. Werk de gedeelde navigatiegevallen en betrokken integratie-, end-to-end-, load- en prestatiecontroles in dezelfde pull request bij. Unit tests horen bij afzonderlijke logica; niet elk tekst- of layoutdetail heeft een unit test nodig. Behoud positieve en negatieve scenario’s. Breid de suite gericht uit en verwijder verouderde of dubbele tests alleen met onderbouwde reden. Zie TESTPLAN.md voor dekking en beperkingen. Leg het testplan-item vast als nieuw bestand `docs/testplan/JJJJ-MM-DD-<slug>.md`; voeg geen secties toe aan `docs/TESTPLAN.md` (zie daar de conventie). Vertalingen in `assets/i18n.js` staan één per regel (`node scripts/i18n-format.cjs`, bewaakt door `tests/i18n-format.test.cjs`); zet een nieuwe sleutel bij verwante sleutels, niet achteraan. Een gewijzigd taalextractiecontract herbereken je met `node scripts/nl-contract.cjs <slug> "<reden>"`: de hashes blijven in `language/nl-extraction.json`, de reden komt in een eigen bestand in `language/nl-extraction-reviews/`.
+Elke foutoplossing of nieuwe functionaliteit bevat passende blijvende regressietests. Werk de gedeelde navigatiegevallen en betrokken integratie-, end-to-end-, load- en prestatiecontroles in dezelfde pull request bij. Unit tests horen bij afzonderlijke logica; niet elk tekst- of layoutdetail heeft een unit test nodig. Behoud positieve en negatieve scenario’s. Breid de suite gericht uit en verwijder verouderde of dubbele tests alleen met onderbouwde reden. Zie TESTPLAN.md voor dekking en beperkingen. Leg het testplan-item vast als nieuw bestand `docs/testplan/JJJJ-MM-DD-<slug>.md`; voeg geen secties toe aan `docs/TESTPLAN.md` (zie daar de conventie).
 
 ## Intrekken van interne Executive Radar-inhoud
 

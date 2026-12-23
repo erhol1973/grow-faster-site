@@ -10,7 +10,10 @@ const srcset = (naam, breedtes, ext) => breedtes.map(b => `/img/${naam}-${b}.${e
 function beeld(naam, { sizes, alt = '', lui = true, breedtes = [480, 800, 1600], w = 1600, h = 1200 }) {
   return `<picture><source type="image/avif" srcset="${srcset(naam, breedtes, 'avif')}" sizes="${sizes}"><img src="/img/${naam}-${breedtes[1]}.webp" srcset="${srcset(naam, breedtes, 'webp')}" sizes="${sizes}" width="${w}" height="${h}" alt="${esc(alt)}"${lui ? ' loading="lazy" decoding="async"' : ' fetchpriority="high"'}></picture>`;
 }
-const app = (naam, alt) => `<div class="toestel"><img src="/img/app-${naam}-780.webp" srcset="/img/app-${naam}-400.webp 400w, /img/app-${naam}-780.webp 780w" sizes="20rem" width="780" height="1688" alt="${esc(alt)}" loading="lazy" decoding="async"></div>`;
+// `sizes` rekent met rem = 16 px, terwijl een rem op deze site meegroeit tot 32 px op 4K. `groei` schrijft die groei uit, anders kiest een 4K-scherm een te klein beeld.
+const groei = rem => `(min-width: 90rem) calc(${(rem * .4).toFixed(2)}rem + ${(rem * .6667).toFixed(2)}vw), ${rem}rem`;
+const vakbeeld = v => `<picture><source media="(min-width: 64.01rem)" type="image/avif" srcset="${srcset(v.slug + '-breed', [1600, 2560, 3840], 'avif')}" sizes="max(100vw, 1434px)"><source media="(min-width: 64.01rem)" type="image/webp" srcset="${srcset(v.slug + '-breed', [1600, 2560, 3840], 'webp')}" sizes="max(100vw, 1434px)">${beeld(v.slug, { sizes: '100vw', alt: v.beeld, lui: false }).slice('<picture>'.length)}`;
+const app = (naam, alt) => `<div class="toestel"><img src="/img/app-${naam}-780.webp" srcset="${srcset('app-' + naam, [400, 780, 1170], 'webp')}" sizes="${groei(17)}" width="1170" height="2160" alt="${esc(alt)}" loading="lazy" decoding="async"></div>`;
 
 const menu = [['/zo-werkt-het/', 'Zo werkt het'], ['/#vakken', 'Voor jouw vak'], ['/#veilig', 'Veiligheid'], ['/#vragen', 'Vragen']];
 function navigatie(pad, donker) {
@@ -19,7 +22,7 @@ function navigatie(pad, donker) {
   return `<nav class="kop-breed" aria-label="Hoofdmenu"><ul>${items}</ul></nav>
 <details class="menu"><summary aria-label="Menu"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8h22M3 14h22M3 20h22"/></svg></summary><nav aria-label="Hoofdmenu op gsm"><ul>${items}</ul></nav></details>`;
 }
-const logo = wit => `<a class="logo" href="/" aria-label="Assisto AI, startpagina"><img src="/img/logo${wit ? '-wit' : ''}-660.webp" srcset="/img/logo${wit ? '-wit' : ''}-330.webp 330w, /img/logo${wit ? '-wit' : ''}-660.webp 660w" sizes="13rem" width="660" height="173" alt="Assisto AI"></a>`;
+const logo = wit => `<a class="logo" href="/" aria-label="Assisto AI, startpagina"><img src="/img/logo${wit ? '-wit' : ''}-660.webp" srcset="/img/logo${wit ? '-wit' : ''}-330.webp 330w, /img/logo${wit ? '-wit' : ''}-660.webp 660w" sizes="${groei(12.4)}" width="660" height="173" alt="Assisto AI"></a>`;
 const kop = (pad, soort) => `<header class="kop kop-${soort}">${logo(soort !== 'licht')}${navigatie(pad, soort !== 'licht')}</header>`;
 
 const slot = `<section class="band diep slot"><div><h2 class="serif">Bel Assisto eens zelf op.</h2><p class="lood">In de demo speel jij de klant. Tien minuten, en je weet of het iets voor jou is.</p></div><a class="knop wit" href="/demo/">Vraag een demo</a></section>`;
@@ -60,7 +63,7 @@ ${p.kop === 'hero' ? '' : kop(p.pad, p.kop || 'licht')}
 <main id="inhoud" tabindex="-1">
 ${p.inhoud}
 </main>
-${voet}
+${voet}${p.balk ? '\n<aside class="balk" id="balk" aria-label="Demo aanvragen" hidden><a class="knop" href="/demo/">Vraag een demo</a></aside>' : ''}
 </body>
 </html>
 `;
@@ -73,7 +76,7 @@ const A = 'Assisto AI';
 const oproepen = [
   { id: 'gevaar', naam: 'Gevaar', scherm: 'gevaar', alt: 'Gevaarmelding in de app: gasgeur bij Jan Peeters, met de knop Bel nu', zinnen: [[A, groet], ['Jan', 'Hallo, met Jan Peeters, Kerkstraat 3 in Oudenaarde. Ik ruik gas in de keuken.'], [A, gaszin], [A, 'Ik geef dit door. Blijf veilig. Tot ziens.']] },
   { id: 'dringend', naam: 'Dringend', scherm: 'dringend', alt: 'Dringende melding in de app: waterlek bij Marie Claes, met de knop Bel nu', zinnen: [[A, groet], ['Marie', 'Dag, met Marie Claes, Dorpsstraat 18 in Oudenaarde. Er loopt water onder de lavabo in de badkamer.'], [A, 'Komt het water in de buurt van stopcontacten of elektrische toestellen?'], ['Marie', 'Nee, het blijft op de vloer.'], [A, 'Ik zet alles meteen als dringend klaar voor Tom.']] },
-  { id: 'offerte', naam: 'Offerte', scherm: 'offerte', alt: 'Offerteaanvraag in de app: nieuwe badkamer voor Sofie Maes', zinnen: [[A, groet], ['Sofie', 'Goeiemorgen, met Sofie Maes, Molenstraat 7 in Brakel. Ik zou graag een offerte krijgen voor een nieuwe badkamer.'], [A, 'Is er nog iets dat ik moet doorgeven aan Tom?'], ['Sofie', 'Ja, het bad mag weg en er moet een douche komen.'], [A, 'Ik zet alles klaar voor Tom.']] },
+  { id: 'offerte', naam: 'Offerte', scherm: 'offerte', alt: 'Offerteaanvraag in de app: nieuwe badkamer voor Sofie Maes, met de knop Bel nu', zinnen: [[A, groet], ['Sofie', 'Goeiemorgen, met Sofie Maes, Molenstraat 7 in Brakel. Ik zou graag een offerte krijgen voor een nieuwe badkamer.'], [A, 'Is er nog iets dat ik moet doorgeven aan Tom?'], ['Sofie', 'Ja, het bad mag weg en er moet een douche komen.'], [A, 'Ik zet alles klaar voor Tom.']] },
 ];
 const nummer = t => esc(t).replace('0800 65 0 65', '<span class="nowrap">0800 65 0 65</span>');
 const faq = [
@@ -87,10 +90,10 @@ const tegels = [['loodgieter', 'groot'], ['elektricien', ''], ['verwarming', '']
 const tegel = ([slug, maat]) => {
   const v = vakken.find(x => x.slug === slug);
   const sizes = maat ? '(max-width: 64rem) 94vw, 42vw' : '(max-width: 64rem) 47vw, 21vw';
-  return `<li${maat ? ` class="${maat}"` : ''}><a href="/${slug}/">${beeld(slug, { sizes })}<span>${v.naam}${maat === 'groot' ? '<small>"Lekt de kraan de hele tijd, of enkel wanneer ze gebruikt wordt?"</small>' : ''}</span></a></li>`;
+  return `<li${maat ? ` class="${maat}"` : ''}><a href="/${slug}/">${beeld(slug, maat === 'groot' ? { sizes: '(max-width: 64rem) 94vw, 54vw', breedtes: [480, 800, 1600, 2400] } : { sizes })}<span>${v.naam}${maat === 'groot' ? '<small>"Lekt de kraan de hele tijd, of enkel wanneer ze gebruikt wordt?"</small>' : ''}</span></a></li>`;
 };
 const start = {
-  pad: '/', kop: 'hero', titel: 'Assisto AI, de digitale secretaresse voor vakmensen',
+  pad: '/', kop: 'hero', balk: true, titel: 'Assisto AI, de digitale secretaresse voor vakmensen',
   beschrijving: 'Assisto AI beantwoordt je gemiste oproepen, noteert wat de klant nodig heeft en zet wat dringend is bovenaan. Voor zelfstandige vakmensen in Vlaanderen.',
   inhoud: `<div class="hero">
 ${kop('/', 'hero')}
@@ -100,10 +103,10 @@ ${kop('/', 'hero')}
 <div class="acties"><a class="knop" href="/demo/">Vraag een demo</a><a class="pijl" href="/zo-werkt-het/">Bekijk hoe het werkt${pijl}</a></div></div>
 </div>
 <section class="band twee"><h2 class="licht-kop">Wie op een ladder staat, kan niet opnemen.</h2><div class="stapel klein"><p class="lood">Je hangt onder een dak, je handen zitten vol lijm of de boor draait. De telefoon gaat, en tegen dat je kunt terugbellen heeft de klant misschien al iemand anders gevonden.</p><p class="lood">Daarom bouwen we Assisto AI. Elke beller krijgt meteen antwoord. Jij ziet op je gsm wie er belde, waarover, en wie je eerst moet terugbellen.</p><p class="klein-tekst">Assisto AI is in opbouw. We plannen nu de eerste demo's met vakmensen in Vlaanderen.</p></div></section>
-<section class="band licht stapel"><div class="stapel klein"><h2 class="licht-kop">Kies een oproep en kijk mee</h2><p class="lood">Lees het gesprek met de klant en zie wat er daarna op je gsm verschijnt.</p></div>
+<section class="band licht stapel"><div class="stapel klein"><h2 class="licht-kop">Kies een oproep en kijk mee</h2><p class="lood">Volg het gesprek met de klant en zie wat er daarna op je gsm verschijnt.</p></div>
 <div><div class="tabs" role="tablist" aria-label="Voorbeeldoproepen">${oproepen.map(o => `<button type="button" role="tab" class="t-${o.id}" id="tab-${o.id}" aria-controls="oproep-${o.id}" aria-selected="${o.id === 'dringend'}"${o.id === 'dringend' ? '' : ' tabindex="-1"'}>${o.naam}</button>`).join('')}</div>
-${oproepen.map(o => `<div class="oproep" role="tabpanel" id="oproep-${o.id}" aria-labelledby="tab-${o.id}"${o.id === 'dringend' ? '' : ' hidden'}><ol class="gesprek">${o.zinnen.map(([w, t]) => `<li${w === A ? ' class="ai"' : ''}><b>${w}</b><span>${nummer(t)}</span></li>`).join('')}</ol><div class="toestel-vlak">${app(o.scherm, o.alt)}</div></div>`).join('\n')}</div>
-<p class="klein-tekst">De namen en gesprekken zijn verzonnen. De schermen komen uit de app.</p></section>
+${oproepen.map(o => `<div class="oproep" role="tabpanel" id="oproep-${o.id}" aria-labelledby="tab-${o.id}"${o.id === 'dringend' ? '' : ' hidden'}><ol class="gesprek">${o.zinnen.map(([w, t]) => `<li${w === A ? ' class="ai"' : ''}><b>${w}</b><span>${nummer(t)}</span></li>`).join('')}</ol><div class="toestel-vlak"><p class="aan-de-lijn" aria-hidden="true"><span class="golf"><i></i><i></i><i></i><i></i><i></i></span>Assisto AI is in gesprek</p>${app(o.scherm, o.alt)}</div></div>`).join('\n')}</div>
+<div class="onder-gesprek"><p class="klein-tekst">De namen en gesprekken zijn verzonnen. De schermen komen uit de app.</p><button type="button" class="speel" id="speel" hidden>Speel opnieuw</button></div></section>
 <section class="band nacht stapel" id="vakken"><div class="twee onder"><h2 class="licht-kop">Assisto stelt de vragen die jij ook zou stellen</h2><p class="lood">Een lekkende kraan vraagt andere informatie dan een losse dakpan. Voor zeven vakken kent Assisto AI de eerste vragen al.</p></div><ul class="vakken">${tegels.map(tegel).join('')}</ul></section>
 <section class="band blauw twee midden" id="veilig"><div class="stapel klein"><h2 class="serif">Gevaar gaat altijd voor.</h2><p class="lood">Ruikt een klant gas of gaat het rookalarm af, dan zegt Assisto AI eerst wat hij moet doen. Pas daarna vraagt ze naar het adres. De melding komt bij jou bovenaan, in het rood.</p><p class="lood">Voor die herkenning gebruiken we ook vaste regels. De AI kan een gevaarmelding dus nooit op eigen houtje minder dringend maken.</p><p class="lood">Assisto AI is geen noodlijn en kan zich vergissen. Bij onmiddellijk gevaar bel je altijd 112.</p></div><figure class="citaat"><figcaption>Wat Assisto AI zegt bij een gasgeur</figcaption><blockquote>"${nummer(gaszin)}"</blockquote></figure></section>
 <section class="band twee"><h2 class="licht-kop">Jij blijft de baas</h2><ul class="regels"><li><h3>Ze belooft niets in jouw naam</h3><p>Je klant krijgt geen prijs en geen uur te horen. Daarover beslis jij als je terugbelt.</p></li><li><h3>Ze zegt dat ze een AI is</h3><p>Dat hoort je klant meteen aan het begin van het gesprek, samen met de melding dat het wordt opgenomen.</p></li><li><h3>Ze verstuurt geen offerte</h3><p>Assisto AI zet de offerte klaar met wat de klant vertelde. Jij kijkt ze na, past ze aan en stuurt ze zelf.</p></li></ul></section>
@@ -114,7 +117,7 @@ ${slot}`,
 // ---- Zo werkt het ----
 const stap = (n, titel, tekst, vlak, scherm, om) => `<section class="stap${om ? ' om' : ''}"><div><h2 class="licht-kop"><span class="nummer">${n}.</span> ${titel}</h2><p class="lood">${tekst}</p></div><div class="toestel-vlak${vlak}">${scherm}</div></section>`;
 const werking = {
-  pad: '/zo-werkt-het/', titel: 'Zo werkt Assisto AI, van gemiste oproep naar terugbellen',
+  pad: '/zo-werkt-het/', balk: true, titel: 'Zo werkt Assisto AI, van gemiste oproep naar terugbellen',
   beschrijving: 'Je schakelt je gsm door, Assisto AI neemt op, jij krijgt een melding en belt terug met één tik. Bekijk de vier stappen.',
   inhoud: `<section class="band twee onder"><h1 class="serif">Van gemiste oproep naar terugbellen</h1><p class="lood">Je stelt Assisto AI één keer in. Daarna krijg je bij elke gemiste oproep een duidelijke melding, met een knop om terug te bellen.</p></section>
 ${stap(1, 'Je schakelt je gsm door', 'Je vult je zaak, je vak en je werkuren in. Assisto AI geeft je de codes om door te schakelen als je niet opneemt. Reken op een drietal minuten.', '', app('activeren', 'Eerste stap van het instellen in de app: naam, zaak, gsm en vak'))}
@@ -126,9 +129,9 @@ ${slot}`,
 
 // ---- Vakpagina's ----
 const vakpagina = v => ({
-  pad: `/${v.slug}/`, kop: 'donker', titel: `Assisto AI voor ${v.meervoud}`,
+  pad: `/${v.slug}/`, kop: 'donker', balk: true, titel: `Assisto AI voor ${v.meervoud}`,
   beschrijving: `${v.lood} Zie hoe Assisto AI oproepen voor ${v.meervoud} sorteert.`,
-  inhoud: `<div class="hero-vak">${beeld(v.slug, { sizes: '100vw', alt: v.beeld, lui: false })}<div><h1 class="serif">Assisto AI voor ${v.meervoud}</h1><p>${v.lood}</p></div></div>
+  inhoud: `<div class="hero-vak">${vakbeeld(v)}<div><h1 class="serif${v.meervoud.length > 15 ? ' lang' : ''}">Assisto AI voor ${v.meervoud}</h1><p>${v.lood}</p></div></div>
 <section class="band stapel"><h2 class="licht-kop">Wat er scheelt, bepaalt wie je eerst belt</h2><table class="sorteer"><thead><tr><th scope="col">De klant zegt</th><th scope="col">Jij ziet</th><th scope="col">Assisto AI doet</th></tr></thead><tbody>${v.oproepen.map(([z, l, d]) => `<tr><td>"${z}"</td><td><span class="label ${l.toLowerCase()}">${l}</span></td><td>${d}</td></tr>`).join('')}</tbody></table></section>
 <section class="band licht twee boven"><div class="stapel klein"><h2 class="licht-kop">${v.klus}</h2><ul class="vraaglijst">${v.vragen.map(q => `<li>${q}</li>`).join('')}</ul><p>Weet de klant iets niet, dan noteert Assisto AI dat en gaat ze verder. Ook voor ${v.ook} heeft ze vragen klaar.</p></div><div class="offerte"><h3>Je offerte staat al half klaar</h3><ul>${v.posten.map(([o, e]) => `<li><span>${o}</span><span>${e}</span></li>`).join('')}<li><span>Uren, materiaal en prijs</span><span>vul jij in</span></li></ul><p>Je kijkt alles na, kiest het btw-tarief en mailt de offerte zelf naar je klant.</p></div></section>
 <section class="band stapel klein"><h2 class="licht-kop">Andere vakken</h2><ul class="andere">${vakken.filter(x => x !== v).map(x => `<li><a href="/${x.slug}/">${x.naam}</a></li>`).join('')}</ul></section>

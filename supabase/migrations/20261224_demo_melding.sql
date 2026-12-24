@@ -34,7 +34,8 @@ returns boolean language sql volatile security definer set search_path = '' as $
  select exists (select 1 from ronde)
 $$;
 
--- Geeft de oudste aanvraag die nog gemeld moet worden, en reserveert ze. Hoogstens 30 mails per uur; de rest volgt later.
+-- Geeft de volgende aanvraag en reserveert ze: eerst wie het minst geprobeerd is, dan de oudste, zodat één lastige aanvraag de andere niet tegenhoudt.
+-- Hoogstens 30 mails per ronde van een uur; de rest volgt later. 50 minuten, omdat de controle elk uur anders net te vroeg komt.
 create function public.demo_melding_volgende()
 returns table(request_id uuid, received_at timestamptz, reply_email text, question text)
 language sql volatile security definer set search_path = '' as $$
@@ -43,19 +44,21 @@ language sql volatile security definer set search_path = '' as $$
   where r.request_id = (
    select w.request_id from private.strategy_requests w
     where w.gemeld_op is null and w.question like 'Demo Assisto AI%' and coalesce(w.gereserveerd_tot, '-infinity') < now()
-      and (select count(*) from private.strategy_requests g where g.gemeld_op > now() - interval '1 hour') < 30
-    order by w.received_at limit 1 for update skip locked)
+      and (select count(*) from private.strategy_requests g where g.gemeld_op > now() - interval '50 minutes') < 30
+    order by w.pogingen, w.received_at limit 1 for update skip locked)
  returning r.request_id, r.received_at, r.reply_email, r.question
 $$;
 
--- gelukt: nooit opnieuw. geweigerd: deze ene mail later opnieuw, met telkens meer tijd ertussen. storing: de aanvraag kan er niets aan doen en komt vrij.
+-- gelukt: nooit opnieuw. geweigerd: deze ene mail later opnieuw, met telkens meer tijd ertussen, hoogstens 6 uur.
+-- storing: de aanvraag kan er niets aan doen en komt vrij. Vanaf de derde storing op dezelfde aanvraag wacht ze toch, want dan ligt het misschien aan haar.
 create function public.demo_melding_afronden(aanvraag uuid, uitslag text)
 returns void language plpgsql volatile security definer set search_path = '' as $$
 begin
  if uitslag is null or uitslag not in ('gelukt', 'geweigerd', 'storing') then raise exception 'Onbekende uitslag'; end if;
  update private.strategy_requests r
     set gemeld_op = case when uitslag = 'gelukt' then now() end,
-        gereserveerd_tot = case when uitslag = 'geweigerd' then now() + least(interval '10 minutes' * power(2, least(r.pogingen, 10)), interval '1 day') end
+        gereserveerd_tot = case when uitslag = 'geweigerd' or (uitslag = 'storing' and r.pogingen >= 3)
+         then now() + least(interval '10 minutes' * power(2, least(r.pogingen, 10)), interval '6 hours') end
   where r.request_id = aanvraag and r.gemeld_op is null;
 end $$;
 
@@ -75,15 +78,15 @@ returns void language sql volatile security definer set search_path = '' as $$
  update private.demo_melding set laatste_weekbericht = now()
 $$;
 
--- Sluit de ronde. Bij een storing volgt een pauze van 10 minuten, telkens het dubbele, hoogstens 6 uur.
+-- Sluit de ronde. Bij een storing volgt een pauze van 10 minuten, telkens het dubbele, hoogstens 6 uur. Vertrok er in deze ronde nog een mail, dan telt de storing als de eerste.
 -- Waar betekent: er wacht nog iets, begin opnieuw. Zo valt een aanvraag die tijdens de ronde binnenkwam niet tussen twee stoelen.
-create function public.demo_melding_einde(storing boolean)
+create function public.demo_melding_einde(storing boolean, verstuurd boolean)
 returns boolean language plpgsql volatile security definer set search_path = '' as $$
 begin
  update private.demo_melding m set bezig_tot = null,
-  storingen = case when storing then m.storingen + 1 else 0 end,
-  pauze_tot = case when storing then now() + least(interval '10 minutes' * power(2, least(m.storingen, 10)), interval '6 hours') end;
- return not storing and (select count(*) from private.strategy_requests g where g.gemeld_op > now() - interval '1 hour') < 30
+  storingen = case when not storing then 0 when verstuurd then 1 else m.storingen + 1 end,
+  pauze_tot = case when storing then now() + least(interval '10 minutes' * power(2, least(case when verstuurd then 0 else m.storingen end, 10)), interval '6 hours') end;
+ return not storing and (select count(*) from private.strategy_requests g where g.gemeld_op > now() - interval '50 minutes') < 30
   and exists (select 1 from private.strategy_requests w where w.gemeld_op is null and w.question like 'Demo Assisto AI%' and coalesce(w.gereserveerd_tot, '-infinity') < now());
 end $$;
 
@@ -123,9 +126,9 @@ begin
 end $$;
 
 revoke all on function public.demo_melding_begin(), public.demo_melding_volgende(), public.demo_melding_afronden(uuid, text),
- public.demo_melding_weekbericht(), public.demo_melding_weekbericht_verstuurd(), public.demo_melding_einde(boolean) from public, anon, authenticated;
+ public.demo_melding_weekbericht(), public.demo_melding_weekbericht_verstuurd(), public.demo_melding_einde(boolean, boolean) from public, anon, authenticated;
 grant execute on function public.demo_melding_begin(), public.demo_melding_volgende(), public.demo_melding_afronden(uuid, text),
- public.demo_melding_weekbericht(), public.demo_melding_weekbericht_verstuurd(), public.demo_melding_einde(boolean) to service_role;
+ public.demo_melding_weekbericht(), public.demo_melding_weekbericht_verstuurd(), public.demo_melding_einde(boolean, boolean) to service_role;
 revoke all on function private.demo_melding_verwittig(), private.demo_melding_aanzetten(text), private.demo_melding_uitzetten() from public, anon, authenticated;
 
 commit;

@@ -8,7 +8,7 @@ const env = (k: string, d = '') => Deno.env.get(k) ?? d;
 const URL_ = env('SUPABASE_URL'), KEY = env('SUPABASE_SERVICE_ROLE_KEY');
 
 async function rpc(naam: string, args: Record<string, unknown> = {}) {
-  const r = await fetch(`${URL_}/rest/v1/rpc/${naam}`, { method: 'POST', headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify(args) });
+  const r = await fetch(`${URL_}/rest/v1/rpc/${naam}`, { method: 'POST', headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify(args), signal: AbortSignal.timeout(10000) });
   if (!r.ok) throw new Error(`${naam} ${r.status}`);
   const t = await r.text();
   return t ? JSON.parse(t) : null;

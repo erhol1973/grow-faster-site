@@ -4,7 +4,8 @@ Een vakman verstuurt het demoformulier. De database bewaart de aanvraag en roept
 
 - **Gemiste mail:** de database controleert elk uur of er nog aanvragen wachten.
 - **Storing van de mailserver of een fout wachtwoord:** één poging, dan een pauze van 10 minuten, telkens het dubbele, hoogstens 6 uur. Er loopt altijd maar één ronde. Zo blokkeren veel oproepen de mailbox info@ niet.
-- **Hoogstens 30 mails per uur.** Bij meer aanvragen volgt de rest later.
+- **Eén lastige aanvraag houdt de andere niet tegen:** wie het minst geprobeerd is, komt eerst.
+- **Hoogstens ongeveer 30 mails per uur.** Bij een stroom valse aanvragen kan een echte melding daardoor uren later komen. De aanvraag zelf staat wel meteen in de tabel.
 - **Weekbericht:** elke maandag vanaf 8 uur, met het aantal aanvragen. Blijft het weg, dan staat Supabase mogelijk op pauze.
 - **Pauze op het gratis plan:** het uurwerk zorgt voor activiteit. Dat maakt een pauze minder waarschijnlijk, maar is geen garantie.
 - **Een fout in de mail houdt nooit een aanvraag tegen.**

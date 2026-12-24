@@ -65,7 +65,7 @@ test('weigert de server één mail, dan gaan de andere door en komt die later op
   const uit=await verwerk({rpc,verstuur:async m=>{if(m.subject.includes('Kapot'))throw fout('EMESSAGE',554)},log:(...x)=>log.push(x.join(' '))});
   assert.deepEqual(uit,{gelukt:1,geweigerd:1,storing:false});assert.deepEqual(log,['melding EMESSAGE']);
   assert.equal((await stand(b)).klaar,true);const s=await stand(a);assert.equal(s.klaar,false);assert.ok(s.sec>1100&&s.sec<=1200,String(s.sec));
-  await rij('update private.strategy_requests set pogingen=30 where request_id=$1',a);await rpc('demo_melding_afronden',{aanvraag:a,uitslag:'geweigerd'});assert.equal((await stand(a)).sec,86400);
+  await rij('update private.strategy_requests set pogingen=30 where request_id=$1',a);await rpc('demo_melding_afronden',{aanvraag:a,uitslag:'geweigerd'});assert.equal((await stand(a)).sec,21600);
   await assert.rejects(rpc('demo_melding_afronden',{aanvraag:a,uitslag:'iets'}));await rpc('demo_melding_afronden',{aanvraag:a,uitslag:'gelukt'});
 });
 
@@ -90,6 +90,21 @@ test('een storing geeft één poging en dan een pauze, hoe vaak iemand ook oproe
   await zonderPauze();const uit=await verwerk({rpc,verstuur:async()=>{}});assert.equal(uit.gelukt,20);assert.equal((await rij('select storingen from private.demo_melding'))[0].storingen,0);
 });
 
+test('één aanvraag waarop de server telkens afhaakt, houdt de andere niet tegen',async()=>{
+  const {verwerk}=await laad('verwerk.js');
+  for(const e of [fout('EMESSAGE',451),fout('ESOCKET')]){
+    await vers();await zonderPauze();await vraagAan(vraag('Gif'));const goed=[await vraagAan(vraag('Goed')),await vraagAan(vraag('Goed'))];let n=0;
+    for(let i=0;i<20;i++){await db.exec('update private.demo_melding set pauze_tot=null');await verwerk({rpc,verstuur:async m=>{n++;if(m.subject.includes('Gif'))throw e}})}
+    for(const id of goed)assert.equal((await stand(id)).klaar,true);assert.equal(n,5,'twee goede en drie keer de slechte');
+  }
+  await vers();await zonderPauze();
+});
+
+test('weigert de server alles, dan stopt de ronde na drie mails',async()=>{
+  const {verwerk}=await laad('verwerk.js');for(let i=0;i<10;i++)await vraagAan();let n=0;
+  const uit=await verwerk({rpc,verstuur:async()=>{n++;throw fout('EMESSAGE',554)}});assert.equal(n,3);assert.equal(uit.storing,true);await vers();await zonderPauze();
+});
+
 test('hoogstens 30 mails per uur, de rest volgt daarna',async()=>{
   const {verwerk}=await laad('verwerk.js');await vers();for(let i=0;i<35;i++)await vraagAan();
   assert.equal((await verwerk({rpc,verstuur:async()=>{}})).gelukt,30);assert.equal((await verwerk({rpc,verstuur:async()=>{}})).gelukt,0);
@@ -100,7 +115,7 @@ test('een hapering van de database na het mailen geeft geen dubbele mail, en een
   const {verwerk}=await laad('verwerk.js');let mails=0,haper=2;await vraagAan();
   await verwerk({rpc:(n,a)=>n==='demo_melding_afronden'&&haper-->0?Promise.reject(new Error('weg')):rpc(n,a),verstuur:async()=>{mails++}});assert.equal(mails,1);
   assert.equal(await rpc('demo_melding_begin'),true);assert.equal(await rpc('demo_melding_begin'),false);
-  await db.exec("update private.demo_melding set bezig_tot=now()-interval '1 second'");assert.equal(await rpc('demo_melding_begin'),true);await rpc('demo_melding_einde',{storing:false});
+  await db.exec("update private.demo_melding set bezig_tot=now()-interval '1 second'");assert.equal(await rpc('demo_melding_begin'),true);await rpc('demo_melding_einde',{storing:false,verstuurd:false});
 });
 
 test('het weekbericht komt één keer per maandag en telt pas na verzending',async()=>{
@@ -117,7 +132,7 @@ test('het weekbericht komt één keer per maandag en telt pas na verzending',asy
 
 test('bezoekers kunnen niets lezen, reserveren of aanzetten',async()=>{
   for(const rol of ['anon','authenticated']){await db.exec('set role '+rol);
-    for(const q of ['select public.demo_melding_begin()','select * from public.demo_melding_volgende()',`select public.demo_melding_afronden('${randomUUID()}','gelukt')`,'select * from public.demo_melding_weekbericht()','select public.demo_melding_weekbericht_verstuurd()','select public.demo_melding_einde(false)','select * from private.demo_melding',`select private.demo_melding_aanzetten('${URL_}')`])await assert.rejects(db.query(q),{code:'42501'},rol+' '+q);
+    for(const q of ['select public.demo_melding_begin()','select * from public.demo_melding_volgende()',`select public.demo_melding_afronden('${randomUUID()}','gelukt')`,'select * from public.demo_melding_weekbericht()','select public.demo_melding_weekbericht_verstuurd()','select public.demo_melding_einde(false,false)','select * from private.demo_melding',`select private.demo_melding_aanzetten('${URL_}')`])await assert.rejects(db.query(q),{code:'42501'},rol+' '+q);
     await db.exec('reset role')}
   await db.exec('set role service_role');await db.query('select * from public.demo_melding_volgende()');await db.exec('reset role');
 });

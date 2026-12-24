@@ -67,6 +67,15 @@ if (tablijst) {
   });
 }
 
+// Op de startpagina ligt de menubalk op de foto. Zodra je scrolt, schuift hij mee en krijgt hij een donkere achtergrond.
+const heroKop = document.querySelector('.kop-hero');
+if (heroKop) {
+  const kleur = () => heroKop.classList.toggle('vast', scrollY > 24);
+  heroKop.classList.add('loopt-mee');
+  addEventListener('scroll', kleur, { passive: true });
+  kleur();
+}
+
 const menu = document.querySelector('.menu');
 if (menu) {
   menu.addEventListener('click', e => { if (e.target.closest('a')) menu.open = false; });

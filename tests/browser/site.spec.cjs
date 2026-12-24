@@ -28,6 +28,31 @@ test('het menu brengt je naar elke hoofdpagina',async({page},info)=>{
   }
 });
 
+for(const [breedte,hoogte] of [[1440,900],[390,844]])test('de menubalk schuift mee en bedekt geen titel ('+breedte+' px)',async({page})=>{
+  await page.setViewportSize({width:breedte,height:hoogte});
+  for(const route of ['/','/zo-werkt-het/','/loodgieter/','/demo/','/privacy/']){
+    await page.goto(route);const kop=page.locator('.kop');
+    await page.evaluate(()=>scrollTo({top:document.documentElement.scrollHeight/2,behavior:'instant'}));
+    await expect.poll(()=>kop.evaluate(e=>Math.round(e.getBoundingClientRect().top)),route).toBe(0);
+    await expect.poll(()=>kop.evaluate(e=>e.getBoundingClientRect().height),route+' hoogte').toBeLessThanOrEqual(breedte<500?72:90);
+    await expect.poll(()=>kop.evaluate(e=>getComputedStyle(e).backgroundColor),route+' achtergrond').toMatch(/^rgb\(/);
+  }
+  for(const doel of ['vakken','veilig','vragen']){
+    await page.goto('/#'+doel);
+    await expect.poll(()=>page.evaluate(d=>document.querySelector('#'+d+' h2').getBoundingClientRect().top-document.querySelector('.kop').getBoundingClientRect().bottom,doel),doel).toBeGreaterThanOrEqual(0);
+  }
+  await page.goto('/');await page.evaluate(()=>scrollTo(0,0));await expect(page.locator('.kop.vast')).toHaveCount(0);
+});
+
+test('op een laag scherm staan er geen vaste balken',async({page})=>{
+  await page.setViewportSize({width:640,height:320});
+  for(const route of ['/','/loodgieter/']){await page.goto(route);await page.evaluate(()=>scrollTo({top:1500,behavior:'instant'}));await expect(page.locator('.kop')).not.toBeInViewport();await expect(page.locator('#balk')).toBeHidden()}
+});
+
+test('de veiligheidszin staat ook op de gsm in het blok over gevaar',async({page})=>{
+  await page.setViewportSize({width:390,height:844});await page.goto('/');await expect(page.locator('#veilig .citaat')).toBeVisible();
+});
+
 test('het gsm-menu sluit met Escape en geeft de focus terug',async({page})=>{
   await page.setViewportSize({width:390,height:800});await page.goto('/');
   const knop=page.locator('.menu summary');await knop.focus();await page.keyboard.press('Enter');

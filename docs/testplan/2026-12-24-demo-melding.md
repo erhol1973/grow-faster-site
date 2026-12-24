@@ -17,4 +17,6 @@ Aanleiding: de eigenaar kreeg geen bericht bij een demoaanvraag. Op het gratis p
 
 **Ronde 2:** nog één blokkerend punt: een aanvraag waarop de mailserver telkens afhaakt, hield alle andere tegen. Opgelost met een andere volgorde en een wachttijd vanaf de derde poging. Ook de telling per uur, de rem bij algemene weigering en een tijdslimiet op de database zijn aangepast.
 
+**Ronde 3:** GO voor de test op `growfaster-test`, daarna productie.
+
 **Niet automatisch getest:** `pg_net`, `pg_cron`, de Edge Function zelf en het echte versturen. Dat gebeurt eerst op `growfaster-test`, vóór productie.

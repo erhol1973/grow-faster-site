@@ -112,6 +112,7 @@ create function private.demo_melding_aanzetten(url text)
 returns text language plpgsql security definer set search_path = '' as $$
 begin
  update private.demo_melding set functie_url = url, bezig_tot = null, pauze_tot = null, storingen = 0;
+ update private.strategy_requests r set gereserveerd_tot = null, pogingen = 0 where r.gemeld_op is null;
  perform cron.schedule('demo-melding', '7 * * * *', format(
   'select net.http_post(url := %L, body := ''{}''::jsonb, headers := ''{"Content-Type":"application/json"}''::jsonb, timeout_milliseconds := 20000)', url));
  return 'De melding staat aan.';

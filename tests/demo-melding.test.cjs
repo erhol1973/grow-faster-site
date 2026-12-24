@@ -75,7 +75,8 @@ test('alleen een blijvende weigering van de inhoud hoort bij één mail, al de r
   // Een aanvraag die geen mail kan worden, mag de andere niet tegenhouden.
   await vers();await zonderPauze();const kapot=await vraagAan(),goed=await vraagAan();
   const uit=await verwerk({rpc:async(n,a)=>{const r=await rpc(n,a);if(n==='demo_melding_volgende'&&r[0]?.request_id===kapot)r[0].received_at='geen datum';return r},verstuur:async()=>{}});
-  assert.equal(uit.geweigerd,1);assert.equal((await stand(goed)).klaar,true);await vers();
+  assert.equal(uit.geweigerd,1);assert.equal((await stand(goed)).klaar,true);
+  assert.equal((await stand(kapot)).vrij,false);await rij('select private.demo_melding_aanzetten($1)',URL_);assert.equal((await stand(kapot)).vrij,true,'opnieuw aanzetten wist de wachttijd');await vers();
 });
 
 test('een storing geeft één poging en dan een pauze, hoe vaak iemand ook oproept',async()=>{

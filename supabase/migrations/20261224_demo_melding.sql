@@ -10,6 +10,7 @@ alter table private.strategy_requests
  add column gereserveerd_tot timestamptz,
  add column pogingen integer not null default 0;
 
+-- Supabase weigert via de API elke update zonder where (pg-safeupdate). Daarom staat overal `where enig`.
 -- Eén rij met de stand. bezig_tot: er loopt hoogstens één ronde. pauze_tot: na een storing van de mailserver wachten we,
 -- zodat veel oproepen of een fout wachtwoord de mailbox info@ nooit blokkeren.
 create table private.demo_melding (
@@ -75,7 +76,7 @@ $$;
 
 create function public.demo_melding_weekbericht_verstuurd()
 returns void language sql volatile security definer set search_path = '' as $$
- update private.demo_melding set laatste_weekbericht = now()
+ update private.demo_melding set laatste_weekbericht = now() where enig
 $$;
 
 -- Sluit de ronde. Bij een storing volgt een pauze van 10 minuten, telkens het dubbele, hoogstens 6 uur. Vertrok er in deze ronde nog een mail, dan telt de storing als de eerste.
@@ -85,7 +86,8 @@ returns boolean language plpgsql volatile security definer set search_path = '' 
 begin
  update private.demo_melding m set bezig_tot = null,
   storingen = case when not storing then 0 when verstuurd then 1 else m.storingen + 1 end,
-  pauze_tot = case when storing then now() + least(interval '10 minutes' * power(2, least(case when verstuurd then 0 else m.storingen end, 10)), interval '6 hours') end;
+  pauze_tot = case when storing then now() + least(interval '10 minutes' * power(2, least(case when verstuurd then 0 else m.storingen end, 10)), interval '6 hours') end
+  where m.enig;
  return not storing and (select count(*) from private.strategy_requests g where g.gemeld_op > now() - interval '50 minutes') < 30
   and exists (select 1 from private.strategy_requests w where w.gemeld_op is null and w.question like 'Demo Assisto AI%' and coalesce(w.gereserveerd_tot, '-infinity') < now());
 end $$;
@@ -111,7 +113,7 @@ create trigger demo_melding_na_aanvraag after insert on private.strategy_request
 create function private.demo_melding_aanzetten(url text)
 returns text language plpgsql security definer set search_path = '' as $$
 begin
- update private.demo_melding set functie_url = url, bezig_tot = null, pauze_tot = null, storingen = 0;
+ update private.demo_melding set functie_url = url, bezig_tot = null, pauze_tot = null, storingen = 0 where enig;
  update private.strategy_requests r set gereserveerd_tot = null, pogingen = 0 where r.gemeld_op is null;
  perform cron.schedule('demo-melding', '7 * * * *', format(
   'select net.http_post(url := %L, body := ''{}''::jsonb, headers := ''{"Content-Type":"application/json"}''::jsonb, timeout_milliseconds := 20000)', url));
@@ -121,7 +123,7 @@ end $$;
 create function private.demo_melding_uitzetten()
 returns text language plpgsql security definer set search_path = '' as $$
 begin
- update private.demo_melding set functie_url = null;
+ update private.demo_melding set functie_url = null where enig;
  perform cron.unschedule(j.jobid) from cron.job j where j.jobname = 'demo-melding';
  return 'De melding staat uit. Aanvragen worden nog altijd bewaard.';
 end $$;

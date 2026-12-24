@@ -19,4 +19,6 @@ Aanleiding: de eigenaar kreeg geen bericht bij een demoaanvraag. Op het gratis p
 
 **Ronde 3:** GO voor de test op `growfaster-test`, daarna productie.
 
+**Echte test op `growfaster-test`, 24 december:** de aanvraag via het formulier van de voorvertoning kwam binnen en de mail vertrok. De ronde sloot eerst niet af: Supabase weigert via de API elke update zonder `where`. Hersteld en bewaakt met een test.
+
 **Niet automatisch getest:** `pg_net`, `pg_cron`, de Edge Function zelf en het echte versturen. Dat gebeurt eerst op `growfaster-test`, vóór productie.

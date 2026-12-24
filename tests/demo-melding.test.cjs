@@ -25,6 +25,11 @@ before(async()=>{
 });
 after(()=>db.close());
 
+test('elke update heeft een where, want Supabase weigert ze anders via de API',()=>{
+  const sql=fs.readFileSync(path.join(map,'migrations/20261224_demo_melding.sql'),'utf8').replace(/--.*$/gm,'');
+  const updates=sql.match(/\bupdate private\.[\s\S]*?(?=;|\$\$|returning)/g);assert.equal(updates.length,8);for(const u of updates)assert.match(u,/\bwhere\b/,u);
+});
+
 test('zonder aanzetten gebeurt er niets, daarna wordt elke demoaanvraag meteen doorgegeven',async()=>{
   await vraagAan();assert.equal((await rij('select * from net.oproepen')).length,0);
   await assert.rejects(rij("select private.demo_melding_aanzetten('https://kwaad.example/functions/v1/demo-melding')"));

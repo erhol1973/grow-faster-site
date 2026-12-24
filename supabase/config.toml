@@ -1,0 +1,8 @@
+# Alleen wat bij het plaatsen van de Edge Functions telt. Beide functies controleren zelf wat er binnenkomt.
+project_id = "grow-faster-site"
+
+[functions.booking]
+verify_jwt = false
+
+[functions.demo-melding]
+verify_jwt = false

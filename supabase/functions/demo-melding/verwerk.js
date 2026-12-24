@@ -1,19 +1,38 @@
 import { meldingMail, weekMail } from './bericht.js';
 
-/** Eén ronde: alle wachtende aanvragen melden en op maandag het weekbericht. `rpc` en `verstuur` komen van buiten, zodat dit zonder netwerk testbaar is. */
-export async function verwerk({ rpc, verstuur, log = () => {} }) {
-  let gelukt = 0, mislukt = 0;
-  for (const rij of (await rpc('demo_melding_ophalen')) ?? []) {
-    let ok = false;
-    try { await verstuur(meldingMail(rij)); ok = true; }
-    catch (e) { log('mail', e.code || e.name); }
-    if (ok) gelukt++; else mislukt++;
-    await rpc('demo_melding_afronden', { aanvraag: rij.request_id, gelukt: ok });
+// Alleen een blijvende weigering van de inhoud hoort bij één mail. Al de rest (wachtwoord, verbinding, ontvanger, limiet) is een storing.
+const geweigerd = e => e.code === 'EMESSAGE' && e.responseCode >= 500;
+
+/** Meldt alle wachtende aanvragen en op maandag het weekbericht. `rpc` en `verstuur` komen van buiten, zodat dit zonder netwerk testbaar is. */
+export async function verwerk({ rpc, verstuur, log = () => {}, klok = Date.now, maxMs = 60000 }) {
+  const uit = { gelukt: 0, geweigerd: 0, storing: false }, stop = klok() + maxMs;
+  // Is de mail weg, dan moet dat ook genoteerd zijn. Daarom proberen we dat een paar keer, anders volgt een dubbele mail.
+  const zeker = async (naam, args) => { for (let i = 0; ; i++) try { return await rpc(naam, args); } catch (e) { if (i === 2) throw e; } };
+  let opnieuw = true;
+  while (opnieuw && !uit.storing && klok() < stop) {
+    if (await rpc('demo_melding_begin') !== true) break;
+    try {
+      while (klok() < stop) {
+        const [rij] = (await rpc('demo_melding_volgende')) ?? [];
+        if (!rij) break;
+        let uitslag = 'gelukt', mail;
+        try { mail = meldingMail(rij); }
+        catch (e) { uitslag = 'geweigerd'; log('opmaak', e.name); }
+        if (mail) try { await verstuur(mail); }
+        catch (e) { uitslag = geweigerd(e) ? 'geweigerd' : 'storing'; log('melding', e.code || e.name); }
+        await zeker('demo_melding_afronden', { aanvraag: rij.request_id, uitslag });
+        if (uitslag === 'storing') { uit.storing = true; break; }
+        uit[uitslag]++;
+      }
+      const [week] = uit.storing ? [] : (await rpc('demo_melding_weekbericht')) ?? [];
+      if (week) {
+        let ok = false;
+        try { await verstuur(weekMail(week)); ok = true; }
+        catch (e) { uit.storing = true; log('weekbericht', e.code || e.name); }
+        if (ok) await zeker('demo_melding_weekbericht_verstuurd');
+      }
+    } catch (e) { uit.storing = true; log('database', e.message); }
+    opnieuw = await zeker('demo_melding_einde', { storing: uit.storing });
   }
-  const [week] = (await rpc('demo_melding_weekbericht')) ?? [];
-  if (week) {
-    try { await verstuur(weekMail(week)); }
-    catch (e) { mislukt++; log('weekbericht', e.code || e.name); await rpc('demo_melding_weekbericht_terug', { vorig: week.vorig }); }
-  }
-  return { gelukt, mislukt };
+  return uit;
 }

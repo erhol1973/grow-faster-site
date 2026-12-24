@@ -26,7 +26,8 @@ export function meldingMail(rij) {
   const slot = 'Antwoord op deze mail om rechtstreeks naar de vakman te schrijven. Wis zijn gegevens, ook deze mail, ten laatste 12 maanden na jullie laatste contact.';
   return {
     subject: `Demo gevraagd: ${a.naam}, ${a.vak.toLowerCase()}`.slice(0, 150),
-    replyTo: { name: a.naam.replace(/[<>"]/g, ''), address: email },
+    // Zonder een gewoon adres geen antwoordadres: een vreemde vorm kan de mailserver doen weigeren.
+    ...(/^[A-Za-z0-9._%+'-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(email) ? { replyTo: { name: a.naam.replace(/[<>"]/g, ''), address: email } } : {}),
     text: `Nieuwe demoaanvraag via grow-faster.be\n\n${rijen.map(([k, v]) => `${k}: ${v}`).join('\n')}\n\n${slot}\n`,
     html: `<!doctype html><html lang="nl"><body style="margin:0;padding:24px;font:17px/1.5 Arial,sans-serif;color:#04101f"><h1 style="font-size:22px;margin:0 0 16px">Nieuwe demoaanvraag</h1>${nummer ? `<p style="margin:0 0 20px"><a href="tel:${nummer}" style="display:inline-block;background:#1f7596;color:#fff;padding:14px 22px;text-decoration:none;font-weight:bold">Bel ${html(a.naam)}</a></p>` : ''}<table style="border-collapse:collapse">${rijen.map(([k, v]) => `<tr><th style="text-align:left;padding:6px 20px 6px 0;font-weight:normal;color:#4a5a6a">${k}</th><td style="padding:6px 0">${html(v)}</td></tr>`).join('')}</table><p style="font-size:14px;color:#4a5a6a;margin:24px 0 0">${slot}</p></body></html>`,
   };

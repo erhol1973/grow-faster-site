@@ -4,7 +4,7 @@ const median=xs=>[...xs].sort((a,b)=>a-b)[Math.floor(xs.length/2)];
 async function main(){
   const production=process.argv.includes('--production'),baseline=process.argv.includes('--baseline');
   const {default:lighthouse}=await import('lighthouse'),launcher=await import('chrome-launcher');
-  let server,base='https://grow-faster.be';
+  let server,base='https://werq.be';
   if(!production){server=createServer({compress:true});await new Promise(r=>server.listen(0,'127.0.0.1',r));base='http://127.0.0.1:'+server.address().port}
   const routes=production?['/']:['/','/zo-werkt-het/','/loodgieter/','/demo/'];
   let modes=production?['mobile']:['mobile','desktop'];if(process.argv.includes('--mobile-only'))modes=['mobile'];if(process.argv.includes('--desktop-only'))modes=['desktop'];

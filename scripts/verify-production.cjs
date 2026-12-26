@@ -5,14 +5,14 @@ const { chromium } = require('playwright');
 const { paginas, gaszin } = require('../site/paginas.cjs');
 const { vervallen } = require('../tests/adressen.json');
 
-async function verifyPublicSite(page, basis = 'https://grow-faster.be') {
+async function verifyPublicSite(page, basis = 'https://werq.be') {
   const resultaten = [], schrijfacties = [], fouten = [];
   page.on('request', r => { if (!['GET', 'HEAD'].includes(r.method())) schrijfacties.push(r.method() + ' ' + r.url()); });
   page.on('pageerror', e => fouten.push(e.message));
   for (const p of paginas) {
     const antwoord = await page.goto(basis + p.pad, { waitUntil: 'load' });
     const gezien = await page.evaluate(() => ({ titel: document.title, taal: document.documentElement.lang, canoniek: document.querySelector('link[rel=canonical]')?.href, h1: document.querySelectorAll('h1').length, overloop: document.documentElement.scrollWidth > document.documentElement.clientWidth }));
-    const goed = antwoord?.status() === 200 && new URL(page.url()).pathname === p.pad && gezien.titel === p.titel && gezien.taal === 'nl-BE' && gezien.canoniek === 'https://grow-faster.be' + p.pad && gezien.h1 === 1 && !gezien.overloop;
+    const goed = antwoord?.status() === 200 && new URL(page.url()).pathname === p.pad && gezien.titel === p.titel && gezien.taal === 'nl-BE' && gezien.canoniek === 'https://werq.be' + p.pad && gezien.h1 === 1 && !gezien.overloop;
     resultaten.push({ pad: p.pad, status: antwoord?.status(), ...gezien });
     if (!goed) throw Error('Onverwachte publieke pagina ' + JSON.stringify(resultaten.at(-1)));
   }

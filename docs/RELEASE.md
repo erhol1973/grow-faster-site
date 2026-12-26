@@ -4,6 +4,14 @@
 
 Sinds besluit GF-012 (23 december 2026) is `dist/` de website van WerQ: elf pagina's, een 404 en twee doorverwijzingen van vroegere adressen. `scripts/build.cjs` weigert elk bestand dat niet bij een vast patroon past. De nacontrole opent alle pagina's, test de voorbeeldoproepen en controleert dat vroegere adressen een 404 geven. Ze verstuurt nooit een demoaanvraag.
 
+**Verhuis van grow-faster.be naar werq.be (GF-014).** Houd deze volgorde aan, anders gaan demoaanvragen verloren of faalt de nacontrole:
+1. Release waarmee het formulier ook op werq.be naar productie schrijft.
+2. werq.be bevestigen bij GitHub (Settings van het account, Pages, Verified domains).
+3. Bij Kinamo de omleidingen van werq.be wissen en de records voor GitHub Pages zetten.
+4. In de repository bij Settings, Pages het domein op werq.be zetten. Wachten tot het certificaat er is en Enforce HTTPS aanzetten. Het bestand `CNAME` doet dit niet, want de site wordt via Actions geplaatst.
+5. Pas dan de release met het nieuwe adres. De nacontrole opent https://werq.be.
+6. grow-faster.be laten doorverwijzen, mét https. De omleiding van Kinamo gaf op 26 december geen verbinding over https. De MX-records en `app` op grow-faster.be blijven staan.
+
 **Terug naar de vorige site:** draai de merge van deze wijziging terug via een nieuwe pull request. De vorige versie staat ook op `archief/grow-faster-2026-12-23` (commit `9f5d514`).
 
 **Beelden:** `sizes` rekent met een rem van 16 px, terwijl de site meegroeit tot 32 px op 4K. Gebruik daarom `groei()` in `site/paginas.cjs`. De browsertest "elk beeld is scherp op 4K" bewaakt dat.

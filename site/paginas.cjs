@@ -1,7 +1,7 @@
 'use strict';
 // Inhoud en opbouw van alle pagina's. scripts/build.cjs schrijft ze als gewone HTML naar dist/.
 const vakken = require('./vakken.cjs');
-const HOST = 'https://grow-faster.be';
+const HOST = 'https://werq.be';
 const MAIL = 'info@grow-faster.be';
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const pijl = '<svg viewBox="0 0 20 14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M0 7h18M12 1l6 6-6 6"/></svg>';
@@ -159,7 +159,7 @@ const privacy = {
   pad: '/privacy/', titel: 'Privacy op de website van WerQ',
   beschrijving: 'Welke gegevens deze website gebruikt, waarom, waar ze staan en hoelang we ze bewaren.',
   inhoud: `<article class="artikel"><h1 class="serif">Privacy</h1>
-<p>Deze tekst gaat over de website grow-faster.be. Laatst bijgewerkt op 26 december 2026.</p>
+<p>Deze tekst gaat over de website werq.be. Laatst bijgewerkt op 26 december 2026.</p>
 <h2>Wie is verantwoordelijk?</h2><p>Erlend Hollebosch, België. Voor al je vragen: <a href="mailto:${MAIL}">${MAIL}</a>.</p>
 <h2>Als je een demo aanvraagt</h2><p>We bewaren je naam, gsm-nummer, e-mailadres, vak en gemeente, met het tijdstip van je aanvraag. We gebruiken die alleen om de demo af te spreken en voor te bereiden, omdat jij daarom vraagt (art. 6.1.b AVG). We wissen ze ten laatste 12 maanden na ons laatste contact, tenzij je klant wordt.</p>
 <h2>Als je ons mailt</h2><p>We gebruiken je mail om je te antwoorden.</p>
@@ -172,7 +172,7 @@ const privacy = {
 
 const nietGevonden = {
   pad: '/404.html', verborgen: true, titel: 'Deze pagina bestaat niet | WerQ', beschrijving: 'Deze pagina bestaat niet of niet meer.',
-  inhoud: `<section class="band stapel"><h1 class="serif">Deze pagina bestaat niet meer</h1><p class="lood">Op grow-faster.be vind je nu WerQ, de digitale secretaresse voor vakmensen. De vroegere pagina's van Grow Faster staan niet meer online. Zocht je iets van daar, mail dan naar <a href="mailto:${MAIL}">${MAIL}</a>.</p><div class="acties"><a class="knop" href="/">Naar de startpagina</a></div></section>`,
+  inhoud: `<section class="band stapel"><h1 class="serif">Deze pagina bestaat niet meer</h1><p class="lood">Op werq.be vind je WerQ, de digitale secretaresse voor vakmensen. De vroegere pagina's van Grow Faster staan niet meer online. Zocht je iets van daar, mail dan naar <a href="mailto:${MAIL}">${MAIL}</a>.</p><div class="acties"><a class="knop" href="/">Naar de startpagina</a></div></section>`,
 };
 
 const paginas = [start, werking, ...vakken.map(vakpagina), demo, privacy];

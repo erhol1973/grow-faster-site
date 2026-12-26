@@ -8,7 +8,7 @@ const prijs = 'Zet de aanvraag klaar, zonder een prijs te noemen.';
 module.exports = [
   {
     slug: 'loodgieter', naam: 'Loodgieter', meervoud: 'loodgieters',
-    lood: 'Jij ligt onder een gootsteen. Assisto AI vraagt intussen aan de volgende klant welke kraan er lekt.',
+    lood: 'Jij ligt onder een gootsteen. WerQ vraagt intussen aan de volgende klant welke kraan er lekt.',
     beeld: 'Koperen leidingen tegen een donkerblauwe muur',
     oproepen: [
       ['Ik ruik gas in de keuken.', 'Gevaar', 'Zegt eerst wat de klant moet doen, vraagt daarna het adres.'],
@@ -23,7 +23,7 @@ module.exports = [
   },
   {
     slug: 'elektricien', naam: 'Elektricien', meervoud: 'elektriciens',
-    lood: 'Jij staat met je hoofd in een verdeelkast. Assisto AI vraagt intussen of de stroom overal weg is of alleen in de keuken.',
+    lood: 'Jij staat met je hoofd in een verdeelkast. WerQ vraagt intussen of de stroom overal weg is of alleen in de keuken.',
     beeld: 'Gekleurde elektriciteitskabels van dichtbij',
     oproepen: [
       ['Er komen vonken uit het stopcontact.', 'Gevaar', 'Zegt eerst dat de klant bij onmiddellijk gevaar 112 belt.'],
@@ -38,7 +38,7 @@ module.exports = [
   },
   {
     slug: 'verwarming', naam: 'Verwarming', meervoud: 'verwarmingsinstallateurs',
-    lood: 'Jij hangt een ketel op. Assisto AI vraagt intussen welke foutcode de ketel van de volgende klant toont.',
+    lood: 'Jij hangt een ketel op. WerQ vraagt intussen welke foutcode de ketel van de volgende klant toont.',
     beeld: 'Een witte radiator met thermostaatkraan',
     oproepen: [
       ['Mijn CO-melder gaat af.', 'Gevaar', 'Zegt eerst: ramen en deuren open, naar buiten en 112 bellen.'],
@@ -53,7 +53,7 @@ module.exports = [
   },
   {
     slug: 'dakwerker', naam: 'Dakwerker', meervoud: 'dakwerkers',
-    lood: 'Jij staat op het dak en laat je gsm beter zitten. Assisto AI vraagt intussen hoeveel pannen er bij de volgende klant los liggen.',
+    lood: 'Jij staat op het dak en laat je gsm beter zitten. WerQ vraagt intussen hoeveel pannen er bij de volgende klant los liggen.',
     beeld: 'Donkerblauwe dakpannen met één pan in terracotta',
     oproepen: [
       ['Het regent binnen langs het dak.', 'Dringend', water],
@@ -67,7 +67,7 @@ module.exports = [
   },
   {
     slug: 'schrijnwerker', naam: 'Schrijnwerker', meervoud: 'schrijnwerkers',
-    lood: 'Jij staat aan de zaag en hoort je gsm niet. Assisto AI vraagt intussen of het om een deur of een raam gaat.',
+    lood: 'Jij staat aan de zaag en hoort je gsm niet. WerQ vraagt intussen of het om een deur of een raam gaat.',
     beeld: 'Gestapelde houten balken, één ervan blauw geschilderd',
     oproepen: [
       ['De ruit is gebroken en het regent binnen.', 'Dringend', water],
@@ -81,7 +81,7 @@ module.exports = [
   },
   {
     slug: 'schilder', naam: 'Schilder', meervoud: 'schilders',
-    lood: 'Jij hebt verf aan je handen. Assisto AI vraagt intussen hoeveel kamers de volgende klant wil laten schilderen.',
+    lood: 'Jij hebt verf aan je handen. WerQ vraagt intussen hoeveel kamers de volgende klant wil laten schilderen.',
     beeld: 'Open verfpotten in blauw, wit en geel met een borstel',
     oproepen: [
       ['Er loopt water langs de muur die u pas geschilderd hebt.', 'Dringend', water],
@@ -95,7 +95,7 @@ module.exports = [
   },
   {
     slug: 'tuinier', naam: 'Tuinier', meervoud: 'tuiniers',
-    lood: 'Jij werkt met de haagschaar en gehoorbescherming. Assisto AI vraagt intussen hoe lang en hoe hoog de volgende haag is.',
+    lood: 'Jij werkt met de haagschaar en gehoorbescherming. WerQ vraagt intussen hoe lang en hoe hoog de volgende haag is.',
     beeld: 'Gesnoeide struiken in het gras',
     oproepen: [
       ['Er ligt een boom op mijn oprit, het is dringend.', 'Dringend', boven],

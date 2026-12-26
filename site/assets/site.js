@@ -1,4 +1,4 @@
-// Assisto AI: tabbladen en het gesprek op de startpagina, het menu en de demoknop op de gsm, en het demoformulier.
+// WerQ: tabbladen en het gesprek op de startpagina, het menu en de demoknop op de gsm, en het demoformulier.
 const rustig = matchMedia('(prefers-reduced-motion: reduce)');
 
 // Het gesprek speelt zich zin per zin af. Alles staat van bij het begin in de pagina: we maken het alleen zichtbaar.
@@ -110,6 +110,7 @@ if (formulier && window.crypto?.randomUUID && window.fetch) {
     e.preventDefault();
     if (knop.disabled) return;
     const v = naam => formulier.elements[naam].value.trim();
+    // Vaste sleutel, geen productnaam: de mail bij een aanvraag (Supabase) herkent aanvragen hieraan. Niet wijzigen.
     const vraag = ['Demo Assisto AI', 'Naam: ' + v('naam'), 'Gsm: ' + v('gsm'), 'Vak: ' + v('vak'), 'Gemeente: ' + (v('gemeente') || 'niet ingevuld')].join('\n');
     knop.disabled = true;
     fout.textContent = '';

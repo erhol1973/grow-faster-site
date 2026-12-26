@@ -2,12 +2,12 @@
 
 ## Wat hier staat (sinds 23 december 2026, besluit GF-012)
 
-Deze repository bevat de marketingwebsite van **Assisto AI** op grow-faster.be. De vroegere Grow Faster-site is vervangen en staat volledig bewaard op de branch `archief/grow-faster-2026-12-23`.
+Deze repository bevat de marketingwebsite van **WerQ** op grow-faster.be. De vroegere Grow Faster-site is vervangen en staat volledig bewaard op de branch `archief/grow-faster-2026-12-23`.
 
 - Inhoud: `site/paginas.cjs` en `site/vakken.cjs`. Stijl en script: `site/assets/`. Beelden en lettertypes: `site/img/`, `site/fonts/`.
 - `npm run build` schrijft gewone HTML naar `dist/`. Er is geen framework en er komt niets van een andere server.
 - De site is alleen Nederlands (nl-BE). Eisen hieronder of in `premiumdesign` over Frans, Engels, het CMS of Orion gelden niet meer voor deze site.
-- Teksten: geen prijs, geen garantie, geen klantcijfers of getuigenissen die niet bestaan. Zeg eerlijk wat nog niet werkt. De veiligheidszinnen komen letterlijk uit het beslissingslog van Assisto AI; `tests/site.test.cjs` bewaakt dat.
+- Teksten: geen prijs, geen garantie, geen klantcijfers of getuigenissen die niet bestaan. Zeg eerlijk wat nog niet werkt. De veiligheidszinnen komen letterlijk uit het beslissingslog van WerQ; `tests/site.test.cjs` bewaakt dat.
 - De app zelf staat in de repository `erhol1973/VakBij`.
 
 ## Premium Design voor websitewijzigingen

@@ -1,8 +1,8 @@
 # Releaseprocedure en verantwoordelijkheden
 
-## Publieke website: Assisto AI
+## Publieke website: WerQ
 
-Sinds besluit GF-012 (23 december 2026) is `dist/` de website van Assisto AI: elf pagina's, een 404 en twee doorverwijzingen van vroegere adressen. `scripts/build.cjs` weigert elk bestand dat niet bij een vast patroon past. De nacontrole opent alle pagina's, test de voorbeeldoproepen en controleert dat vroegere adressen een 404 geven. Ze verstuurt nooit een demoaanvraag.
+Sinds besluit GF-012 (23 december 2026) is `dist/` de website van WerQ: elf pagina's, een 404 en twee doorverwijzingen van vroegere adressen. `scripts/build.cjs` weigert elk bestand dat niet bij een vast patroon past. De nacontrole opent alle pagina's, test de voorbeeldoproepen en controleert dat vroegere adressen een 404 geven. Ze verstuurt nooit een demoaanvraag.
 
 **Terug naar de vorige site:** draai de merge van deze wijziging terug via een nieuwe pull request. De vorige versie staat ook op `archief/grow-faster-2026-12-23` (commit `9f5d514`).
 

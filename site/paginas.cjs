@@ -159,7 +159,7 @@ const privacy = {
   pad: '/privacy/', titel: 'Privacy op de website van WerQ',
   beschrijving: 'Welke gegevens deze website gebruikt, waarom, waar ze staan en hoelang we ze bewaren.',
   inhoud: `<article class="artikel"><h1 class="serif">Privacy</h1>
-<p>Deze tekst gaat over de website grow-faster.be. Laatst bijgewerkt op 23 december 2026.</p>
+<p>Deze tekst gaat over de website grow-faster.be. Laatst bijgewerkt op 26 december 2026.</p>
 <h2>Wie is verantwoordelijk?</h2><p>Erlend Hollebosch, België. Voor al je vragen: <a href="mailto:${MAIL}">${MAIL}</a>.</p>
 <h2>Als je een demo aanvraagt</h2><p>We bewaren je naam, gsm-nummer, e-mailadres, vak en gemeente, met het tijdstip van je aanvraag. We gebruiken die alleen om de demo af te spreken en voor te bereiden, omdat jij daarom vraagt (art. 6.1.b AVG). We wissen ze ten laatste 12 maanden na ons laatste contact, tenzij je klant wordt.</p>
 <h2>Als je ons mailt</h2><p>We gebruiken je mail om je te antwoorden.</p>

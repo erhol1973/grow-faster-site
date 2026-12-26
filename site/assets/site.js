@@ -98,7 +98,7 @@ if (balk) {
 const formulier = document.getElementById('demo-formulier');
 if (formulier && window.crypto?.randomUUID && window.fetch) {
   // Alleen de echte site schrijft naar de echte database; elke andere omgeving gebruikt het testproject.
-  const live = ['grow-faster.be', 'www.grow-faster.be'].includes(location.hostname);
+  const live = ['werq.be', 'www.werq.be', 'grow-faster.be', 'www.grow-faster.be'].includes(location.hostname);
   const project = live ? 'dbooobckaqbkrmkpcuem' : 'gqsvoioccvklzfmdmexy';
   const publicKey = live ? 'sb_publishable_HXfGzzlpKOo8oh7Fjo4N-Q_lI418Hat' : 'sb_publishable_PrzDBgnoLtpUjOLnAM0lfw_up3URiTf';
   const fout = document.getElementById('demo-fout');

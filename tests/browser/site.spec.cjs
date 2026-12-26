@@ -147,10 +147,18 @@ test.describe('demoformulier',()=>{
     await invullen(page);await page.getByRole('main').getByRole('button',{name:'Vraag een demo'}).click();
     await expect(page.locator('#demo-klaar')).toBeVisible();await expect(page.locator('#demo-klaar')).toBeFocused();await expect(page.locator('#demo-formulier')).toBeHidden();
     expect(gezien).toHaveLength(1);
-    // Buiten grow-faster.be mag nooit naar de echte database geschreven worden.
+    // Buiten werq.be en grow-faster.be mag nooit naar de echte database geschreven worden.
     expect(gezien[0].url).toBe('https://gqsvoioccvklzfmdmexy.supabase.co/rest/v1/rpc/submit_strategy_request');
     expect(gezien[0].data).toMatchObject({reply_email:'test@example.com',language:'nl',question:'Demo Assisto AI\nNaam: Test Vakman\nGsm: 0470 12 34 56\nVak: Dakwerker\nGemeente: niet ingevuld'});
     expect(page.url()).not.toContain('Vakman');
+  });
+  for(const [adres,project] of [['https://werq.be','dbooobckaqbkrmkpcuem'],['https://www.werq.be','dbooobckaqbkrmkpcuem'],['https://grow-faster.be','dbooobckaqbkrmkpcuem'],['https://werq.be.voorbeeld.test','gqsvoioccvklzfmdmexy']])test(`op ${adres} gaat een aanvraag naar het juiste project`,async({page,baseURL})=>{
+    // Het gebouwde pakket onder het echte adres tonen; niets verlaat deze computer.
+    await page.route(adres+'/**',async route=>{const r=await page.request.get(baseURL+new URL(route.request().url()).pathname);await route.fulfill({response:r})});
+    const gezien=await onderschep(page,route=>route.fulfill({status:200,headers:cors,body:'true'}));
+    await page.goto(adres+'/demo/');await page.getByLabel('Naam').fill('Test Vakman');await page.getByLabel('Gsm-nummer').fill('0470 12 34 56');await page.getByLabel('E-mailadres').fill('test@example.com');await page.getByLabel('Je vak').selectOption('Dakwerker');
+    await page.getByRole('main').getByRole('button',{name:'Vraag een demo'}).click();await expect(page.locator('#demo-klaar')).toBeVisible();
+    expect(gezien.map(g=>new URL(g.url).hostname)).toEqual([project+'.supabase.co']);
   });
   test('lukt het niet, dan blijft alles staan en gebruikt een nieuwe poging dezelfde aanvraag',async({page})=>{
     const gezien=await onderschep(page,(route,n)=>route.fulfill({status:n===1?500:200,headers:cors,body:n===1?'{}':'true'}));

@@ -18,7 +18,7 @@ test('het pakket bevat precies de pagina\'s van WerQ en niets van de vroegere si
   assert.deepEqual(html,[...paginas.map(p=>bestand(p.pad)),'404.html',...Object.keys(doorverwijzingen)].sort());
   assert.equal(paginas.length,11);
   for(const pad of vervallen)assert.ok(!fs.existsSync(path.join(dist,bestand(pad))),pad);
-  assert.equal(lees('CNAME').trim(),'grow-faster.be');
+  assert.equal(lees('CNAME').trim(),'werq.be');
 });
 test('elke pagina heeft een eigen titel, beschrijving, canoniek adres, taal en één h1',()=>{
   for(const p of alle){
@@ -29,6 +29,10 @@ test('elke pagina heeft een eigen titel, beschrijving, canoniek adres, taal en �
   assert.equal(new Set(alle.map(p=>p.titel)).size,alle.length);assert.equal(new Set(alle.map(p=>p.beschrijving)).size,alle.length);
   const kaart=[...lees('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);assert.deepEqual(kaart,paginas.map(p=>HOST+p.pad));
   assert.match(lees('404.html'),/noindex/);
+});
+test('de site noemt alleen werq.be; grow-faster.be blijft enkel als mailadres',()=>{
+  for(const [naam,inhoud] of [...alle.map(p=>[p.pad,p.html]),...['404.html','sitemap.xml','robots.txt'].map(f=>[f,lees(f)])])assert.doesNotMatch(inhoud,/(?<!@)grow-faster\.be/,naam);
+  assert.match(lees('robots.txt'),/^Sitemap: https:\/\/werq\.be\/sitemap\.xml$/m);
 });
 test('alle interne links, ankers en bestanden bestaan',()=>{
   for(const [naam,html] of [...alle.map(p=>[p.pad,p.html]),['404',lees('404.html')]]){
@@ -44,7 +48,7 @@ test('alle interne links, ankers en bestanden bestaan',()=>{
 });
 test('de site laadt niets van buitenaf en gebruikt geen inline scripts of stijlen',()=>{
   for(const p of alle){
-    assert.match(p.html,/Content-Security-Policy/);assert.doesNotMatch(p.html,/<(?:script|img|link|source)\b[^>]*(?:src|srcset|href)="https?:\/\/(?!grow-faster\.be)/);
+    assert.match(p.html,/Content-Security-Policy/);assert.doesNotMatch(p.html,/<(?:script|img|link|source)\b[^>]*(?:src|srcset|href)="https?:\/\/(?!werq\.be)/);
     assert.doesNotMatch(p.html,/\sstyle="|\son[a-z]+="|<style\b/);assert.doesNotMatch(p.html,/<script(?![^>]*\bsrc=)/);
   }
   assert.doesNotMatch(lees('assets/site.css'),/https?:|@import/);

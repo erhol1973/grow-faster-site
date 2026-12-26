@@ -2,7 +2,7 @@
 
 ## Wat hier staat (sinds 23 december 2026, besluit GF-012)
 
-Deze repository bevat de marketingwebsite van **WerQ** op grow-faster.be. De vroegere Grow Faster-site is vervangen en staat volledig bewaard op de branch `archief/grow-faster-2026-12-23`.
+Deze repository bevat de marketingwebsite van **WerQ** op werq.be (tot 26 december 2026 op grow-faster.be, besluit GF-014). De vroegere Grow Faster-site is vervangen en staat volledig bewaard op de branch `archief/grow-faster-2026-12-23`.
 
 - Inhoud: `site/paginas.cjs` en `site/vakken.cjs`. Stijl en script: `site/assets/`. Beelden en lettertypes: `site/img/`, `site/fonts/`.
 - `npm run build` schrijft gewone HTML naar `dist/`. Er is geen framework en er komt niets van een andere server.

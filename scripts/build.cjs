@@ -1,5 +1,5 @@
 'use strict';
-// Bouwt de website van Assisto AI in dist/. Alles wat gepubliceerd wordt, komt uit site/ en uit de vaste lijst hieronder.
+// Bouwt de website van WerQ in dist/. Alles wat gepubliceerd wordt, komt uit site/ en uit de vaste lijst hieronder.
 const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
@@ -41,4 +41,4 @@ function build(doel = path.join(root, 'dist'), bron = path.join(root, 'site')) {
   } catch (fout) { fs.rmSync(uit, { recursive: true, force: true }); throw fout; }
 }
 module.exports = { build, doorverwijzingen };
-if (require.main === module) console.log(`Assisto AI: ${build()} bestanden in dist/`);
+if (require.main === module) console.log(`WerQ: ${build()} bestanden in dist/`);

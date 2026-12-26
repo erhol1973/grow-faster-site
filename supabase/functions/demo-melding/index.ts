@@ -18,7 +18,7 @@ async function ronde(pass: string) {
   const van = env('MAIL_FROM', 'info@grow-faster.be'), naar = env('OWNER_EMAIL', 'erlend@grow-faster.be'), port = Number(env('SMTP_PORT', '465'));
   const post = nodemailer.createTransport({ host: env('SMTP_HOST', 'v031.belgianhosting.be'), port, secure: port === 465, auth: { user: env('SMTP_USER', van).trim(), pass }, connectionTimeout: 10000, greetingTimeout: 10000, socketTimeout: 15000 });
   try {
-    const uit = await verwerk({ rpc, verstuur: (mail: object) => post.sendMail({ from: `Assisto AI <${van}>`, to: naar, ...mail }), log: (...a: unknown[]) => console.error(...a) });
+    const uit = await verwerk({ rpc, verstuur: (mail: object) => post.sendMail({ from: `WerQ <${van}>`, to: naar, ...mail }), log: (...a: unknown[]) => console.error(...a) });
     console.log(JSON.stringify(uit));
   } catch (e) { console.error('demo-melding', (e as Error).message); }
   finally { post.close(); }

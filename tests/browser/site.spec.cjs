@@ -124,7 +124,7 @@ for(const [breedte,schaal] of [[3840,1],[1920,2]])test('elk beeld is scherp op 4
 test('elke vaktegel opent de pagina van dat vak',async({page})=>{
   await page.goto('/');
   const tegels=page.locator('.vakken a');await expect(tegels).toHaveCount(7);
-  for(let i=0;i<7;i++){const adres=await tegels.nth(i).getAttribute('href');await tegels.nth(i).click();await expect(page).toHaveURL(new RegExp(adres+'$'));await expect(page.locator('h1')).toContainText('Assisto AI voor');await page.goBack()}
+  for(let i=0;i<7;i++){const adres=await tegels.nth(i).getAttribute('href');await tegels.nth(i).click();await expect(page).toHaveURL(new RegExp(adres+'$'));await expect(page.locator('h1')).toContainText('WerQ voor');await page.goBack()}
 });
 
 for(const breedte of [320,390,1024,1100,3840])test('geen horizontale balk en geen afgekapte titel op '+breedte+' px',async({page},info)=>{

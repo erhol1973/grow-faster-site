@@ -13,7 +13,7 @@ const alle=paginas.map(p=>({...p,html:lees(bestand(p.pad))}));
 const tekst=html=>html.replace(/<\/?(?:span|a|b)\b[^>]*>/g,'').replace(/<[^>]+>/g,' ').replace(/&quot;/g,'"').replace(/&amp;/g,'&').replace(/\s+/g,' ');
 const lijst=(map,basis='')=>fs.readdirSync(map,{withFileTypes:true}).flatMap(e=>e.isDirectory()?lijst(path.join(map,e.name),basis+e.name+'/'):[basis+e.name]);
 
-test('het pakket bevat precies de pagina\'s van Assisto AI en niets van de vroegere site',()=>{
+test('het pakket bevat precies de pagina\'s van WerQ en niets van de vroegere site',()=>{
   const html=lijst(dist).filter(f=>f.endsWith('.html')).sort();
   assert.deepEqual(html,[...paginas.map(p=>bestand(p.pad)),'404.html',...Object.keys(doorverwijzingen)].sort());
   assert.equal(paginas.length,11);
@@ -53,13 +53,13 @@ test('geen lege invulplekken, prijzen, garanties of vroegere teksten',()=>{
   for(const p of alle){const t=tekst(p.html);
     assert.doesNotMatch(t,/\[[A-ZÀ-Ü][A-ZÀ-Ü -]{2,}\]|lorem ipsum|undefined|\bNaN\b/,p.pad);
     assert.doesNotMatch(t,/€|\beuro\b|garantie|gegarandeerd|100 ?%|nooit meer een oproep/i,p.pad);
-    assert.doesNotMatch(t,/VakBij|directieteam|Enterprise Coherence|Strategy Execution|HubSpot/i,p.pad);
+    assert.doesNotMatch(t,/VakBij|Assisto|WORQ|directieteam|Enterprise Coherence|Strategy Execution|HubSpot/i,p.pad);
     assert.ok(!t.includes('\u2014'),p.pad);
   }
 });
-test('de site zegt eerlijk dat Assisto AI nog in opbouw is en geen noodlijn is',()=>{
+test('de site zegt eerlijk dat WerQ nog in opbouw is en geen noodlijn is',()=>{
   const t=tekst(alle.find(p=>p.pad==='/').html);
-  for(const zin of ['Assisto AI is in opbouw.','Nog niet voor je echte oproepen.','Assisto AI is geen noodlijn en kan zich vergissen.','De prijs ligt nog niet vast.','Dat testen we nu nog.'])assert.ok(t.includes(zin),zin);
+  for(const zin of ['WerQ is in opbouw.','Nog niet voor je echte oproepen.','WerQ is geen noodlijn en kan zich vergissen.','De prijs ligt nog niet vast.','Dat testen we nu nog.'])assert.ok(t.includes(zin),zin);
 });
 test('de goedgekeurde veiligheidszin bij gas staat er letterlijk',()=>{
   assert.equal(gaszin,'Verlaat meteen het huis. Doe geen licht aan en gebruik geen schakelaars. Bel buiten Fluvius op 0800 65 0 65, of 112 bij brand. Is iemand onwel? Bel 112.');

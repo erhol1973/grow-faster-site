@@ -125,9 +125,13 @@ h2.licht-kop{font-weight:300;font-size:3.5rem;line-height:1.1;letter-spacing:-.0
 .offerte li span+span{white-space:nowrap;color:var(--zacht)}.offerte li:last-child span+span{color:inherit}
 .andere{display:flex;flex-wrap:wrap;gap:0 2.5rem;font-size:1.375rem}.andere a{display:block;padding:.75rem 0}
 
-.demo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(30rem,100%),1fr))}
-.demo>div{padding:6.5rem 4.5rem;display:flex;flex-direction:column;gap:2.75rem}.demo>div:first-child{padding-left:max(4.5rem,calc((100vw - 81rem)/2))}
-.demo>div:last-child{justify-content:center}
+/* Volgorde in de bron: kop, formulier, uitleg. Zo staat het eerste veld op een gsm op het eerste scherm. Op een breed scherm staat het formulier rechts, over beide rijen. */
+.demo{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr}
+.demo>div{padding:6.5rem 4.5rem;display:flex;flex-direction:column;gap:2.75rem}
+.demo>.demo-intro,.demo>.demo-meer{grid-column:1;padding-left:max(4.5rem,calc((100vw - 81rem)/2))}
+/* De uitleg schuift 1 px onder de kop: anders tekent een browser bij een schermschaal van 125% of 150% soms een lichte lijn tussen de twee blauwe blokken. */
+.demo>.demo-intro{grid-row:1;padding-bottom:0}.demo>.demo-meer{grid-row:2;margin-top:-1px;padding-top:calc(2.75rem + 1px)}
+.demo>.demo-formulier{grid-area:1/2/3/3;justify-content:center}
 form{display:flex;flex-direction:column;gap:1.75rem;max-width:34rem;width:100%}
 form h2,.klaar h2{font-weight:300;font-size:2.5rem;line-height:1.15;letter-spacing:-.02em}
 .veld{display:flex;flex-direction:column;gap:.5rem;min-width:0}.veld label{font-size:1.0625rem;font-weight:500}
@@ -166,7 +170,10 @@ form .knop{align-self:flex-start}
 .stap{grid-template-columns:1fr}.stap>div:first-child,.stap.om>div:first-child{order:0;padding:3.5rem 1.5rem 2.5rem}
 .sorteer,.sorteer tbody,.sorteer tr,.sorteer td{display:block;width:auto!important}.sorteer thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 .sorteer tr{border-top:1px solid var(--lijn);padding:1.5rem 0 .6rem}.sorteer td{border:0;padding:0 0 .9rem}
-.demo>div,.demo>div:first-child{padding:3.5rem 1.5rem;gap:2rem}
+.demo{grid-template-columns:minmax(0,1fr);grid-template-rows:none}
+.demo>div,.demo>.demo-intro,.demo>.demo-meer,.demo>.demo-formulier{grid-area:auto;padding:3.5rem 1.5rem;gap:2rem}
+.demo>.demo-intro{padding-top:2.5rem;padding-bottom:2.25rem}.demo>.demo-formulier{padding-top:2.25rem}.demo>.demo-meer{margin-top:0}
+.demo form h2{font-size:2rem}
 }
 @media(max-width:24rem){.vakken a>span{font-size:.95rem;padding:.6rem .75rem}}
 @media(max-width:47.99rem){

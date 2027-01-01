@@ -167,6 +167,44 @@ test.describe('demoformulier',()=>{
     await knop.click();await expect(page.locator('#demo-klaar')).toBeVisible();
     expect(gezien).toHaveLength(2);expect(gezien[1].data.request_id).toBe(gezien[0].data.request_id);
   });
+  test('het vak begint leeg: zonder keuze wordt niets verstuurd, met een keuze gaat dat vak mee',async({page})=>{
+    const gezien=await onderschep(page,route=>route.fulfill({status:200,headers:cors,body:'true'}));
+    await page.goto('/demo/');const vak=page.getByLabel('Je vak'),knop=page.getByRole('main').getByRole('button',{name:'Vraag een demo'});
+    await expect(vak).toHaveValue('');await expect(vak.locator('option:checked')).toHaveText('Kies je vak');
+    await page.getByLabel('Naam').fill('Test Vakman');await page.getByLabel('Gsm-nummer').fill('0470 12 34 56');await page.getByLabel('E-mailadres').fill('test@example.com');
+    await knop.click();
+    await expect(page.locator('#demo-formulier')).toBeVisible();expect(await vak.evaluate(e=>e.validity.valueMissing)).toBe(true);expect(gezien).toEqual([]);
+    await vak.selectOption('Ander vak');await knop.click();await expect(page.locator('#demo-klaar')).toBeVisible();
+    expect(gezien).toHaveLength(1);expect(gezien[0].data.question).toContain('\nVak: Ander vak\n');expect(gezien[0].data.question).not.toContain('Loodgieter');
+  });
+  for(const [breedte,hoogte] of [[375,667],[390,664]])test(`op een gsm van ${breedte} bij ${hoogte} staat het eerste veld op het eerste scherm en volgt de uitleg na het formulier`,async({page})=>{
+    await page.setViewportSize({width:breedte,height:hoogte});await page.goto('/demo/');
+    const veld=await page.getByLabel('Naam').boundingBox();expect(veld.y+veld.height).toBeLessThanOrEqual(hoogte);
+    const knop=await page.getByRole('main').getByRole('button',{name:'Vraag een demo'}).boundingBox(),uitleg=page.getByText('We plannen nu de eerste demo\'s met vakmensen in Vlaanderen.');
+    await expect(uitleg).toBeVisible();expect((await uitleg.boundingBox()).y).toBeGreaterThan(knop.y+knop.height);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  });
+  test('op een breed scherm staat het formulier rechts naast de kop en de uitleg',async({page})=>{
+    await page.setViewportSize({width:1280,height:800});await page.goto('/demo/');
+    const [kop,uitleg,formulier]=await Promise.all(['.demo-intro','.demo-meer','.demo-formulier'].map(s=>page.locator(s).boundingBox()));
+    expect(formulier.x).toBeGreaterThanOrEqual(kop.x+kop.width-1);expect(Math.abs(formulier.y-kop.y)).toBeLessThanOrEqual(1);
+    // De uitleg sluit aan op de kop (ze schuift er 1 px onder, tegen een naad) en eindigt even laag als het formulier.
+    expect(Math.abs(uitleg.x-kop.x)).toBeLessThanOrEqual(1);const aansluiting=kop.y+kop.height-uitleg.y;expect(aansluiting).toBeGreaterThanOrEqual(0);expect(aansluiting).toBeLessThanOrEqual(2);
+    expect(Math.abs(uitleg.y+uitleg.height-(formulier.y+formulier.height))).toBeLessThanOrEqual(1);
+  });
+  for(const [breedte,schaal] of [[1521,1.25],[1440,1.1],[1707,1.5]])test(`het blauwe vlak links is één vlak, zonder lijn tussen kop en uitleg (${breedte} px, schaal ${schaal})`,async({browser},info)=>{
+    test.skip(info.project.name!=='chromium','De naad ontstaat door afronding bij een schermschaal die geen geheel getal is; één browser volstaat om ze te meten');
+    const context=await browser.newContext({viewport:{width:breedte,height:900},deviceScaleFactor:schaal}),page=await context.newPage();
+    await page.goto(info.project.use.baseURL+'/demo/');
+    // Een smalle strook in de linkermarge, van net boven de onderkant van de alinea tot boven de lijst: daar loopt de grens tussen de twee blokken.
+    const grens=await page.evaluate(()=>({onder:document.querySelector('.demo-intro .lood').getBoundingClientRect().bottom,boven:document.querySelector('.demo-meer .regels').getBoundingClientRect().top}));
+    expect(grens.boven-grens.onder).toBeGreaterThan(20);
+    const beeld=await page.screenshot({clip:{x:4,y:Math.floor(grens.onder)-12,width:30,height:Math.floor(grens.boven-grens.onder)+8}});
+    const {data}=await require('sharp')(beeld).removeAlpha().raw().toBuffer({resolveWithObject:true});
+    let grootste=0;for(let i=3;i<data.length;i++)grootste=Math.max(grootste,Math.abs(data[i]-data[i%3]));
+    expect(grootste,'kleurverschil in het blauwe vlak').toBeLessThanOrEqual(3);
+    await context.close();
+  });
   test('zonder naam of met een fout nummer wordt niets verstuurd',async({page})=>{
     const gezien=await onderschep(page,route=>route.fulfill({status:200,headers:cors,body:'true'}));
     await invullen(page);const knop=page.getByRole('main').getByRole('button',{name:'Vraag een demo'});

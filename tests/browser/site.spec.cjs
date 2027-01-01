@@ -188,8 +188,22 @@ test.describe('demoformulier',()=>{
     await page.setViewportSize({width:1280,height:800});await page.goto('/demo/');
     const [kop,uitleg,formulier]=await Promise.all(['.demo-intro','.demo-meer','.demo-formulier'].map(s=>page.locator(s).boundingBox()));
     expect(formulier.x).toBeGreaterThanOrEqual(kop.x+kop.width-1);expect(Math.abs(formulier.y-kop.y)).toBeLessThanOrEqual(1);
-    expect(Math.abs(uitleg.x-kop.x)).toBeLessThanOrEqual(1);expect(Math.abs(uitleg.y-(kop.y+kop.height))).toBeLessThanOrEqual(1);
-    expect(Math.abs(formulier.height-(kop.height+uitleg.height))).toBeLessThanOrEqual(1);
+    // De uitleg sluit aan op de kop (ze schuift er 1 px onder, tegen een naad) en eindigt even laag als het formulier.
+    expect(Math.abs(uitleg.x-kop.x)).toBeLessThanOrEqual(1);const aansluiting=kop.y+kop.height-uitleg.y;expect(aansluiting).toBeGreaterThanOrEqual(0);expect(aansluiting).toBeLessThanOrEqual(2);
+    expect(Math.abs(uitleg.y+uitleg.height-(formulier.y+formulier.height))).toBeLessThanOrEqual(1);
+  });
+  for(const [breedte,schaal] of [[1521,1.25],[1440,1.1],[1707,1.5]])test(`het blauwe vlak links is één vlak, zonder lijn tussen kop en uitleg (${breedte} px, schaal ${schaal})`,async({browser},info)=>{
+    test.skip(info.project.name!=='chromium','De naad ontstaat door afronding bij een schermschaal die geen geheel getal is; één browser volstaat om ze te meten');
+    const context=await browser.newContext({viewport:{width:breedte,height:900},deviceScaleFactor:schaal}),page=await context.newPage();
+    await page.goto(info.project.use.baseURL+'/demo/');
+    // Een smalle strook in de linkermarge, van net boven de onderkant van de alinea tot boven de lijst: daar loopt de grens tussen de twee blokken.
+    const grens=await page.evaluate(()=>({onder:document.querySelector('.demo-intro .lood').getBoundingClientRect().bottom,boven:document.querySelector('.demo-meer .regels').getBoundingClientRect().top}));
+    expect(grens.boven-grens.onder).toBeGreaterThan(20);
+    const beeld=await page.screenshot({clip:{x:4,y:Math.floor(grens.onder)-12,width:30,height:Math.floor(grens.boven-grens.onder)+8}});
+    const {data}=await require('sharp')(beeld).removeAlpha().raw().toBuffer({resolveWithObject:true});
+    let grootste=0;for(let i=3;i<data.length;i++)grootste=Math.max(grootste,Math.abs(data[i]-data[i%3]));
+    expect(grootste,'kleurverschil in het blauwe vlak').toBeLessThanOrEqual(3);
+    await context.close();
   });
   test('zonder naam of met een fout nummer wordt niets verstuurd',async({page})=>{
     const gezien=await onderschep(page,route=>route.fulfill({status:200,headers:cors,body:'true'}));

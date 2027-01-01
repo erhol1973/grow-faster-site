@@ -69,6 +69,20 @@ test('de goedgekeurde veiligheidszin bij gas staat er letterlijk',()=>{
   assert.equal(gaszin,'Verlaat meteen het huis. Doe geen licht aan en gebruik geen schakelaars. Bel buiten Fluvius op 0800 65 0 65, of 112 bij brand. Is iemand onwel? Bel 112.');
   assert.equal(tekst(alle.find(p=>p.pad==='/').html).split(gaszin).length-1,2);
 });
+test('op de demopagina begint het vak leeg, is het verplicht en staat het formulier vóór de uitleg',()=>{
+  const html=alle.find(p=>p.pad==='/demo/').html;
+  const keuze=html.match(/<select id="vak" name="vak"([^>]*)>(.*?)<\/select>/s);assert.ok(keuze,'vakkeuze ontbreekt');
+  assert.match(keuze[1],/\brequired\b/);
+  // Een leeg eerste vak: wie niets kiest, mag nooit als loodgieter (of een ander vak) binnenkomen.
+  const opties=[...keuze[2].matchAll(/<option([^>]*)>([^<]*)<\/option>/g)].map(m=>[m[1].trim(),m[2]]);
+  assert.deepEqual(opties,[['value=""','Kies je vak'],...vakken.map(v=>['',v.naam]),['','Ander vak']]);
+  assert.ok(!/\bselected\b/.test(keuze[2]),'geen vak vooraf gekozen');
+  // Volgorde in de bron: kop, formulier, uitleg. Zo staat het eerste veld op een gsm op het eerste scherm.
+  const plek=['class="diep demo-intro"','<form id="demo-formulier"','class="diep demo-meer"'].map(x=>html.indexOf(x));
+  assert.ok(plek.every(i=>i>0)&&plek[0]<plek[1]&&plek[1]<plek[2],plek.join(','));
+  // De uitleg is verplaatst, niet weggelaten: de eerlijke zin over de eerste demo's blijft op de pagina.
+  const t=tekst(html);for(const zin of ['Je probeert een gewone vraag en een dringende.','We plannen nu de eerste demo\'s met vakmensen in Vlaanderen.'])assert.ok(t.includes(zin),zin);
+});
 test('elk vak heeft zijn eigen vragen en alleen labels die de app kent',()=>{
   assert.deepEqual(vakken.map(v=>v.slug),['loodgieter','elektricien','verwarming','dakwerker','schrijnwerker','schilder','tuinier']);
   const telwoord={3:'drie',5:'vijf'};

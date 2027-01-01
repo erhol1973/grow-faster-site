@@ -167,6 +167,30 @@ test.describe('demoformulier',()=>{
     await knop.click();await expect(page.locator('#demo-klaar')).toBeVisible();
     expect(gezien).toHaveLength(2);expect(gezien[1].data.request_id).toBe(gezien[0].data.request_id);
   });
+  test('het vak begint leeg: zonder keuze wordt niets verstuurd, met een keuze gaat dat vak mee',async({page})=>{
+    const gezien=await onderschep(page,route=>route.fulfill({status:200,headers:cors,body:'true'}));
+    await page.goto('/demo/');const vak=page.getByLabel('Je vak'),knop=page.getByRole('main').getByRole('button',{name:'Vraag een demo'});
+    await expect(vak).toHaveValue('');await expect(vak.locator('option:checked')).toHaveText('Kies je vak');
+    await page.getByLabel('Naam').fill('Test Vakman');await page.getByLabel('Gsm-nummer').fill('0470 12 34 56');await page.getByLabel('E-mailadres').fill('test@example.com');
+    await knop.click();
+    await expect(page.locator('#demo-formulier')).toBeVisible();expect(await vak.evaluate(e=>e.validity.valueMissing)).toBe(true);expect(gezien).toEqual([]);
+    await vak.selectOption('Ander vak');await knop.click();await expect(page.locator('#demo-klaar')).toBeVisible();
+    expect(gezien).toHaveLength(1);expect(gezien[0].data.question).toContain('\nVak: Ander vak\n');expect(gezien[0].data.question).not.toContain('Loodgieter');
+  });
+  for(const [breedte,hoogte] of [[375,667],[390,664]])test(`op een gsm van ${breedte} bij ${hoogte} staat het eerste veld op het eerste scherm en volgt de uitleg na het formulier`,async({page})=>{
+    await page.setViewportSize({width:breedte,height:hoogte});await page.goto('/demo/');
+    const veld=await page.getByLabel('Naam').boundingBox();expect(veld.y+veld.height).toBeLessThanOrEqual(hoogte);
+    const knop=await page.getByRole('main').getByRole('button',{name:'Vraag een demo'}).boundingBox(),uitleg=page.getByText('We plannen nu de eerste demo\'s met vakmensen in Vlaanderen.');
+    await expect(uitleg).toBeVisible();expect((await uitleg.boundingBox()).y).toBeGreaterThan(knop.y+knop.height);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  });
+  test('op een breed scherm staat het formulier rechts naast de kop en de uitleg',async({page})=>{
+    await page.setViewportSize({width:1280,height:800});await page.goto('/demo/');
+    const [kop,uitleg,formulier]=await Promise.all(['.demo-intro','.demo-meer','.demo-formulier'].map(s=>page.locator(s).boundingBox()));
+    expect(formulier.x).toBeGreaterThanOrEqual(kop.x+kop.width-1);expect(Math.abs(formulier.y-kop.y)).toBeLessThanOrEqual(1);
+    expect(Math.abs(uitleg.x-kop.x)).toBeLessThanOrEqual(1);expect(Math.abs(uitleg.y-(kop.y+kop.height))).toBeLessThanOrEqual(1);
+    expect(Math.abs(formulier.height-(kop.height+uitleg.height))).toBeLessThanOrEqual(1);
+  });
   test('zonder naam of met een fout nummer wordt niets verstuurd',async({page})=>{
     const gezien=await onderschep(page,route=>route.fulfill({status:200,headers:cors,body:'true'}));
     await invullen(page);const knop=page.getByRole('main').getByRole('button',{name:'Vraag een demo'});

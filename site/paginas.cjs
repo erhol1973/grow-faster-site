@@ -142,16 +142,17 @@ ${slot}`,
 const demo = {
   pad: '/demo/', titel: 'Vraag een demo van WerQ',
   beschrijving: 'In tien minuten zie je hoe WerQ een gemiste oproep opvangt. Jij speelt de klant. Laat je gegevens achter en we bellen je.',
-  inhoud: `<section class="demo"><div class="diep"><h1 class="serif">Speel zelf eens de klant</h1><p class="lood">Een demo duurt tien minuten. Je vertelt WerQ een probleem uit jouw vak, en je ziet meteen wat er op je gsm verschijnt.</p><ul class="regels"><li>Je probeert een gewone vraag en een dringende.</li><li>Je bekijkt hoe een offerte klaarstaat.</li><li>Je zegt ons wat er voor jou nog ontbreekt.</li></ul><p class="lood">We plannen nu de eerste demo's met vakmensen in Vlaanderen. Jouw mening telt dus mee voor wat we verder bouwen.</p></div>
-<div><form id="demo-formulier" method="post"><h2>Waar mogen we je bereiken?</h2>
+  inhoud: `<section class="demo"><div class="diep demo-intro"><h1 class="serif">Speel zelf eens de klant</h1><p class="lood">Een demo duurt tien minuten. Je vertelt WerQ een probleem uit jouw vak, en je ziet meteen wat er op je gsm verschijnt.</p></div>
+<div class="demo-formulier"><form id="demo-formulier" method="post"><h2>Waar mogen we je bereiken?</h2>
 <div class="veld"><label for="naam">Naam</label><input id="naam" name="naam" type="text" required maxlength="100" autocomplete="name"></div>
 <div class="veld-paar"><div class="veld"><label for="gsm">Gsm-nummer</label><input id="gsm" name="gsm" type="tel" required maxlength="30" pattern="[+0-9][0-9 .\\/\\-]{7,}" title="Vul een geldig telefoonnummer in, bijvoorbeeld 0470 12 34 56" autocomplete="tel"></div><div class="veld"><label for="email">E-mailadres</label><input id="email" name="email" type="email" required maxlength="254" autocomplete="email"></div></div>
-<div class="veld-paar"><div class="veld"><label for="vak">Je vak</label><select id="vak" name="vak">${vakken.map(v => `<option>${v.naam}</option>`).join('')}<option>Ander vak</option></select></div><div class="veld"><label for="gemeente">Gemeente (mag leeg blijven)</label><input id="gemeente" name="gemeente" type="text" maxlength="80" autocomplete="address-level2"></div></div>
+<div class="veld-paar"><div class="veld"><label for="vak">Je vak</label><select id="vak" name="vak" required><option value="">Kies je vak</option>${vakken.map(v => `<option>${v.naam}</option>`).join('')}<option>Ander vak</option></select></div><div class="veld"><label for="gemeente">Gemeente (mag leeg blijven)</label><input id="gemeente" name="gemeente" type="text" maxlength="80" autocomplete="address-level2"></div></div>
 <p class="fout" id="demo-fout" role="alert"></p>
 <button class="knop" type="submit">Vraag een demo</button>
 <p class="klein-tekst">We gebruiken je gegevens alleen om de demo af te spreken. Lees meer in onze <a href="/privacy/">privacytekst</a>. Liever mailen? <a href="mailto:${MAIL}?subject=Demo%20WerQ">${MAIL}</a></p></form>
 <div class="klaar" id="demo-klaar" role="status" tabindex="-1" hidden><h2>Je aanvraag is binnen</h2><p class="lood">We nemen contact met je op om een moment af te spreken.</p></div>
-<noscript><p>Het formulier heeft JavaScript nodig. Mail ons gerust op <a href="mailto:${MAIL}">${MAIL}</a>.</p></noscript></div></section>`,
+<noscript><p>Het formulier heeft JavaScript nodig. Mail ons gerust op <a href="mailto:${MAIL}">${MAIL}</a>.</p></noscript></div>
+<div class="diep demo-meer"><ul class="regels"><li>Je probeert een gewone vraag en een dringende.</li><li>Je bekijkt hoe een offerte klaarstaat.</li><li>Je zegt ons wat er voor jou nog ontbreekt.</li></ul><p class="lood">We plannen nu de eerste demo's met vakmensen in Vlaanderen. Jouw mening telt dus mee voor wat we verder bouwen.</p></div></section>`,
 };
 
 // ---- Privacy ----

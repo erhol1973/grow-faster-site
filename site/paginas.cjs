@@ -22,7 +22,8 @@ function navigatie(pad, donker) {
   return `<nav class="kop-breed" aria-label="Hoofdmenu"><ul>${items}</ul></nav>
 <details class="menu"><summary aria-label="Menu"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8h22M3 14h22M3 20h22"/></svg></summary><nav aria-label="Hoofdmenu op gsm"><ul>${items}</ul></nav></details>`;
 }
-const logo = wit => `<a class="logo" href="/" aria-label="WerQ, startpagina"><img src="/img/logo${wit ? '-wit' : ''}-660.webp" srcset="/img/logo${wit ? '-wit' : ''}-330.webp 330w, /img/logo${wit ? '-wit' : ''}-660.webp 660w" sizes="${groei(12.4)}" width="660" height="173" alt="WerQ"></a>`;
+// Het logo van de app (sinds 29/12/2026: het woord 35% kleiner, de vakman even groot). Op donker blijft het woord wit en de cirkel blauw.
+const logo = wit => `<a class="logo" href="/" aria-label="WerQ, startpagina"><img src="/img/logo${wit ? '-wit' : ''}-460.webp" srcset="/img/logo${wit ? '-wit' : ''}-230.webp 230w, /img/logo${wit ? '-wit' : ''}-460.webp 460w" sizes="${groei(8.6)}" width="460" height="174" alt="WerQ"></a>`;
 const kop = (pad, soort) => `<header class="kop kop-${soort}">${logo(soort !== 'licht')}${navigatie(pad, soort !== 'licht')}</header>`;
 
 const slot = `<section class="band diep slot"><div><h2 class="serif">Bel WerQ eens zelf op.</h2><p class="lood">In de demo speel jij de klant. Tien minuten, en je weet of het iets voor jou is.</p></div><a class="knop wit" href="/demo/">Vraag een demo</a></section>`;

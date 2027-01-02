@@ -28,6 +28,17 @@ test('het menu brengt je naar elke hoofdpagina',async({page},info)=>{
   }
 });
 
+for(const [route,wit] of [['/',true],['/privacy/',false]])test('het logo in de kop is dat van de app, niet vervormd ('+(wit?'wit op donker':'inktblauw op licht')+')',async({page})=>{
+  await page.goto(route);
+  for(const beeld of [page.locator('.kop .logo img'),page.locator('.voet .logo img')]){
+    await beeld.scrollIntoViewIfNeeded();await expect.poll(()=>beeld.evaluate(i=>i.complete&&i.naturalWidth>0)).toBe(true);
+    const m=await beeld.evaluate(i=>{const r=i.getBoundingClientRect();return{b:r.width,h:r.height,bron:i.currentSrc}});
+    expect(Math.abs(m.b/m.h-460/174),m.bron).toBeLessThan(.03);expect(m.h,m.bron).toBeGreaterThanOrEqual(40);
+  }
+  expect(await page.locator('.kop .logo img').evaluate(i=>i.currentSrc)).toMatch(wit?/\/img\/logo-wit-(230|460)\.webp$/:/\/img\/logo-(230|460)\.webp$/);
+  expect(await page.locator('.voet .logo img').evaluate(i=>i.currentSrc)).toMatch(/\/img\/logo-wit-(230|460)\.webp$/);
+});
+
 for(const [breedte,hoogte] of [[1440,900],[390,844]])test('de menubalk schuift mee en bedekt geen titel ('+breedte+' px)',async({page})=>{
   await page.setViewportSize({width:breedte,height:hoogte});
   for(const route of ['/','/zo-werkt-het/','/loodgieter/','/demo/','/privacy/']){

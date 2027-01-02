@@ -5,7 +5,7 @@ const {createServer}=require('./server.cjs');
 const {paginas}=require('../site/paginas.cjs');
 const {vervallen}=require('../tests/adressen.json');
 const routes=[...paginas.map(p=>p.pad),'/index.html','/assets/site.css','/assets/site.js','/fonts/hanken-grotesk-latin.woff2','/fonts/source-serif-4-600.woff2',
-  '/img/hero-1600.avif','/img/hero-gsm-800.avif','/img/logo-660.webp','/robots.txt','/sitemap.xml','/privacy.html','/contact/',
+  '/img/hero-1600.avif','/img/hero-gsm-800.avif','/img/logo-460.webp','/robots.txt','/sitemap.xml','/privacy.html','/contact/',
 ].map(route=>({route,status:200})).concat(vervallen.map(route=>({route,status:404})));
 const P95_LIMIT_MS=1500;
 // Every worker covers each route at least once, while preserving the original request minimum.

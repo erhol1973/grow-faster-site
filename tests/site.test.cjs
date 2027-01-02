@@ -83,6 +83,27 @@ test('op de demopagina begint het vak leeg, is het verplicht en staat het formul
   // De uitleg is verplaatst, niet weggelaten: de eerlijke zin over de eerste demo's blijft op de pagina.
   const t=tekst(html);for(const zin of ['Je probeert een gewone vraag en een dringende.','We plannen nu de eerste demo\'s met vakmensen in Vlaanderen.'])assert.ok(t.includes(zin),zin);
 });
+test('het logo is dat van de app: het woord kleiner dan de vakman, in inktblauw op licht en in wit op donker',async()=>{
+  const sharp=require('sharp');
+  for(const p of alle){
+    const logos=[...p.html.matchAll(/<a class="logo"[^>]*><img ([^>]+)>/g)].map(m=>m[1]);assert.ok(logos.length>=2,p.pad);
+    for(const l of logos){assert.match(l,/src="\/img\/logo(-wit)?-460\.webp" srcset="\/img\/logo(-wit)?-230\.webp 230w, \/img\/logo(-wit)?-460\.webp 460w"/,p.pad);assert.match(l,/width="460" height="174" alt="WerQ"/,p.pad)}
+    assert.doesNotMatch(p.html,/logo(-wit)?-(330|660)\.webp/,p.pad);
+  }
+  for(const oud of ['logo-330.webp','logo-660.webp','logo-wit-330.webp','logo-wit-660.webp'])assert.ok(!fs.existsSync(path.join(dist,'img',oud)),oud);
+  for(const [naam,b,h,kleur] of [['logo-460',460,174,[27,53,64]],['logo-230',230,87,[27,53,64]],['logo-wit-460',460,174,[255,255,255]],['logo-wit-230',230,87,[255,255,255]]]){
+    const {data,info}=await sharp(path.join(dist,'img',naam+'.webp')).ensureAlpha().raw().toBuffer({resolveWithObject:true});
+    assert.deepEqual([info.width,info.height],[b,h],naam);
+    const alfa=(x,y)=>data[(y*b+x)*4+3],rijen=(van,tot)=>{let boven=h,onder=-1;for(let y=0;y<h;y++)for(let x=van;x<tot;x++)if(alfa(x,y)>128){boven=Math.min(boven,y);onder=Math.max(onder,y)}return[boven,onder]};
+    const [vb,vo]=rijen(0,Math.round(b*.3)),[wb,wo]=rijen(Math.round(b*.36),b);
+    // De vakman vult het beeld; het woord is ongeveer half zo hoog (in het oude logo meer dan drie kwart).
+    assert.ok((vo-vb+1)/h>.9,naam+': de vakman vult de hoogte');assert.ok((wo-wb+1)/h>.4&&(wo-wb+1)/h<.56,naam+': het woord is '+((wo-wb+1)/h).toFixed(2)+' van de hoogte');
+    // Het woord staat verticaal rond het midden van de vakman en heeft de juiste kleur.
+    assert.ok(Math.abs((wb+wo)/2-(vb+vo)/2)<h*.12,naam+': het woord staat naast het midden van de vakman');
+    let gevonden=null;for(let y=wb;y<=wo&&!gevonden;y++)for(let x=Math.round(b*.36);x<b;x++)if(alfa(x,y)===255){gevonden=[...data.subarray((y*b+x)*4,(y*b+x)*4+3)];break}
+    assert.ok(gevonden&&gevonden.every((k,i)=>Math.abs(k-kleur[i])<=6),naam+': kleur van het woord is '+gevonden);
+  }
+});
 test('elk vak heeft zijn eigen vragen en alleen labels die de app kent',()=>{
   assert.deepEqual(vakken.map(v=>v.slug),['loodgieter','elektricien','verwarming','dakwerker','schrijnwerker','schilder','tuinier']);
   const telwoord={3:'drie',5:'vijf'};
